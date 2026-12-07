@@ -14,10 +14,6 @@
   --src:#0d6b6b; --src-soft:#dcefee; --tgt:#8b3a77; --tgt-soft:#f4e3ef; --null:#9aa5ae;
   --sans:"Schibsted Grotesk",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
 }
-@media (prefers-color-scheme:dark){:root{
-  --paper:#121a20; --surface:#18222a; --ink:#e3e9ec; --muted:#93a1ac; --rule:#2a3740;
-  --src:#5cc4c0; --src-soft:#173331; --tgt:#e08cc9; --tgt-soft:#3a2234; --null:#5d6b75;
-}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
@@ -38,6 +34,7 @@ aside{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direc
 aside ul{list-style:none;margin:0;padding:0}
 aside li a{display:block;padding:5px 12px;border-radius:6px;text-decoration:none;font-weight:500;border-left:2px solid transparent}
 aside li a:hover{background:var(--paper)}
+aside li.sub a{padding-left:28px;font-size:.9rem;font-weight:400}
 aside li a[aria-current=true]{background:var(--src-soft);color:var(--src);border-left-color:var(--src);border-radius:0 6px 6px 0}
 .side-foot{margin-top:auto;font-size:.82rem;color:var(--muted)}
 .side-foot p{margin:0 0 .4rem}
@@ -81,6 +78,14 @@ h1{font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spac
 .q{color:var(--muted)}
 .timeline details > .doc{padding:0 0 28px 116px}
 .connect{margin-top:2rem}
+.compare{max-width:none;margin-top:2.5rem;padding:24px 28px;background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--tgt)}
+.compare h3:first-child{margin-top:0;color:var(--tgt)}
+.compare > p:first-of-type{font-size:1.05rem;font-weight:500}
+.compare ul,.compare > p{max-width:72ch}
+.compare table{width:100%}
+.doc.compare th,.doc.compare td,.doc.compare td:last-child{white-space:normal;vertical-align:top}
+.doc.compare td:first-child{white-space:nowrap;font-weight:500}
+.compare strong{color:var(--ink)}
 .connect h3:first-child{margin-top:0}
 
 @media (max-width:900px){
@@ -187,6 +192,7 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
     <ul id="toc">
       <li><a href="#about">About</a></li>
       <li><a href="#work">The group's work</a></li>
+      <li class="sub"><a href="#compare">Comparing results</a></li>
       <li><a href="#datasets">Datasets</a></li>
       <li><a href="#mappings">Mappings</a></li>
       <li><a href="#code">Code</a></li>
@@ -244,6 +250,7 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
   <p class="intro">Five works, in the order they were developed. Each one answers a question left by the ones before it. Open a work to read what it does, how and what it showed.</p>
   <ol class="timeline" id="timeline"><li class="loading">Loading…</li></ol>
   <div class="doc connect" data-src="works/README.md" data-sections="How they connect"><p class="loading">Loading…</p></div>
+  <div class="doc compare" id="compare" data-src="works/README.md" data-sections="Comparing results across works"><p class="loading">Loading…</p></div>
 </div></section>
 
 <section id="datasets"><div class="wrap">

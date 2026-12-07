@@ -5,13 +5,13 @@ Code of the group's work, in the order the methods were developed. See
 
 | Work | Repository | Last push | Notes |
 | --- | --- | --- | --- |
-| TreeBoostler (2020) | [MeLLL-UFF/TreeBoostler](https://github.com/MeLLL-UFF/TreeBoostler) | 2020-09 | |
-| TransBoostler (2021–2024) | [MeLLL-UFF/TransBoostler](https://github.com/MeLLL-UFF/TransBoostler) | 2026-01 | The public code may be behind the papers. |
-| UTIL-BRDN (2024) | [cainafigueiredo/util-brdn](https://github.com/cainafigueiredo/util-brdn) | 2024-11 | |
-| Utility-Driven Multi-Mapping Transfer Learning for Relational Domains (2026) | [alexandrebatista/mestrado](https://github.com/alexandrebatista/mestrado) | 2026-11 | Known issues are listed in its README ("Known gaps and caveats"). |
+| Santos et al. (2020), TreeBoostler | [MeLLL-UFF/TreeBoostler](https://github.com/MeLLL-UFF/TreeBoostler) | 2020-09 | |
+| Luca et al. (2021–2024), TransBoostler | [MeLLL-UFF/TransBoostler](https://github.com/MeLLL-UFF/TransBoostler) | 2026-01 | The public code may be behind the papers. |
+| Pereira (2024), UTIL-BRDN | [cainafigueiredo/util-brdn](https://github.com/cainafigueiredo/util-brdn) | 2024-11 | |
+| Silva (2026) | [alexandrebatista/mestrado](https://github.com/alexandrebatista/mestrado) | 2026-11 | Known issues are listed in its README ("Known gaps and caveats"). |
 
 "Last push" is the month of the latest commit, checked on 2026-12-07. No public code was
-found for SMART-TL.
+found for Luca (2026), SMART-TL.
 
 ## What the code runs on
 

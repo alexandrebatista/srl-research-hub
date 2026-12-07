@@ -9,7 +9,7 @@ BoostSRL mode syntax).
 
 **Provenance:** copied from `graph-embedding/preprocessed/` of the
 [mestrado](https://github.com/alexandrebatista/mestrado) repository at commit `d5f5c97`, the
-version used in the multi-mapping GFL dissertation. Those files match the preprocessing of
+version used in Silva (2026). Those files match the preprocessing of
 [UTIL-BRDN](https://github.com/cainafigueiredo/util-brdn) (Pereira, 2024), which uses the
 same datasets and folds. The preprocessing, including how negatives are generated,
 descends from TreeBoostler and TransBoostler (see [Known caveats](#known-caveats)).
@@ -32,8 +32,8 @@ Counts are for `fold00`.
 | `nell_finances` | Economics             | `companyeconomicsector/2` |     3 | Yes       | 258 | 517 |
 | `nell_sports`   | Sports                | `teamplayssport/2`        |     3 | Yes       | 131 | 263 |
 
-The full predicate vocabulary of each dataset is in Appendix B of the M.Sc. dissertation
-(see the [multi-mapping work](../works/multi-mapping-gfl.md)).
+The full predicate vocabulary of each dataset is in Appendix B of Silva (2026)
+(see [its page](../works/multi-mapping-gfl.md)).
 
 ## Transfer scenarios used so far
 
