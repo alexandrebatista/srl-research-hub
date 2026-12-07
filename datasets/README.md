@@ -1,6 +1,6 @@
 # Datasets
 
-Relational benchmarks used by the group, stored here fold-split and ready to use:
+The relational benchmarks used across the group's work, stored here fold-split and ready to use:
 `datasets/<name>/foldNN/`.
 
 Format (BoostSRL): each fold directory holds `facts.pl` (background facts), `pos.pl` and
@@ -8,10 +8,11 @@ Format (BoostSRL): each fold directory holds `facts.pl` (background facts), `pos
 BoostSRL mode syntax).
 
 **Provenance:** copied from `graph-embedding/preprocessed/` of the
-[mestrado](../repositories.md#mestrado) repository at commit `d5f5c97`, the version used in
-the M.Sc. dissertation. Those files match the preprocessing of
+[mestrado](https://github.com/alexandrebatista/mestrado) repository at commit `d5f5c97`, the
+version used in the multi-mapping GFL dissertation. Those files match the preprocessing of
 [UTIL-BRDN](https://github.com/cainafigueiredo/util-brdn) (Pereira, 2024), which uses the
-same datasets and folds. Link to the original public sources: TODO.
+same datasets and folds. The preprocessing, including how negatives are generated,
+descends from TreeBoostler and TransBoostler (see [Known caveats](#known-caveats)).
 
 Do not edit these files in place. A corrected version (for example with type-valid
 negatives) goes in a new folder with its own row in the table, so published results stay
@@ -32,7 +33,7 @@ Counts are for `fold00`.
 | `nell_sports`   | Sports                | `teamplayssport/2`        |     3 | Yes       | 131 | 263 |
 
 The full predicate vocabulary of each dataset is in Appendix B of the M.Sc. dissertation
-(see [theses](../theses/README.md)).
+(see the [multi-mapping work](../works/multi-mapping-gfl.md)).
 
 ## Transfer scenarios used so far
 
@@ -54,3 +55,4 @@ Read these before comparing absolute numbers across works.
   65–98% of target `neg.pl` negatives violate the predicate's argument types (for example
   `accounttype(account, account)`). They come from the `generateAllNeg` step inherited
   from TreeBoostler/TransBoostler preprocessing. The effect on AUC-PR was never measured.
+

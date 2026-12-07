@@ -34,7 +34,7 @@ When mapped source datasets are merged, every constant is prefixed with its Mapp
 ## Provenance
 
 The mappings were generated with `mapping.mapping.generate_mappings` from
-[mestrado](../repositories.md#mestrado) (see section 6.2 of that
+[mestrado](https://github.com/alexandrebatista/mestrado) (see section 6.2 of that
 repository's README). The `id` field was added here, numbered by list position. The 35
 mappings in use were checked against the dissertation's Appendix A: they match exactly,
 apart from the `recursion_*` entries that the appendix omits.
