@@ -1,31 +1,36 @@
-# Onboarding
+# Getting started
 
-A suggested path for a new member. Adjust to your topic.
+Pointers for anyone starting work in this area. Take them in any order that suits the
+question you are working on.
 
-## Week 1: background
+## Background
 
-1. Read the essentials in [literature/reading-list.md](literature/reading-list.md),
-   in the listed order.
-2. Read one group thesis end to end (see [theses/README.md](theses/README.md)). The most
-   recent one has the most current experimental protocol.
+- The essential papers in [literature/reading-list.md](literature/reading-list.md), in the
+  listed order, cover relational learning, RDN-Boost and the transfer methods built on it.
+- The theses in [theses/README.md](theses/README.md) describe complete experimental
+  protocols on the datasets stored here.
 
-## Week 2: environment
+## Environment
 
-1. Clone the code of the most recent thesis (see [repositories.md](repositories.md)) and
-   follow its README to set up Python and Java (BoostSRL runs on the JVM).
-2. Run the target-only baseline on one small dataset (`imdb` or `uwcse`) and check that
-   the AUC-PR matches the thesis table.
+- The transfer code in [repositories.md](repositories.md) runs on Python and Java
+  (BoostSRL runs on the JVM). Each repository's README describes its setup.
+- The datasets in [datasets/](datasets/README.md) are already split into folds and can be
+  passed to BoostSRL as they are.
 
-## Week 3: first experiment
+## A first experiment
 
-1. Reproduce one transfer result from the thesis (one source → target pair, one mapping).
-2. Read the dataset caveats in [datasets/README.md](datasets/README.md) before trusting
-   any absolute number.
-3. Pick a question from [open-problems.md](open-problems.md) and discuss it with your
-   advisor.
+- Running a target-only baseline on a small dataset (`imdb` or `uwcse`) and comparing it
+  with a published table is a quick check that the setup works.
+- Reproducing one published transfer result (one source → target pair, one mapping)
+  exercises the whole pipeline: [mappings](mappings/README.md), training and evaluation.
+- The dataset caveats in [datasets/README.md](datasets/README.md#known-caveats) matter before
+  comparing absolute numbers across works.
+- [open-problems.md](open-problems.md) lists questions that are still open, each with a
+  possible first experiment.
 
-## Conventions
+## Conventions used so far
 
-- Metric: AUC-PR on the target test folds. Report mean and standard deviation over folds.
-- Low-resource setting: one fold trains, the remaining folds test.
-- Keep a results table per experiment with the exact commit, seed and command.
+- Metric: AUC-PR on the target test folds, reported as mean and standard deviation over
+  folds.
+- Simulated low-data setting: one fold trains, the remaining folds test.
+- Each experiment keeps a results table with the exact commit, seed and command.

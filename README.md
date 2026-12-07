@@ -5,7 +5,7 @@ learning (SRL)**: boosted relational dependency networks (RDN-Boost), vocabulary
 instance-based transfer and utility-driven losses.
 
 This repository holds the shared relational datasets and points to the code. It
-records what we already know, so a new member can start in days instead of months.
+records what is already known, so that work in this area does not start from scratch.
 
 ## What this is about
 
@@ -37,7 +37,7 @@ and the problems still open.
 
 | If you want to...                                   | Read                                         |
 | --------------------------------------------------- | -------------------------------------------- |
-| get oriented as a new member                        | [ONBOARDING.md](ONBOARDING.md)               |
+| get oriented in the area                              | [ONBOARDING.md](ONBOARDING.md)               |
 | find a dataset, its folds and its caveats           | [datasets/README.md](datasets/README.md)     |
 | find the vocabulary mappings between datasets      | [mappings/README.md](mappings/README.md)     |
 | find code and tools                    | [repositories.md](repositories.md)           |
