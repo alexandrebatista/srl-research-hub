@@ -5,84 +5,157 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SRL Research Hub</title>
 <meta name="description" content="Datasets, vocabulary mappings, code and open problems for transfer learning in statistical relational learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a64;--line:#e4e1d8;--card:#fff;--accent:#1f5f5b;--accent-soft:#e3efed;--null:#a3a19a}
-@media (prefers-color-scheme:dark){:root{--bg:#141513;--fg:#e9e7e1;--muted:#9c9a92;--line:#2c2d2a;--card:#1b1c1a;--accent:#7cc1b9;--accent-soft:#1f2e2c;--null:#6d6b65}}
+:root{
+  --paper:#f2f5f6; --surface:#ffffff; --ink:#18232d; --muted:#5b6874; --rule:#d3dbe0;
+  --src:#0d6b6b; --src-soft:#dcefee; --tgt:#8b3a77; --tgt-soft:#f4e3ef; --null:#9aa5ae;
+  --sans:"Schibsted Grotesk",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#121a20; --surface:#18222a; --ink:#e3e9ec; --muted:#93a1ac; --rule:#2a3740;
+  --src:#5cc4c0; --src-soft:#173331; --tgt:#e08cc9; --tgt-soft:#3a2234; --null:#5d6b75;
+}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:960px;margin:0 auto;padding:48px 16px 80px}
-h1{font-size:2rem;margin:0 0 .25rem;letter-spacing:-.01em}
-h2{font-size:1.25rem;margin:3rem 0 .75rem;padding-top:1rem;border-top:1px solid var(--line)}
-p.lead{color:var(--muted);margin:0 0 1.5rem;max-width:60ch}
-a{color:var(--accent)}
-nav{display:flex;flex-wrap:wrap;gap:.5rem}
-nav a{padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:.9rem;background:var(--card)}
-nav a:hover{border-color:var(--accent)}
-code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-tr:last-child td{border-bottom:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem}
-.card h3{margin:0 0 .25rem;font-size:1rem}
-.card p{margin:0;color:var(--muted);font-size:.9rem}
-.controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:.75rem}
-select{font:inherit;padding:.35rem .5rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
-.tag{display:inline-block;font-size:.75rem;padding:.1rem .45rem;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
-.maps{display:grid;gap:12px}
-.map h3{margin:0 0 .5rem;font-size:.95rem;display:flex;gap:.5rem;align-items:center}
-.map ul{list-style:none;margin:0;padding:0;font:.85rem ui-monospace,SFMono-Regular,Menlo,monospace}
-.map li{padding:.1rem 0}
-.map .null{color:var(--null)}
-.map .sub{margin-top:.5rem;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.note{color:var(--muted);font-size:.88rem}
-footer{margin-top:4rem;color:var(--muted);font-size:.85rem}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--src);outline-offset:2px;border-radius:2px}
+code{font-family:var(--mono);font-size:.86em}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+@media (min-width:720px){.wrap{padding:0 32px}}
+
+/* Hero */
+header{padding:64px 0 40px}
+h1{font-size:clamp(2.4rem,6vw,4.25rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:0}
+.atom{font-family:var(--mono);font-size:clamp(.85rem,2.2vw,1.05rem);color:var(--muted);margin:1.1rem 0 0;overflow-wrap:anywhere}
+.atom b{font-weight:500;color:var(--src)}
+.atom i{font-style:normal;font-weight:500;color:var(--tgt)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:56ch;margin:1.5rem 0 0}
+.jump{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin:2rem 0 0;padding:0;list-style:none;font-weight:500}
+
+section{padding:48px 0;border-top:1px solid var(--rule)}
+h2{font-size:1.6rem;letter-spacing:-.015em;margin:0 0 .5rem;font-weight:700}
+.intro{color:var(--muted);max-width:64ch;margin:0 0 1.5rem}
+
+/* Mapping explorer: the signature element */
+.explorer{background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.pairs{display:flex;flex-wrap:wrap;gap:6px;padding:14px;border-bottom:1px solid var(--rule)}
+.pairs button,.ids button{font:500 .85rem var(--mono);border:1px solid var(--rule);background:transparent;color:var(--ink);padding:.35rem .6rem;border-radius:6px;cursor:pointer}
+.pairs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pairs button.unused{color:var(--null)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.ids{display:flex;gap:6px;align-items:center}
+.ids::before{content:"Mapping";font-size:.9rem;color:var(--muted);margin-right:4px}
+.ids button[aria-pressed=true]{border-color:var(--tgt);color:var(--tgt);background:var(--tgt-soft)}
+.toggle{font-size:.9rem;color:var(--muted);display:flex;gap:.4rem;align-items:center}
+.align{padding:22px 14px 26px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;row-gap:6px}
+.colhead{font-size:.95rem;font-weight:700;padding-bottom:6px;font-family:var(--mono)}
+.colhead.s{color:var(--src)} .colhead.t{color:var(--tgt)}
+.group{grid-column:1/-1;font-size:.85rem;color:var(--muted);margin:16px 0 4px}
+.chip{font:400 .84rem var(--mono);padding:.4rem .6rem;border-radius:6px;overflow-wrap:anywhere;min-width:0}
+.chip.s{background:var(--src-soft);color:var(--src)}
+.chip.t{background:var(--tgt-soft);color:var(--tgt)}
+.chip.none{background:transparent;color:var(--null);border:1px dashed var(--rule);font-family:var(--sans)}
+.chip.rec{opacity:.75}
+.link{height:2px;margin:0 4px;background:linear-gradient(90deg,var(--src),var(--tgt));position:relative}
+.link::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--tgt);border-right:0}
+.link.none{background:none;border-top:2px dotted var(--rule);height:0}
+.link.none::after{display:none}
+.status{padding:22px 14px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:no-preference){.cols.enter .link{animation:draw .45s ease-out both}}
+@keyframes draw{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+@media (max-width:520px){.cols{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}.chip{font-size:.74rem;padding:.35rem .45rem}.ids::before{display:none}}
+
+/* Datasets */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:.85rem;padding:0 14px 10px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:middle}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+td a{font-weight:500}
+.ratio{display:inline-flex;width:90px;height:8px;border-radius:4px;overflow:hidden;vertical-align:middle;background:var(--rule)}
+.ratio span{background:var(--src)}
+.caveat{margin:1.25rem 0 0;padding:12px 14px;border-left:3px solid var(--tgt);background:var(--surface);max-width:72ch;font-size:.95rem}
+
+/* Code and reading */
+.two{display:grid;gap:40px}
+@media (min-width:820px){.two{grid-template-columns:1fr 1fr}}
+dl{margin:0}
+dl div{padding:12px 0;border-bottom:1px solid var(--rule)}
+dt{font-weight:700}
+dd{margin:.15rem 0 0;color:var(--muted);font-size:.95rem}
+.ours dt::after{content:"group";font:500 .7rem var(--mono);color:var(--src);background:var(--src-soft);padding:.1rem .4rem;border-radius:4px;margin-left:.5rem;vertical-align:2px}
+.more{color:var(--muted);margin:1rem 0 0}
+footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
-<main>
-<h1>SRL Research Hub</h1>
-<p class="lead">Starting point for research on transfer learning in statistical relational learning: boosted relational dependency networks, vocabulary mappings, instance-based transfer and utility-driven losses.</p>
-<nav>
-<a href="#datasets">Datasets</a>
-<a href="#mappings">Mappings</a>
-<a href="#code">Code</a>
-<a href="ONBOARDING">Onboarding</a>
-<a href="literature/reading-list">Reading list</a>
-<a href="open-problems">Open problems</a>
-</nav>
+<header><div class="wrap">
+  <h1>SRL Research Hub</h1>
+  <p class="atom" aria-label="Example mapping: workedunder(person, person) in IMDB maps to samevenue(venue, venue) in Cora"><b>workedunder</b>(person, person) ⟶ <i>samevenue</i>(venue, venue)</p>
+  <p class="lead">Datasets, vocabulary mappings and code for transfer learning between relational domains with boosted relational dependency networks. Start here before running your first experiment.</p>
+  <ul class="jump">
+    <li><a href="#mappings">Mappings</a></li>
+    <li><a href="#datasets">Datasets</a></li>
+    <li><a href="#code">Code and reading</a></li>
+    <li><a href="ONBOARDING">Onboarding</a></li>
+    <li><a href="open-problems">Open problems</a></li>
+  </ul>
+</div></header>
 
-<h2 id="datasets">Datasets</h2>
-<p class="note">Fold-split BoostSRL files (<code>facts.pl</code>, <code>modes.pl</code>, <code>pos.pl</code>, <code>neg.pl</code>) in <a href="datasets/"><code>datasets/</code></a>. Counts are for <code>fold00</code>. Read the <a href="datasets/#known-caveats">known caveats</a> before comparing absolute numbers across works.</p>
-<div class="scroll"><table>
-<thead><tr><th>Dataset</th><th>Domain</th><th>Target predicate</th><th>Folds</th><th>Recursion</th><th>Pos</th><th>Neg</th></tr></thead>
-<tbody id="ds"></tbody>
-</table></div>
+<section id="mappings"><div class="wrap">
+  <h2>Vocabulary mappings</h2>
+  <p class="intro">Each mapping translates the source vocabulary into the target's: predicates to predicates, types to types. Mapping IDs match the M.Sc. dissertation tables. Raw file: <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>.</p>
+  <div class="explorer">
+    <div class="pairs" id="pairs" role="group" aria-label="Source and target pair"></div>
+    <div class="bar">
+      <div class="ids" id="ids" role="group" aria-label="Mapping ID"></div>
+      <label class="toggle"><input type="checkbox" id="shownull"> Show unmapped predicates</label>
+    </div>
+    <div id="view"><p class="status">Loading mappings…</p></div>
+  </div>
+</div></section>
 
-<h2 id="mappings">Vocabulary mappings</h2>
-<p class="note">Type-consistent mappings from <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>. IDs match the Mapping IDs in the M.Sc. dissertation tables. Entries named <code>recursion_*</code> map the recursive copy of the target predicate.</p>
-<div class="controls">
-<label>Pair <select id="pair"></select></label>
-<label><input type="checkbox" id="shownull"> show unmapped predicates</label>
-</div>
-<div id="maps" class="maps grid"></div>
+<section id="datasets"><div class="wrap">
+  <h2>Datasets</h2>
+  <p class="intro">Seven benchmarks, fold-split in BoostSRL format (<code>facts.pl</code>, <code>modes.pl</code>, <code>pos.pl</code>, <code>neg.pl</code>) under <a href="datasets/"><code>datasets/</code></a>. Example counts are for fold 0.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Dataset</th><th>Domain</th><th>Target predicate</th><th class="n">Folds</th><th>Recursion</th><th class="n">Pos</th><th class="n">Neg</th><th>Positive share</th></tr></thead>
+    <tbody id="ds"></tbody>
+  </table></div>
+  <p class="caveat">Negatives are sampled at about two per positive, and several datasets contain negatives that break the predicate's argument types. Read the <a href="datasets/#known-caveats">known caveats</a> before comparing absolute AUC-PR across works.</p>
+</div></section>
 
-<h2 id="code">Code</h2>
-<div class="grid">
-<div class="card"><h3><a href="https://github.com/alexandrebatista/mestrado">mestrado</a></h3><p>Multi-mapping instance-based transfer with the Generalized Focal Loss (M.Sc. dissertation).</p></div>
-<div class="card"><h3><a href="https://github.com/cainafigueiredo/util-brdn">UTIL-BRDN</a></h3><p>Instance-based relational transfer with α-fairness utilities.</p></div>
-<div class="card"><h3><a href="https://github.com/MeLLL-UFF/TreeBoostler">TreeBoostler</a></h3><p>Model-based transfer for RDN-Boost: map and revise source trees.</p></div>
-<div class="card"><h3><a href="https://github.com/MeLLL-UFF/TransBoostler">TransBoostler</a></h3><p>Predicate mapping by word-embedding similarity, then revision.</p></div>
-<div class="card"><h3><a href="https://github.com/starling-lab/BoostSRL">BoostSRL</a></h3><p>Java engine for RDN-Boost.</p></div>
-<div class="card"><h3><a href="https://github.com/srlearn/srlearn">srlearn</a></h3><p>Python wrapper around BoostSRL.</p></div>
-</div>
-<p class="note">Full list with status and known issues: <a href="repositories">repositories.md</a>.</p>
+<section id="code"><div class="wrap two">
+  <div>
+    <h2>Code</h2>
+    <dl>
+      <div class="ours"><dt><a href="https://github.com/alexandrebatista/mestrado">mestrado</a></dt><dd>Multi-mapping instance transfer with the Generalized Focal Loss.</dd></div>
+      <div><dt><a href="https://github.com/cainafigueiredo/util-brdn">UTIL-BRDN</a></dt><dd>Instance transfer weighted by α-fairness utilities.</dd></div>
+      <div><dt><a href="https://github.com/MeLLL-UFF/TreeBoostler">TreeBoostler</a></dt><dd>Maps source trees to the target vocabulary, then revises them.</dd></div>
+      <div><dt><a href="https://github.com/MeLLL-UFF/TransBoostler">TransBoostler</a></dt><dd>Chooses predicate mappings by word-embedding similarity.</dd></div>
+      <div><dt><a href="https://github.com/starling-lab/BoostSRL">BoostSRL</a> and <a href="https://github.com/srlearn/srlearn">srlearn</a></dt><dd>The RDN-Boost engine (Java) and its Python wrapper.</dd></div>
+    </dl>
+    <p class="more">Status and known issues for each: <a href="repositories">repositories</a>.</p>
+  </div>
+  <div>
+    <h2>Reading and next steps</h2>
+    <dl>
+      <div><dt><a href="ONBOARDING">Onboarding</a></dt><dd>A three-week path from background reading to a reproduced transfer result.</dd></div>
+      <div><dt><a href="literature/reading-list">Reading list</a></dt><dd>Essential papers in reading order, then by topic.</dd></div>
+      <div><dt><a href="theses/">Theses</a></dt><dd>Dissertations of the group, with code and future work.</dd></div>
+      <div><dt><a href="open-problems">Open problems</a></dt><dd>Questions left open, what is known and a first experiment for each.</dd></div>
+    </dl>
+  </div>
+</div></section>
 
-<footer>Contributions: see <a href="https://github.com/alexandrebatista/srl-research-hub/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</footer>
-</main>
+<footer><div class="wrap">To add a dataset, paper or repository, see <a href="https://github.com/alexandrebatista/srl-research-hub/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. Source on <a href="https://github.com/alexandrebatista/srl-research-hub">GitHub</a>.</div></footer>
+
 <script>
 const DS=[
 ["imdb","Movies","workedunder/2",5,"No",55,111],
@@ -92,29 +165,53 @@ const DS=[
 ["yeast","Biology","proteinclass/2",4,"Yes",86,173],
 ["nell_finances","Economics","companyeconomicsector/2",3,"Yes",258,517],
 ["nell_sports","Sports","teamplayssport/2",3,"Yes",131,263]];
-const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)e[k]=a[k];e.append(...c);return e};
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k.startsWith("aria-"))e.setAttribute(k,a[k]);else e[k]=a[k]}e.append(...c);return e};
+
 const tb=document.getElementById("ds");
-for(const [n,d,p,f,r,pos,neg] of DS)tb.append(el("tr",{},el("td",{},el("a",{href:"datasets/"+n+"/"},el("code",{},n))),el("td",{},d),el("td",{},el("code",{},p)),el("td",{className:"num"},f),el("td",{},r),el("td",{className:"num"},pos),el("td",{className:"num"},neg)));
-const sel=document.getElementById("pair"),box=document.getElementById("maps"),nul=document.getElementById("shownull");
-let maps=[];
-function render(){
-  const [s,t]=sel.value.split("|");box.replaceChildren();
-  for(const m of maps.filter(m=>m.source===s&&m.target===t)){
-    const rel=el("ul");
-    for(const [a,b] of Object.entries(m.relation_mapping)){
-      if(b===null&&!nul.checked)continue;
-      rel.append(el("li",b===null?{className:"null"}:{},a+" → "+(b??"null")));
-    }
-    const typ=el("ul");for(const [a,b] of Object.entries(m.term_type_mapping))typ.append(el("li",{},a+" → "+b));
-    box.append(el("div",{className:"card map"},el("h3",{},"Mapping "+m.id,el("span",{className:"tag"},s+" → "+t)),el("div",{className:"sub"},"Predicates"),rel,el("div",{className:"sub"},"Term types"),typ));
-  }
+for(const [n,d,p,f,r,pos,neg] of DS){
+  const share=pos/(pos+neg),fill=h("span");fill.style.width=(share*100).toFixed(1)+"%";
+  tb.append(h("tr",{},h("td",{},h("a",{href:"datasets/"+n+"/"},h("code",{},n))),h("td",{},d),h("td",{},h("code",{},p)),h("td",{className:"n"},f),h("td",{},r),h("td",{className:"n"},pos),h("td",{className:"n"},neg),h("td",{},h("span",{className:"ratio",title:Math.round(share*100)+"% positive"},fill))));
 }
+
+const pairsEl=document.getElementById("pairs"),idsEl=document.getElementById("ids"),view=document.getElementById("view"),nul=document.getElementById("shownull");
+let maps=[],cur=null;
+const press=(box,btn)=>box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===btn));
+
+function choosePair(p,btn){
+  press(pairsEl,btn);idsEl.replaceChildren();
+  maps.filter(m=>m.source+"|"+m.target===p).forEach((m,i)=>{
+    const b=h("button",{type:"button",textContent:m.id,title:"Mapping "+m.id});
+    b.onclick=()=>chooseId(m,b);idsEl.append(b);if(!i)chooseId(m,b)});
+}
+function chooseId(m,btn){cur=m;press(idsEl,btn);draw(true)}
+function row(cols,a,b,rec){
+  const none=b===null;
+  cols.append(h("span",{className:"chip s"+(rec?" rec":"")},a),h("span",{className:"link"+(none?" none":""),"aria-hidden":"true"}),h("span",{className:"chip "+(none?"none":"t")+(rec?" rec":"")},none?"no match":b));
+}
+function draw(animate){
+  if(!cur)return;
+  const cols=h("div",{className:"cols"+(animate?" enter":"")});
+  cols.append(h("span",{className:"colhead s"},cur.source),h("span"),h("span",{className:"colhead t"},cur.target));
+  cols.append(h("span",{className:"group"},"Predicates"));
+  let hidden=0;
+  for(const [a,b] of Object.entries(cur.relation_mapping).sort((x,y)=>(x[1]===null)-(y[1]===null))){
+    if(b===null&&!nul.checked){hidden++;continue}
+    row(cols,a,b,a.startsWith("recursion_"));
+  }
+  if(hidden)cols.append(h("span",{className:"group"},hidden+" unmapped predicate"+(hidden>1?"s":"")+" hidden"));
+  cols.append(h("span",{className:"group"},"Term types"));
+  for(const [a,b] of Object.entries(cur.term_type_mapping))row(cols,a,b,false);
+  view.replaceChildren(h("div",{className:"align"},cols));
+}
+nul.onchange=()=>draw(false);
+
 fetch("mappings/mappings.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
-  maps=d;const pairs=[...new Set(d.map(m=>m.source+"|"+m.target))];
-  for(const p of pairs){const [s,t]=p.split("|");const unused=s==="yeast"&&t==="twitter";sel.append(el("option",{value:p},s+" → "+t+(unused?" (not used)":"")))}
-  render();
-}).catch(()=>box.replaceChildren(el("p",{className:"note"},"Could not load mappings.json. Open the file directly: ",el("a",{href:"mappings/mappings.json"},"mappings/mappings.json"))));
-sel.onchange=render;nul.onchange=render;
+  maps=d;
+  [...new Set(d.map(m=>m.source+"|"+m.target))].forEach((p,i)=>{
+    const [s,t]=p.split("|"),unused=s==="yeast"&&t==="twitter";
+    const b=h("button",{type:"button",textContent:s+" → "+t+(unused?" (not used)":""),className:unused?"unused":""});
+    b.onclick=()=>choosePair(p,b);pairsEl.append(b);if(!i)choosePair(p,b)});
+}).catch(()=>view.replaceChildren(h("p",{className:"status"},"The mappings file did not load. Open it directly: ",h("a",{href:"mappings/mappings.json"},"mappings/mappings.json"))));
 </script>
 </body>
 </html>
