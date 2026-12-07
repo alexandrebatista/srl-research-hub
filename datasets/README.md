@@ -36,7 +36,8 @@ The full predicate vocabulary of each dataset is in Appendix B of the M.Sc. diss
 
 ## Transfer scenarios used so far
 
-imdb ↔ cora, imdb ↔ uwcse, twitter → yeast, nell_finances ↔ nell_sports.
+imdb ↔ cora, imdb ↔ uwcse, twitter → yeast, nell_finances ↔ nell_sports. The mappings
+for each pair are in [../mappings](../mappings/README.md).
 
 ## Known caveats
 

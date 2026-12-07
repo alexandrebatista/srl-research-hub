@@ -13,6 +13,7 @@ records what we already know, so a new member can start in days instead of month
 | --------------------------------------------------- | -------------------------------------------- |
 | get oriented as a new member                        | [ONBOARDING.md](ONBOARDING.md)               |
 | find a dataset, its folds and its caveats           | [datasets/README.md](datasets/README.md)     |
+| find the vocabulary mappings between datasets      | [mappings/README.md](mappings/README.md)     |
 | find code (ours and third-party)                    | [repositories.md](repositories.md)           |
 | find what to read                                   | [literature/reading-list.md](literature/reading-list.md) |
 | see past theses and dissertations of the group      | [theses/README.md](theses/README.md)         |
