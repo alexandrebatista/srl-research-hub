@@ -48,13 +48,32 @@ main{min-width:0}
 .top{padding:56px 0 44px}
 h1{font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spacing:-.025em;margin:0;max-width:22ch}
 .lead{font-size:1.1rem;color:var(--muted);max-width:62ch;margin:1rem 0 0}
-.lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:2rem 0 0}
+.about{margin-top:2rem;font-size:1.02rem}
+.about h3:first-child{display:none}
+.about .full{display:none}
+.explain{margin:2.25rem 0 0;display:grid;grid-template-columns:minmax(0,1.25fr) 28px minmax(0,1fr) 28px minmax(0,1.25fr);align-items:stretch;gap:0}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ph{margin:0;font-weight:700;font-size:.95rem}
+.ph.s{color:var(--src)} .ph.t{color:var(--tgt)}
+.pn{margin:auto 0 0;padding-top:6px;color:var(--muted);font-size:.88rem}
+.fact{display:block;font-size:.8rem;line-height:1.5;padding:6px 8px;border-radius:6px;background:var(--paper);overflow-wrap:break-word}
+.explain b{font-weight:500;color:var(--src)}
+.explain i{font-style:normal;font-weight:500;color:var(--tgt)}
+.panel.map ul{list-style:none;margin:0;padding:0;font:.82rem/1.9 var(--mono)}
+.arrow{align-self:center;height:2px;margin:0 4px;background:linear-gradient(90deg,var(--src),var(--tgt));position:relative}
+.arrow::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--tgt);border-right:0}
+.explain figcaption{grid-column:1/-1;margin-top:12px;color:var(--muted);font-size:.9rem;max-width:80ch}
+.lines-title{font-size:1.15rem;margin:2.5rem 0 0}
+.lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:.75rem 0 0}
 .lines ul{display:contents;list-style:none}
 .lines li{padding:12px 0;border-top:2px solid var(--ink);font-size:.95rem;color:var(--muted)}
 .lines li strong{display:block;color:var(--ink);font-size:1rem;margin-bottom:.2rem}
 
 @media (max-width:900px){
   .lines{grid-template-columns:1fr}
+  .explain{grid-template-columns:1fr}
+  .arrow{justify-self:center;width:2px;height:20px;margin:4px 0;background:linear-gradient(180deg,var(--src),var(--tgt))}
+  .arrow::after{right:-4px;top:auto;bottom:-1px;border:5px solid transparent;border-top-color:var(--tgt);border-bottom:0}
   .shell{grid-template-columns:1fr}
   aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);gap:16px;padding:20px 16px}
   aside nav ul{display:flex;flex-wrap:wrap}
@@ -149,6 +168,7 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
   <nav aria-label="Sections">
     <p class="navgroup">On this page</p>
     <ul id="toc">
+      <li><a href="#about">About</a></li>
       <li><a href="#start">Getting started</a></li>
       <li><a href="#datasets">Datasets</a></li>
       <li><a href="#mappings">Mappings</a></li>
@@ -165,9 +185,40 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
 </aside>
 
 <main id="top">
-<div class="top"><div class="wrap">
+<div class="top" id="about"><div class="wrap">
   <h1>Transfer learning between relational domains</h1>
-  <p class="lead">A shared starting point for research in statistical relational learning: benchmark datasets, vocabulary mappings between them, code, literature and the questions still open. Everything here is plain files in the repository; this page renders them.</p>
+  <p class="lead">A shared starting point for research in statistical relational learning: what the problem is, the data, the mappings, the code and the questions still open.</p>
+  <div class="doc about" data-src="README.md" data-sections="What this is about"><p class="loading">Loading…</p></div>
+
+  <figure class="explain" aria-labelledby="explain-cap">
+    <div class="panel">
+      <p class="ph s">Source domain: IMDB</p>
+      <code class="fact"><b>workedunder</b>(<wbr>aeddiejemison, asoderberghsteven).</code>
+      <code class="fact"><b>genre</b>(<wbr>asoderberghsteven, athriller).</code>
+      <p class="pn">Facts about people, movies and genres, with all of their labelled examples.</p>
+    </div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="panel map">
+      <p class="ph">Vocabulary mapping 0</p>
+      <ul>
+        <li><b>workedunder</b> ⟶ <i>samevenue</i></li>
+        <li><b>genre</b> ⟶ <i>haswordvenue</i></li>
+        <li><b>person</b> ⟶ <i>venue</i></li>
+        <li><b>genre</b> ⟶ <i>word</i></li>
+      </ul>
+      <p class="pn">One of five valid translations for this pair.</p>
+    </div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="panel">
+      <p class="ph t">Target domain: Cora</p>
+      <code class="fact"><i>samevenue</i>(<wbr>0_aeddiejemison, 0_asoderberghsteven).</code>
+      <code class="fact"><i>haswordvenue</i>(<wbr>0_asoderberghsteven, 0_athriller).</code>
+      <p class="pn">The same facts in the target's vocabulary, added to its scarce training data.</p>
+    </div>
+    <figcaption id="explain-cap">Instance-based transfer in one step: real facts from the IMDB dataset, translated with mapping 0 into Cora's vocabulary. Constants get the mapping ID as a prefix so data from different mappings never collide.</figcaption>
+  </figure>
+
+  <h2 class="lines-title">Research lines</h2>
   <div class="lines" id="lines"></div>
 </div></div>
 

@@ -7,6 +7,30 @@ instance-based transfer and utility-driven losses.
 This repository holds the shared relational datasets and points to the code. It
 records what we already know, so a new member can start in days instead of months.
 
+## What this is about
+
+**Statistical relational learning (SRL)** learns from data made of objects and the
+relations between them, written as logical facts. In a movie database, for example,
+`workedunder(eddie, soderbergh)` says that one person worked under another, and
+`genre(soderbergh, thriller)` describes a director. A model learns rules over these facts
+to predict a target relation, such as who worked under whom.
+
+These models need many labelled examples, and a new domain rarely has them. **Transfer
+learning** reuses a related source domain where data is plentiful. The obstacle is that
+two domains do not share a vocabulary: a movie database talks about people and genres, a
+citation database about venues and words. A **vocabulary mapping** translates one into
+the other, predicate by predicate and type by type. There is usually more than one valid
+mapping, and choosing or combining them is part of the problem.
+
+Two families of methods exist. **Model-based** transfer learns a model on the source,
+translates it and revises it on the target. **Instance-based** transfer translates the
+source facts themselves and decides how much each one should count when training on the
+target.
+
+This hub collects what is needed to work on these questions: benchmark datasets in a
+common format, the mappings between them, the code of published methods, a reading list
+and the problems still open.
+
 ## Where to start
 
 | If you want to...                                   | Read                                         |
