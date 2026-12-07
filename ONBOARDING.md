@@ -7,8 +7,9 @@ question you are working on.
 
 - The essential papers in [literature/reading-list.md](literature/reading-list.md), in the
   listed order, cover relational learning, RDN-Boost and the transfer methods built on it.
-- The theses in [theses/README.md](theses/README.md) describe complete experimental
-  protocols on the datasets stored here.
+- [The group's work](works/README.md) explains each method in the order it was developed,
+  and how each one builds on the previous ones. The theses behind them describe complete
+  experimental protocols on the datasets stored here.
 
 ## Environment
 

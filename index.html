@@ -63,14 +63,30 @@ h1{font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spac
 .arrow{align-self:center;height:2px;margin:0 4px;background:linear-gradient(90deg,var(--src),var(--tgt));position:relative}
 .arrow::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--tgt);border-right:0}
 .explain figcaption{grid-column:1/-1;margin-top:12px;color:var(--muted);font-size:.9rem;max-width:80ch}
-.lines-title{font-size:1.15rem;margin:2.5rem 0 0}
-.lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:.75rem 0 0}
-.lines ul{display:contents;list-style:none}
-.lines li{padding:12px 0;border-top:2px solid var(--ink);font-size:.95rem;color:var(--muted)}
-.lines li strong{display:block;color:var(--ink);font-size:1rem;margin-bottom:.2rem}
+.kicker{margin:0 0 .6rem;font-weight:500;color:var(--src)}
+.filewarn{margin:1.25rem 0 0;padding:12px 14px;border-left:3px solid var(--tgt);background:var(--surface);max-width:72ch;font-size:.95rem}
+.filewarn[hidden]{display:none}
+.timeline{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.timeline > li{border-bottom:1px solid var(--rule)}
+.timeline summary{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1.3fr) 20px;gap:20px;align-items:baseline;padding:18px 0;cursor:pointer;list-style:none}
+.timeline summary::-webkit-details-marker{display:none}
+.timeline summary::after{content:"+";font:500 1.2rem var(--mono);color:var(--muted);justify-self:end}
+.timeline details[open] summary::after{content:"−"}
+.timeline summary:hover .nm{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.2em}
+.yr{font:500 .9rem var(--mono);color:var(--src)}
+.wk{display:flex;flex-direction:column}
+.nm{font-weight:700;font-size:1.08rem}
+.au{color:var(--muted);font-size:.92rem}
+.q{color:var(--muted)}
+.timeline details > .doc{padding:0 0 28px 116px}
+.connect{margin-top:2rem}
+.connect h3:first-child{margin-top:0}
 
 @media (max-width:900px){
-  .lines{grid-template-columns:1fr}
+  .timeline summary{grid-template-columns:1fr 20px;gap:4px 12px}
+  .timeline .wk,.timeline .q{grid-column:1}
+  .timeline summary::after{grid-column:2;grid-row:1}
+  .timeline details > .doc{padding:0 0 24px}
   .explain{grid-template-columns:1fr}
   .arrow{justify-self:center;width:2px;height:20px;margin:4px 0;background:linear-gradient(180deg,var(--src),var(--tgt))}
   .arrow::after{right:-4px;top:auto;bottom:-1px;border:5px solid transparent;border-top-color:var(--tgt);border-bottom:0}
@@ -169,12 +185,12 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
     <p class="navgroup">On this page</p>
     <ul id="toc">
       <li><a href="#about">About</a></li>
-      <li><a href="#start">Getting started</a></li>
+      <li><a href="#work">The group's work</a></li>
       <li><a href="#datasets">Datasets</a></li>
       <li><a href="#mappings">Mappings</a></li>
-      <li><a href="#code">Code and tools</a></li>
+      <li><a href="#code">Code</a></li>
+      <li><a href="#start">Getting started</a></li>
       <li><a href="#literature">Literature</a></li>
-      <li><a href="#theses">Theses</a></li>
       <li><a href="#problems">Open problems</a></li>
     </ul>
   </nav>
@@ -186,8 +202,10 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
 
 <main id="top">
 <div class="top" id="about"><div class="wrap">
+  <p class="kicker">COPPE/UFRJ research group</p>
   <h1>Transfer learning between relational domains</h1>
-  <p class="lead">A shared starting point for research in statistical relational learning: what the problem is, the data, the mappings, the code and the questions still open.</p>
+  <p class="lead">Everything the group has built on transfer learning for statistical relational learning, from TreeBoostler (2020) to multi-mapping transfer (2026): what each work does, the data and mappings they share, their code and the questions still open.</p>
+  <p class="filewarn" id="filewarn" hidden>This page reads the hub's Markdown files, which browsers block when the page is opened straight from disk. Open the published site at <a href="https://alexandrebatista.github.io/srl-research-hub/">alexandrebatista.github.io/srl-research-hub</a>, or serve this folder locally with <code>python3 -m http.server</code> and open <code>http://localhost:8000</code>.</p>
   <div class="doc about" data-src="README.md" data-sections="What this is about"><p class="loading">Loading…</p></div>
 
   <figure class="explain" aria-labelledby="explain-cap">
@@ -218,13 +236,13 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
     <figcaption id="explain-cap">Instance-based transfer in one step: real facts from the IMDB dataset, translated with mapping 0 into Cora's vocabulary. Constants get the mapping ID as a prefix so data from different mappings never collide.</figcaption>
   </figure>
 
-  <h2 class="lines-title">Research lines</h2>
-  <div class="lines" id="lines"></div>
 </div></div>
 
-<section id="start"><div class="wrap">
-  <h2>Getting started</h2>
-  <div class="doc" data-src="ONBOARDING.md"><p class="loading">Loading…</p></div>
+<section id="work"><div class="wrap">
+  <h2>The group's work</h2>
+  <p class="intro">Five works, in the order they were developed. Each one answers a question left by the ones before it. Open a work to read what it does, how and what it showed.</p>
+  <ol class="timeline" id="timeline"><li class="loading">Loading…</li></ol>
+  <div class="doc connect" data-src="works/README.md" data-sections="How they connect"><p class="loading">Loading…</p></div>
 </div></section>
 
 <section id="datasets"><div class="wrap">
@@ -251,19 +269,19 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
 </div></section>
 
 <section id="code"><div class="wrap">
-  <h2>Code and tools</h2>
+  <h2>Code</h2>
   <div class="doc wide" data-src="repositories.md"><p class="loading">Loading…</p></div>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <h2>Getting started</h2>
+  <div class="doc" data-src="ONBOARDING.md"><p class="loading">Loading…</p></div>
 </div></section>
 
 <section id="literature"><div class="wrap">
   <h2>Literature</h2>
   <p class="intro">Grouped by topic. Titles link to a Google Scholar search. BibTeX: <a href="literature/references.bib"><code>literature/references.bib</code></a>.</p>
   <div class="lit" id="lit"><p class="loading">Loading…</p></div>
-</div></section>
-
-<section id="theses"><div class="wrap">
-  <h2>Theses</h2>
-  <div class="doc" data-src="theses/README.md"><p class="loading">Loading…</p></div>
 </div></section>
 
 <section id="problems"><div class="wrap">
@@ -281,7 +299,7 @@ const get=p=>fetch(p).then(r=>{if(!r.ok)throw new Error(p+": "+r.status);return 
 
 /* ---------- Minimal Markdown renderer for the hub's own docs ---------- */
 // Docs that are rendered on this page: links to them become in-page anchors.
-const ONPAGE={"ONBOARDING.md":"start","datasets/README.md":"datasets","mappings/README.md":"mappings","repositories.md":"code","literature/reading-list.md":"literature","theses/README.md":"theses","open-problems.md":"problems","README.md":"top"};
+const ONPAGE={"ONBOARDING.md":"start","datasets/README.md":"datasets","mappings/README.md":"mappings","repositories.md":"code","literature/reading-list.md":"literature","open-problems.md":"problems","README.md":"top","works/README.md":"work","works/treeboostler.md":"work-treeboostler","works/transboostler.md":"work-transboostler","works/util-brdn.md":"work-util-brdn","works/multi-mapping-gfl.md":"work-multi-mapping-gfl","works/smart-tl.md":"work-smart-tl"};
 const slug=s=>s.toLowerCase().replace(/<[^>]+>/g,"").replace(/[^\w\- ]/g,"").trim().replace(/ /g,"-");
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function resolve(href,docPath){
@@ -341,12 +359,31 @@ document.querySelectorAll(".doc[data-src]").forEach(el=>{
   }).catch(()=>el.replaceChildren(h("p",{className:"loading"},"This section did not load. Open ",h("a",{href:"https://github.com/alexandrebatista/srl-research-hub/blob/main/"+doc},doc)," on GitHub.")));
 });
 
-// Research lines from the README
-get("README.md").then(src=>{
-  const s=sections(src)["Research lines"];if(!s)return;
-  const box=document.getElementById("lines");box.innerHTML=md(s.replace(/^##.*\n/,""),"README.md");
-  box.querySelectorAll("li").forEach(li=>{const st=li.querySelector("strong");if(st){st.textContent=st.textContent.replace(/:$/,"");li.firstChild===st||li.prepend(st)}});
-}).catch(()=>{});
+// Opened from disk: fetch() is blocked, so say how to view the page
+if(location.protocol==="file:")document.getElementById("filewarn").hidden=false;
+
+/* ---------- The group's work: table in works/README.md, one page per work ---------- */
+get("works/README.md").then(src=>{
+  const tl=document.getElementById("timeline");tl.replaceChildren();
+  const rows=src.split("\n").filter(l=>/^\|\s*\d{4}/.test(l));
+  for(const r of rows){
+    const [year,work,author,question]=r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+    const m=work.match(/\[([^\]]+)\]\(([^)]+)\)/);if(!m)continue;
+    const file="works/"+m[2],id="work-"+m[2].replace(/\.md$/,"");
+    const body=h("div",{className:"doc"},h("p",{className:"loading"},"Loading…"));
+    const det=h("details",{id},
+      h("summary",{},h("span",{className:"yr"},year),h("span",{className:"wk"},h("span",{className:"nm"},m[1]),h("span",{className:"au"},author)),h("span",{className:"q"},question)),
+      body);
+    let loaded=false;
+    det.addEventListener("toggle",()=>{if(!det.open||loaded)return;loaded=true;
+      get(file).then(t=>{body.innerHTML=md(t.replace(/^#\s+.*\n/,""),file);body.append(h("p",{className:"full"},"Source: ",h("a",{href:"https://github.com/alexandrebatista/srl-research-hub/blob/main/"+file},file)))})
+      .catch(()=>{body.replaceChildren(h("p",{className:"loading"},"This page did not load. Open ",h("a",{href:"https://github.com/alexandrebatista/srl-research-hub/blob/main/"+file},file)," on GitHub."))})});
+    tl.append(h("li",{},det));
+  }
+  openFromHash();
+}).catch(()=>document.getElementById("timeline").replaceChildren(h("li",{className:"loading"},"The list of works did not load. See ",h("a",{href:"https://github.com/alexandrebatista/srl-research-hub/blob/main/works/README.md"},"works/README.md")," on GitHub.")));
+function openFromHash(){const el=document.getElementById(location.hash.slice(1));if(el&&el.tagName==="DETAILS"){el.open=true;el.scrollIntoView()}}
+addEventListener("hashchange",openFromHash);
 
 /* ---------- Datasets table ---------- */
 const DS=[
