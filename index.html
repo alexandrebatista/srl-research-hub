@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRL Research Hub</title>
+<meta name="description" content="Datasets, vocabulary mappings, code and open problems for transfer learning in statistical relational learning.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a64;--line:#e4e1d8;--card:#fff;--accent:#1f5f5b;--accent-soft:#e3efed;--null:#a3a19a}
+@media (prefers-color-scheme:dark){:root{--bg:#141513;--fg:#e9e7e1;--muted:#9c9a92;--line:#2c2d2a;--card:#1b1c1a;--accent:#7cc1b9;--accent-soft:#1f2e2c;--null:#6d6b65}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:960px;margin:0 auto;padding:48px 16px 80px}
+h1{font-size:2rem;margin:0 0 .25rem;letter-spacing:-.01em}
+h2{font-size:1.25rem;margin:3rem 0 .75rem;padding-top:1rem;border-top:1px solid var(--line)}
+p.lead{color:var(--muted);margin:0 0 1.5rem;max-width:60ch}
+a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.5rem}
+nav a{padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:.9rem;background:var(--card)}
+nav a:hover{border-color:var(--accent)}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem}
+.card h3{margin:0 0 .25rem;font-size:1rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:.75rem}
+select{font:inherit;padding:.35rem .5rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.tag{display:inline-block;font-size:.75rem;padding:.1rem .45rem;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.maps{display:grid;gap:12px}
+.map h3{margin:0 0 .5rem;font-size:.95rem;display:flex;gap:.5rem;align-items:center}
+.map ul{list-style:none;margin:0;padding:0;font:.85rem ui-monospace,SFMono-Regular,Menlo,monospace}
+.map li{padding:.1rem 0}
+.map .null{color:var(--null)}
+.map .sub{margin-top:.5rem;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.note{color:var(--muted);font-size:.88rem}
+footer{margin-top:4rem;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>SRL Research Hub</h1>
+<p class="lead">Starting point for research on transfer learning in statistical relational learning: boosted relational dependency networks, vocabulary mappings, instance-based transfer and utility-driven losses.</p>
+<nav>
+<a href="#datasets">Datasets</a>
+<a href="#mappings">Mappings</a>
+<a href="#code">Code</a>
+<a href="ONBOARDING.md">Onboarding</a>
+<a href="literature/reading-list.md">Reading list</a>
+<a href="open-problems.md">Open problems</a>
+</nav>
+
+<h2 id="datasets">Datasets</h2>
+<p class="note">Fold-split BoostSRL files (<code>facts.pl</code>, <code>modes.pl</code>, <code>pos.pl</code>, <code>neg.pl</code>) in <a href="datasets/"><code>datasets/</code></a>. Counts are for <code>fold00</code>. Read the <a href="datasets/README.md#known-caveats">known caveats</a> before comparing absolute numbers across works.</p>
+<div class="scroll"><table>
+<thead><tr><th>Dataset</th><th>Domain</th><th>Target predicate</th><th>Folds</th><th>Recursion</th><th>Pos</th><th>Neg</th></tr></thead>
+<tbody id="ds"></tbody>
+</table></div>
+
+<h2 id="mappings">Vocabulary mappings</h2>
+<p class="note">Type-consistent mappings from <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>. IDs match the Mapping IDs in the M.Sc. dissertation tables. Entries named <code>recursion_*</code> map the recursive copy of the target predicate.</p>
+<div class="controls">
+<label>Pair <select id="pair"></select></label>
+<label><input type="checkbox" id="shownull"> show unmapped predicates</label>
+</div>
+<div id="maps" class="maps grid"></div>
+
+<h2 id="code">Code</h2>
+<div class="grid">
+<div class="card"><h3><a href="https://github.com/alexandrebatista/mestrado">mestrado</a></h3><p>Multi-mapping instance-based transfer with the Generalized Focal Loss (M.Sc. dissertation).</p></div>
+<div class="card"><h3><a href="https://github.com/cainafigueiredo/util-brdn">UTIL-BRDN</a></h3><p>Instance-based relational transfer with α-fairness utilities.</p></div>
+<div class="card"><h3><a href="https://github.com/MeLLL-UFF/TreeBoostler">TreeBoostler</a></h3><p>Model-based transfer for RDN-Boost: map and revise source trees.</p></div>
+<div class="card"><h3><a href="https://github.com/MeLLL-UFF/TransBoostler">TransBoostler</a></h3><p>Predicate mapping by word-embedding similarity, then revision.</p></div>
+<div class="card"><h3><a href="https://github.com/starling-lab/BoostSRL">BoostSRL</a></h3><p>Java engine for RDN-Boost.</p></div>
+<div class="card"><h3><a href="https://github.com/srlearn/srlearn">srlearn</a></h3><p>Python wrapper around BoostSRL.</p></div>
+</div>
+<p class="note">Full list with status and known issues: <a href="repositories.md">repositories.md</a>.</p>
+
+<footer>Contributions: see <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>.</footer>
+</main>
+<script>
+const DS=[
+["imdb","Movies","workedunder/2",5,"No",55,111],
+["cora","Publications","samevenue/2",5,"No",367,687],
+["uwcse","University","advisedby/2",5,"No",34,69],
+["twitter","Social media","accounttype/2",2,"Yes",125,251],
+["yeast","Biology","proteinclass/2",4,"Yes",86,173],
+["nell_finances","Economics","companyeconomicsector/2",3,"Yes",258,517],
+["nell_sports","Sports","teamplayssport/2",3,"Yes",131,263]];
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)e[k]=a[k];e.append(...c);return e};
+const tb=document.getElementById("ds");
+for(const [n,d,p,f,r,pos,neg] of DS)tb.append(el("tr",{},el("td",{},el("a",{href:"datasets/"+n+"/"},el("code",{},n))),el("td",{},d),el("td",{},el("code",{},p)),el("td",{className:"num"},f),el("td",{},r),el("td",{className:"num"},pos),el("td",{className:"num"},neg)));
+const sel=document.getElementById("pair"),box=document.getElementById("maps"),nul=document.getElementById("shownull");
+let maps=[];
+function render(){
+  const [s,t]=sel.value.split("|");box.replaceChildren();
+  for(const m of maps.filter(m=>m.source===s&&m.target===t)){
+    const rel=el("ul");
+    for(const [a,b] of Object.entries(m.relation_mapping)){
+      if(b===null&&!nul.checked)continue;
+      rel.append(el("li",b===null?{className:"null"}:{},a+" → "+(b??"null")));
+    }
+    const typ=el("ul");for(const [a,b] of Object.entries(m.term_type_mapping))typ.append(el("li",{},a+" → "+b));
+    box.append(el("div",{className:"card map"},el("h3",{},"Mapping "+m.id,el("span",{className:"tag"},s+" → "+t)),el("div",{className:"sub"},"Predicates"),rel,el("div",{className:"sub"},"Term types"),typ));
+  }
+}
+fetch("mappings/mappings.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  maps=d;const pairs=[...new Set(d.map(m=>m.source+"|"+m.target))];
+  for(const p of pairs){const [s,t]=p.split("|");const unused=s==="yeast"&&t==="twitter";sel.append(el("option",{value:p},s+" → "+t+(unused?" (not used)":"")))}
+  render();
+}).catch(()=>box.replaceChildren(el("p",{className:"note"},"Could not load mappings.json. Open the file directly: ",el("a",{href:"mappings/mappings.json"},"mappings/mappings.json"))));
+sel.onchange=render;nul.onchange=render;
+</script>
+</body>
+</html>
