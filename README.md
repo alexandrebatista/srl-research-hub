@@ -1,8 +1,8 @@
 # SRL Research Hub
 
 The research group's work on **transfer learning in statistical relational learning
-(SRL)** at COPPE/UFRJ, gathered in one place: from TreeBoostler (2020) to multi-mapping
-transfer with the Generalized Focal Loss (2026). It explains each work, keeps the datasets
+(SRL)** at COPPE/UFRJ, gathered in one place: from TreeBoostler (2020) to utility-driven
+multi-mapping transfer (2026). It explains each work, keeps the datasets
 and mappings they share, points to their code and lists what is still open, so that
 future members of the group can build on it.
 

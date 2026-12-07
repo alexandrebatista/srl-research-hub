@@ -1,4 +1,6 @@
-# <Short name> (<year>)
+# <Title of the thesis, dissertation or main paper> (<year>)
+
+Method: **<method name, if the work names one>**.
 
 **<Author>**, <degree, program, month and year>. Advisors: <names>.
 

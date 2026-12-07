@@ -1,4 +1,6 @@
-# TransBoostler (2021–2024)
+# Word embeddings-based transfer learning for boosted relational dependency networks (2021–2024)
+
+Method: **TransBoostler**.
 
 **Thais Luca**, with Aline Paes and Gerson Zaverucha.
 

@@ -53,7 +53,7 @@ Source: Thais Luca's D.Sc. thesis (2026), Section 8.4.
 - **Idea:** vary the pre-trained word embeddings used to map predicates, to see whether
   they help or hurt.
 
-## From multi-mapping transfer with the GFL
+## From Utility-Driven Multi-Mapping Transfer Learning for Relational Domains
 
 Source: Alexandre Silva's M.Sc. dissertation (2026), "Limitations and Future Work".
 

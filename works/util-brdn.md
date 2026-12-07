@@ -1,4 +1,6 @@
-# UTIL-BRDN (2024)
+# A Utility-Driven Approach to Instance-Based Transfer Learning for Boosted Relational Dependency Networks (2024)
+
+Method: **UTIL-BRDN**.
 
 **Cainã Figueiredo Pereira**, M.Sc. dissertation, COPPE/UFRJ, August 2024. Advisors: Gerson
 Zaverucha and Daniel Sadoc Menasché.
@@ -46,4 +48,4 @@ From the dissertation's key results:
 ## Where it leads
 
 Each experiment uses one mapping at a time. The next work combines several mappings: see
-[Multi-mapping transfer with the GFL](multi-mapping-gfl.md).
+[Utility-Driven Multi-Mapping Transfer Learning for Relational Domains](multi-mapping-gfl.md).

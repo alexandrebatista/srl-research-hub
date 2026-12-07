@@ -24,7 +24,7 @@ files directly, so a merged change shows up there without editing `index.html`. 
 structure the page relies on:
 
 - `README.md`: the section `What this is about`.
-- `works/README.md`: the table (one row per work, `| year | [name](file.md) | author |
+- `works/README.md`: the table (one row per work, `| year | [title](file.md) | method | author |
   question |`) and the section `How they connect`.
 - `datasets/README.md`: the section `Known caveats`.
 - `literature/reading-list.md`: BibTeX keys written as `key`, under `##` headings.

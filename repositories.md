@@ -8,7 +8,7 @@ Code of the group's work, in the order the methods were developed. See
 | TreeBoostler (2020) | [MeLLL-UFF/TreeBoostler](https://github.com/MeLLL-UFF/TreeBoostler) | 2020-09 | |
 | TransBoostler (2021–2024) | [MeLLL-UFF/TransBoostler](https://github.com/MeLLL-UFF/TransBoostler) | 2026-01 | The public code may be behind the papers. |
 | UTIL-BRDN (2024) | [cainafigueiredo/util-brdn](https://github.com/cainafigueiredo/util-brdn) | 2024-11 | |
-| Multi-mapping transfer with the GFL (2026) | [alexandrebatista/mestrado](https://github.com/alexandrebatista/mestrado) | 2026-11 | Known issues are listed in its README ("Known gaps and caveats"). |
+| Utility-Driven Multi-Mapping Transfer Learning for Relational Domains (2026) | [alexandrebatista/mestrado](https://github.com/alexandrebatista/mestrado) | 2026-11 | Known issues are listed in its README ("Known gaps and caveats"). |
 
 "Last push" is the month of the latest commit, checked on 2026-12-07. No public code was
 found for SMART-TL.

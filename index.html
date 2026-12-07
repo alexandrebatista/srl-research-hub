@@ -73,7 +73,8 @@ h1{font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spac
 .timeline summary::after{content:"+";font:500 1.2rem var(--mono);color:var(--muted);justify-self:end}
 .timeline details[open] summary::after{content:"−"}
 .timeline summary:hover .nm{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.2em}
-.yr{font:500 .9rem var(--mono);color:var(--src)}
+.yr{font:500 .9rem var(--mono);color:var(--src);display:flex;flex-direction:column;gap:4px}
+.mt{font:600 .8rem var(--sans);color:var(--ink)}
 .wk{display:flex;flex-direction:column}
 .nm{font-weight:700;font-size:1.08rem}
 .au{color:var(--muted);font-size:.92rem}
@@ -367,12 +368,12 @@ get("works/README.md").then(src=>{
   const tl=document.getElementById("timeline");tl.replaceChildren();
   const rows=src.split("\n").filter(l=>/^\|\s*\d{4}/.test(l));
   for(const r of rows){
-    const [year,work,author,question]=r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+    const [year,work,method,author,question]=r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
     const m=work.match(/\[([^\]]+)\]\(([^)]+)\)/);if(!m)continue;
     const file="works/"+m[2],id="work-"+m[2].replace(/\.md$/,"");
     const body=h("div",{className:"doc"},h("p",{className:"loading"},"Loading…"));
     const det=h("details",{id},
-      h("summary",{},h("span",{className:"yr"},year),h("span",{className:"wk"},h("span",{className:"nm"},m[1]),h("span",{className:"au"},author)),h("span",{className:"q"},question)),
+      h("summary",{},h("span",{className:"yr"},year,method?h("span",{className:"mt"},method):""),h("span",{className:"wk"},h("span",{className:"nm"},m[1]),h("span",{className:"au"},author)),h("span",{className:"q"},question)),
       body);
     let loaded=false;
     det.addEventListener("toggle",()=>{if(!det.open||loaded)return;loaded=true;

@@ -1,4 +1,4 @@
-# Multi-mapping transfer with the Generalized Focal Loss (2026)
+# Utility-Driven Multi-Mapping Transfer Learning for Relational Domains (2026)
 
 **Alexandre Luis Batista da Silva**, M.Sc. dissertation, COPPE/UFRJ, December 2026.
 Advisors: Gerson Zaverucha and Daniel Sadoc Menasché.

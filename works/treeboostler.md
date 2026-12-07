@@ -1,4 +1,6 @@
-# TreeBoostler (2020)
+# Transfer learning by mapping and revising boosted relational dependency networks (2020)
+
+Method: **TreeBoostler**.
 
 **Rodrigo Azevedo Santos**, with Aline Paes and Gerson Zaverucha.
 

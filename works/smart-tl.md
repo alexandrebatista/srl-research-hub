@@ -1,9 +1,11 @@
-# SMART-TL: choosing where to transfer from (2026)
+# Similarity-based Source Selection for Transfer Learning in Symbolic and Neural Relational Representations (2026)
+
+Method: **SMART-TL**.
 
 **Thais Luca Marques de Almeida**, D.Sc. thesis, COPPE/UFRJ, August 2026. Advisors: Gerson
 Zaverucha and Aline Paes.
 
-- Thesis: "Similarity-Based Source Selection for Transfer Learning in Symbolic and Neural
+- Thesis: "Similarity-based Source Selection for Transfer Learning in Symbolic and Neural
   Relational Representations".
 - Luca, T., Paes, A., Zaverucha, G. "Select First, Transfer Later: Choosing Proper Datasets
   for Statistical Relational Transfer Learning". ILP 2023, pp. 62–76.
