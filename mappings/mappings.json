@@ -1,0 +1,841 @@
+[
+ {
+  "id": 0,
+  "source": "imdb",
+  "target": "cora",
+  "relation_mapping": {
+   "workedunder": "samevenue",
+   "female": null,
+   "actor": null,
+   "director": null,
+   "movie": null,
+   "genre": "haswordvenue"
+  },
+  "term_type_mapping": {
+   "person": "venue",
+   "genre": "word"
+  }
+ },
+ {
+  "id": 1,
+  "source": "imdb",
+  "target": "cora",
+  "relation_mapping": {
+   "genre": "samevenue",
+   "workedunder": null,
+   "female": null,
+   "actor": null,
+   "director": null,
+   "movie": "venue"
+  },
+  "term_type_mapping": {
+   "person": "venue",
+   "genre": "venue",
+   "movie": "class"
+  }
+ },
+ {
+  "id": 2,
+  "source": "imdb",
+  "target": "cora",
+  "relation_mapping": {
+   "movie": "samevenue",
+   "workedunder": null,
+   "female": null,
+   "actor": null,
+   "director": null,
+   "genre": "haswordvenue"
+  },
+  "term_type_mapping": {
+   "movie": "venue",
+   "person": "venue",
+   "genre": "word"
+  }
+ },
+ {
+  "id": 3,
+  "source": "imdb",
+  "target": "cora",
+  "relation_mapping": {
+   "movie": "samevenue",
+   "workedunder": null,
+   "female": null,
+   "actor": null,
+   "director": null,
+   "genre": null
+  },
+  "term_type_mapping": {
+   "movie": "venue",
+   "person": "venue"
+  }
+ },
+ {
+  "id": 4,
+  "source": "imdb",
+  "target": "cora",
+  "relation_mapping": {
+   "genre": "samevenue",
+   "workedunder": null,
+   "female": null,
+   "actor": null,
+   "director": null,
+   "movie": null
+  },
+  "term_type_mapping": {
+   "person": "venue",
+   "genre": "venue"
+  }
+ },
+ {
+  "id": 5,
+  "source": "cora",
+  "target": "imdb",
+  "relation_mapping": {
+   "venue": "workedunder",
+   "sameauthor": null,
+   "samebib": null,
+   "sametitle": null,
+   "samevenue": null,
+   "author": null,
+   "title": "genre",
+   "haswordauthor": "movie",
+   "haswordtitle": null,
+   "haswordvenue": null
+  },
+  "term_type_mapping": {
+   "class": "person",
+   "venue": "person",
+   "title": "genre",
+   "author": "movie",
+   "word": "person"
+  }
+ },
+ {
+  "id": 6,
+  "source": "cora",
+  "target": "imdb",
+  "relation_mapping": {
+   "venue": "workedunder",
+   "sameauthor": null,
+   "samebib": null,
+   "sametitle": null,
+   "samevenue": null,
+   "author": null,
+   "title": "genre",
+   "haswordauthor": null,
+   "haswordtitle": null,
+   "haswordvenue": null
+  },
+  "term_type_mapping": {
+   "class": "person",
+   "venue": "person",
+   "title": "genre"
+  }
+ },
+ {
+  "id": 7,
+  "source": "cora",
+  "target": "imdb",
+  "relation_mapping": {
+   "author": "workedunder",
+   "sameauthor": null,
+   "samebib": null,
+   "sametitle": null,
+   "samevenue": null,
+   "title": null,
+   "venue": "genre",
+   "haswordauthor": null,
+   "haswordtitle": null,
+   "haswordvenue": null
+  },
+  "term_type_mapping": {
+   "class": "person",
+   "author": "person",
+   "venue": "genre"
+  }
+ },
+ {
+  "id": 8,
+  "source": "cora",
+  "target": "imdb",
+  "relation_mapping": {
+   "venue": "workedunder",
+   "sameauthor": null,
+   "samebib": null,
+   "sametitle": null,
+   "samevenue": null,
+   "author": "genre",
+   "title": null,
+   "haswordauthor": null,
+   "haswordtitle": "movie",
+   "haswordvenue": null
+  },
+  "term_type_mapping": {
+   "class": "person",
+   "venue": "person",
+   "author": "genre",
+   "title": "movie",
+   "word": "person"
+  }
+ },
+ {
+  "id": 9,
+  "source": "cora",
+  "target": "imdb",
+  "relation_mapping": {
+   "title": "workedunder",
+   "sameauthor": null,
+   "samebib": null,
+   "sametitle": null,
+   "samevenue": null,
+   "author": null,
+   "venue": null,
+   "haswordauthor": "movie",
+   "haswordtitle": null,
+   "haswordvenue": null
+  },
+  "term_type_mapping": {
+   "class": "person",
+   "title": "person",
+   "author": "movie",
+   "word": "person"
+  }
+ },
+ {
+  "id": 10,
+  "source": "twitter",
+  "target": "yeast",
+  "relation_mapping": {
+   "accounttype": "proteinclass",
+   "recursion_accounttype": "recursion_proteinclass",
+   "tweets": "function",
+   "follows": "interaction"
+  },
+  "term_type_mapping": {
+   "account": "protein",
+   "type": "class",
+   "word": "fun"
+  }
+ },
+ {
+  "id": 11,
+  "source": "twitter",
+  "target": "yeast",
+  "relation_mapping": {
+   "tweets": "proteinclass",
+   "recursion_tweets": "recursion_proteinclass",
+   "accounttype": "enzyme",
+   "follows": "interaction"
+  },
+  "term_type_mapping": {
+   "account": "protein",
+   "word": "class",
+   "type": "enz"
+  }
+ },
+ {
+  "id": 12,
+  "source": "twitter",
+  "target": "yeast",
+  "relation_mapping": {
+   "tweets": "proteinclass",
+   "recursion_tweets": "recursion_proteinclass",
+   "accounttype": "interaction",
+   "follows": null
+  },
+  "term_type_mapping": {
+   "account": "protein",
+   "word": "class",
+   "type": "protein"
+  }
+ },
+ {
+  "id": 13,
+  "source": "twitter",
+  "target": "yeast",
+  "relation_mapping": {
+   "accounttype": "proteinclass",
+   "recursion_accounttype": "recursion_proteinclass",
+   "tweets": "enzyme",
+   "follows": "interaction"
+  },
+  "term_type_mapping": {
+   "account": "protein",
+   "type": "class",
+   "word": "enz"
+  }
+ },
+ {
+  "id": 14,
+  "source": "twitter",
+  "target": "yeast",
+  "relation_mapping": {
+   "accounttype": "proteinclass",
+   "recursion_accounttype": "recursion_proteinclass",
+   "tweets": "phenotype",
+   "follows": "interaction"
+  },
+  "term_type_mapping": {
+   "account": "protein",
+   "type": "class",
+   "word": "phe"
+  }
+ },
+ {
+  "id": 15,
+  "source": "yeast",
+  "target": "twitter",
+  "relation_mapping": {
+   "complex": "accounttype",
+   "recursion_complex": "recursion_accounttype",
+   "location": null,
+   "interaction": null,
+   "proteinclass": null,
+   "enzyme": "tweets",
+   "function": null,
+   "phenotype": null
+  },
+  "term_type_mapping": {
+   "protein": "account",
+   "com": "type",
+   "enz": "word"
+  }
+ },
+ {
+  "id": 16,
+  "source": "yeast",
+  "target": "twitter",
+  "relation_mapping": {
+   "function": "accounttype",
+   "recursion_function": "recursion_accounttype",
+   "location": "tweets",
+   "interaction": null,
+   "proteinclass": null,
+   "enzyme": "follows",
+   "complex": null,
+   "phenotype": null
+  },
+  "term_type_mapping": {
+   "protein": "account",
+   "fun": "type",
+   "loc": "word",
+   "enz": "account"
+  }
+ },
+ {
+  "id": 17,
+  "source": "yeast",
+  "target": "twitter",
+  "relation_mapping": {
+   "enzyme": "accounttype",
+   "recursion_enzyme": "recursion_accounttype",
+   "location": null,
+   "interaction": "follows",
+   "proteinclass": null,
+   "function": "tweets",
+   "complex": null,
+   "phenotype": null
+  },
+  "term_type_mapping": {
+   "protein": "account",
+   "enz": "type",
+   "fun": "word"
+  }
+ },
+ {
+  "id": 18,
+  "source": "yeast",
+  "target": "twitter",
+  "relation_mapping": {
+   "location": "accounttype",
+   "recursion_location": "recursion_accounttype",
+   "interaction": null,
+   "proteinclass": null,
+   "enzyme": "tweets",
+   "function": null,
+   "complex": null,
+   "phenotype": "follows"
+  },
+  "term_type_mapping": {
+   "protein": "account",
+   "loc": "type",
+   "enz": "word",
+   "phe": "account"
+  }
+ },
+ {
+  "id": 19,
+  "source": "yeast",
+  "target": "twitter",
+  "relation_mapping": {
+   "location": "accounttype",
+   "recursion_location": "recursion_accounttype",
+   "interaction": null,
+   "proteinclass": "follows",
+   "enzyme": null,
+   "function": "tweets",
+   "complex": null,
+   "phenotype": null
+  },
+  "term_type_mapping": {
+   "protein": "account",
+   "loc": "type",
+   "class": "account",
+   "fun": "word"
+  }
+ },
+ {
+  "id": 20,
+  "source": "imdb",
+  "target": "uwcse",
+  "relation_mapping": {
+   "workedunder": "advisedby",
+   "female": null,
+   "actor": null,
+   "director": null,
+   "movie": "tempadvisedby",
+   "genre": "hasposition"
+  },
+  "term_type_mapping": {
+   "person": "person",
+   "movie": "person",
+   "genre": "faculty"
+  }
+ },
+ {
+  "id": 21,
+  "source": "imdb",
+  "target": "uwcse",
+  "relation_mapping": {
+   "movie": "advisedby",
+   "workedunder": null,
+   "female": "professor",
+   "actor": "student",
+   "director": null,
+   "genre": "inphase"
+  },
+  "term_type_mapping": {
+   "movie": "person",
+   "person": "person",
+   "genre": "prequals"
+  }
+ },
+ {
+  "id": 22,
+  "source": "imdb",
+  "target": "uwcse",
+  "relation_mapping": {
+   "movie": "advisedby",
+   "workedunder": "tempadvisedby",
+   "female": null,
+   "actor": "professor",
+   "director": "student",
+   "genre": "yearsinprogram"
+  },
+  "term_type_mapping": {
+   "movie": "person",
+   "person": "person",
+   "genre": "year"
+  }
+ },
+ {
+  "id": 23,
+  "source": "imdb",
+  "target": "uwcse",
+  "relation_mapping": {
+   "movie": "advisedby",
+   "workedunder": null,
+   "female": "student",
+   "actor": null,
+   "director": "professor",
+   "genre": "yearsinprogram"
+  },
+  "term_type_mapping": {
+   "movie": "person",
+   "person": "person",
+   "genre": "year"
+  }
+ },
+ {
+  "id": 24,
+  "source": "imdb",
+  "target": "uwcse",
+  "relation_mapping": {
+   "workedunder": "advisedby",
+   "female": null,
+   "actor": "student",
+   "director": null,
+   "movie": null,
+   "genre": null
+  },
+  "term_type_mapping": {
+   "person": "person"
+  }
+ },
+ {
+  "id": 25,
+  "source": "uwcse",
+  "target": "imdb",
+  "relation_mapping": {
+   "sameproject": "workedunder",
+   "professor": "female",
+   "student": null,
+   "advisedby": null,
+   "tempadvisedby": null,
+   "ta": null,
+   "hasposition": null,
+   "publication": null,
+   "inphase": "genre",
+   "courselevel": "movie",
+   "yearsinprogram": null,
+   "projectmember": null,
+   "samecourse": null,
+   "sameperson": null
+  },
+  "term_type_mapping": {
+   "project": "person",
+   "person": "person",
+   "prequals": "genre",
+   "course": "movie",
+   "level": "person"
+  }
+ },
+ {
+  "id": 26,
+  "source": "uwcse",
+  "target": "imdb",
+  "relation_mapping": {
+   "tempadvisedby": "workedunder",
+   "professor": "actor",
+   "student": null,
+   "advisedby": null,
+   "ta": null,
+   "hasposition": null,
+   "publication": "movie",
+   "inphase": "genre",
+   "courselevel": null,
+   "yearsinprogram": null,
+   "projectmember": null,
+   "sameproject": null,
+   "samecourse": null,
+   "sameperson": null
+  },
+  "term_type_mapping": {
+   "person": "person",
+   "title": "movie",
+   "prequals": "genre"
+  }
+ },
+ {
+  "id": 27,
+  "source": "uwcse",
+  "target": "imdb",
+  "relation_mapping": {
+   "yearsinprogram": "workedunder",
+   "professor": "actor",
+   "student": "female",
+   "advisedby": null,
+   "tempadvisedby": null,
+   "ta": null,
+   "hasposition": "genre",
+   "publication": "movie",
+   "inphase": null,
+   "courselevel": null,
+   "projectmember": null,
+   "sameproject": null,
+   "samecourse": null,
+   "sameperson": null
+  },
+  "term_type_mapping": {
+   "person": "person",
+   "year": "person",
+   "faculty": "genre",
+   "title": "movie"
+  }
+ },
+ {
+  "id": 28,
+  "source": "uwcse",
+  "target": "imdb",
+  "relation_mapping": {
+   "yearsinprogram": "workedunder",
+   "professor": "female",
+   "student": "actor",
+   "advisedby": null,
+   "tempadvisedby": null,
+   "ta": null,
+   "hasposition": "genre",
+   "publication": null,
+   "inphase": null,
+   "courselevel": "movie",
+   "projectmember": null,
+   "sameproject": null,
+   "samecourse": null,
+   "sameperson": null
+  },
+  "term_type_mapping": {
+   "person": "person",
+   "year": "person",
+   "faculty": "genre",
+   "course": "movie",
+   "level": "person"
+  }
+ },
+ {
+  "id": 29,
+  "source": "uwcse",
+  "target": "imdb",
+  "relation_mapping": {
+   "tempadvisedby": "workedunder",
+   "professor": "director",
+   "student": "actor",
+   "advisedby": null,
+   "ta": null,
+   "hasposition": null,
+   "publication": null,
+   "inphase": null,
+   "courselevel": null,
+   "yearsinprogram": "genre",
+   "projectmember": "movie",
+   "sameproject": null,
+   "samecourse": null,
+   "sameperson": null
+  },
+  "term_type_mapping": {
+   "person": "person",
+   "year": "genre",
+   "project": "movie"
+  }
+ },
+ {
+  "id": 30,
+  "source": "nell_finances",
+  "target": "nell_sports",
+  "relation_mapping": {
+   "bankbankincountry": "teamplayssport",
+   "recursion_bankbankincountry": "recursion_teamplayssport",
+   "countryhascompanyoffice": null,
+   "companyeconomicsector": null,
+   "economicsectorcompany": null,
+   "companyceo": null,
+   "companyalsoknownas": null,
+   "cityhascompanyoffice": "athleteledsportsteam",
+   "acquired": null,
+   "bankboughtbank": "teamplaysagainstteam",
+   "bankchiefexecutiveceo": null
+  },
+  "term_type_mapping": {
+   "person": "sportsteam",
+   "country": "sport",
+   "city": "athlete",
+   "company": "sportsteam"
+  }
+ },
+ {
+  "id": 31,
+  "source": "nell_finances",
+  "target": "nell_sports",
+  "relation_mapping": {
+   "companyeconomicsector": "teamplayssport",
+   "recursion_companyeconomicsector": "recursion_teamplayssport",
+   "countryhascompanyoffice": null,
+   "economicsectorcompany": null,
+   "companyceo": null,
+   "companyalsoknownas": "teamplaysagainstteam",
+   "cityhascompanyoffice": null,
+   "acquired": null,
+   "bankbankincountry": null,
+   "bankboughtbank": "teamalsoknownas",
+   "bankchiefexecutiveceo": null
+  },
+  "term_type_mapping": {
+   "company": "sportsteam",
+   "sector": "sport"
+  }
+ },
+ {
+  "id": 32,
+  "source": "nell_finances",
+  "target": "nell_sports",
+  "relation_mapping": {
+   "bankbankincountry": "teamplayssport",
+   "recursion_bankbankincountry": "recursion_teamplayssport",
+   "countryhascompanyoffice": null,
+   "companyeconomicsector": null,
+   "economicsectorcompany": "athleteplaysforteam",
+   "companyceo": "teamalsoknownas",
+   "companyalsoknownas": "teamplaysagainstteam",
+   "cityhascompanyoffice": "athleteledsportsteam",
+   "acquired": null,
+   "bankboughtbank": null,
+   "bankchiefexecutiveceo": null
+  },
+  "term_type_mapping": {
+   "person": "sportsteam",
+   "country": "sport",
+   "sector": "athlete",
+   "company": "sportsteam",
+   "city": "athlete"
+  }
+ },
+ {
+  "id": 33,
+  "source": "nell_finances",
+  "target": "nell_sports",
+  "relation_mapping": {
+   "companyeconomicsector": "teamplayssport",
+   "recursion_companyeconomicsector": "recursion_teamplayssport",
+   "countryhascompanyoffice": null,
+   "economicsectorcompany": null,
+   "companyceo": null,
+   "companyalsoknownas": null,
+   "cityhascompanyoffice": "teamplaysagainstteam",
+   "acquired": null,
+   "bankbankincountry": "athleteplayssport",
+   "bankboughtbank": null,
+   "bankchiefexecutiveceo": null
+  },
+  "term_type_mapping": {
+   "company": "sportsteam",
+   "sector": "sport",
+   "city": "sportsteam",
+   "person": "athlete",
+   "country": "sport"
+  }
+ },
+ {
+  "id": 34,
+  "source": "nell_finances",
+  "target": "nell_sports",
+  "relation_mapping": {
+   "companyceo": "teamplayssport",
+   "recursion_companyceo": "recursion_teamplayssport",
+   "countryhascompanyoffice": "teamalsoknownas",
+   "companyeconomicsector": "teamplaysagainstteam",
+   "economicsectorcompany": null,
+   "companyalsoknownas": null,
+   "cityhascompanyoffice": "athleteplaysforteam",
+   "acquired": null,
+   "bankbankincountry": null,
+   "bankboughtbank": null,
+   "bankchiefexecutiveceo": null
+  },
+  "term_type_mapping": {
+   "company": "sportsteam",
+   "person": "sport",
+   "country": "sportsteam",
+   "sector": "sportsteam",
+   "city": "athlete"
+  }
+ },
+ {
+  "id": 35,
+  "source": "nell_sports",
+  "target": "nell_finances",
+  "relation_mapping": {
+   "teamplaysinleague": "companyeconomicsector",
+   "recursion_teamplaysinleague": "recursion_companyeconomicsector",
+   "athleteledsportsteam": null,
+   "athleteplaysforteam": null,
+   "athleteplaysinleague": null,
+   "athleteplayssport": "bankchiefexecutiveceo",
+   "teamalsoknownas": null,
+   "teamplaysagainstteam": "bankboughtbank",
+   "teamplayssport": null
+  },
+  "term_type_mapping": {
+   "sportsteam": "company",
+   "sportsleague": "sector",
+   "athlete": "company",
+   "sport": "person"
+  }
+ },
+ {
+  "id": 36,
+  "source": "nell_sports",
+  "target": "nell_finances",
+  "relation_mapping": {
+   "teamplaysinleague": "companyeconomicsector",
+   "recursion_teamplaysinleague": "recursion_companyeconomicsector",
+   "athleteledsportsteam": null,
+   "athleteplaysforteam": "acquired",
+   "athleteplaysinleague": null,
+   "athleteplayssport": "companyceo",
+   "teamalsoknownas": "bankboughtbank",
+   "teamplaysagainstteam": "companyalsoknownas",
+   "teamplayssport": null
+  },
+  "term_type_mapping": {
+   "sportsteam": "company",
+   "sportsleague": "sector",
+   "athlete": "company",
+   "sport": "person"
+  }
+ },
+ {
+  "id": 37,
+  "source": "nell_sports",
+  "target": "nell_finances",
+  "relation_mapping": {
+   "teamplayssport": "companyeconomicsector",
+   "recursion_teamplayssport": "recursion_companyeconomicsector",
+   "athleteledsportsteam": null,
+   "athleteplaysforteam": null,
+   "athleteplaysinleague": "bankchiefexecutiveceo",
+   "athleteplayssport": null,
+   "teamalsoknownas": "bankboughtbank",
+   "teamplaysagainstteam": "acquired",
+   "teamplaysinleague": null
+  },
+  "term_type_mapping": {
+   "sportsteam": "company",
+   "sport": "sector",
+   "athlete": "company",
+   "sportsleague": "person"
+  }
+ },
+ {
+  "id": 38,
+  "source": "nell_sports",
+  "target": "nell_finances",
+  "relation_mapping": {
+   "teamplayssport": "companyeconomicsector",
+   "recursion_teamplayssport": "recursion_companyeconomicsector",
+   "athleteledsportsteam": "economicsectorcompany",
+   "athleteplaysforteam": null,
+   "athleteplaysinleague": null,
+   "athleteplayssport": null,
+   "teamalsoknownas": null,
+   "teamplaysagainstteam": null,
+   "teamplaysinleague": "bankchiefexecutiveceo"
+  },
+  "term_type_mapping": {
+   "sportsteam": "company",
+   "sport": "sector",
+   "athlete": "sector",
+   "sportsleague": "person"
+  }
+ },
+ {
+  "id": 39,
+  "source": "nell_sports",
+  "target": "nell_finances",
+  "relation_mapping": {
+   "athleteplayssport": "companyeconomicsector",
+   "recursion_athleteplayssport": "recursion_companyeconomicsector",
+   "athleteledsportsteam": "acquired",
+   "athleteplaysforteam": null,
+   "athleteplaysinleague": null,
+   "teamalsoknownas": "companyalsoknownas",
+   "teamplaysagainstteam": "bankboughtbank",
+   "teamplaysinleague": "bankchiefexecutiveceo",
+   "teamplayssport": null
+  },
+  "term_type_mapping": {
+   "athlete": "company",
+   "sport": "sector",
+   "sportsteam": "company",
+   "sportsleague": "person"
+  }
+ }
+]
