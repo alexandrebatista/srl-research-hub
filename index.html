@@ -25,17 +25,37 @@ a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:.2em;tex
 a:hover{text-decoration-color:currentColor}
 :focus-visible{outline:2px solid var(--src);outline-offset:2px;border-radius:2px}
 code{font-family:var(--mono);font-size:.86em}
-.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-@media (min-width:720px){.wrap{padding:0 32px}}
-
-/* Hero */
-header{padding:64px 0 40px}
-h1{font-size:clamp(2.4rem,6vw,4.25rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:0}
-.atom{font-family:var(--mono);font-size:clamp(.85rem,2.2vw,1.05rem);color:var(--muted);margin:1.1rem 0 0;overflow-wrap:anywhere}
+/* Layout: fixed sidebar + content */
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:28px;padding:32px 24px;background:var(--surface);border-right:1px solid var(--rule)}
+.brand{font-size:1.45rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0}
+.brand a{text-decoration:none}
+.atom{font-family:var(--mono);font-size:.78rem;line-height:1.6;color:var(--muted);margin:.75rem 0 0}
 .atom b{font-weight:500;color:var(--src)}
 .atom i{font-style:normal;font-weight:500;color:var(--tgt)}
-.lead{font-size:1.15rem;color:var(--muted);max-width:56ch;margin:1.5rem 0 0}
-.jump{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin:2rem 0 0;padding:0;list-style:none;font-weight:500}
+.navgroup{font-size:.8rem;color:var(--muted);margin:0 0 6px;padding-left:12px}
+aside ul{list-style:none;margin:0;padding:0}
+aside li a{display:block;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:500;border-left:2px solid transparent}
+aside li a:hover{background:var(--paper)}
+aside li a[aria-current=true]{background:var(--src-soft);color:var(--src);border-left-color:var(--src);border-radius:0 6px 6px 0}
+.side-foot{margin-top:auto;font-size:.82rem;color:var(--muted)}
+.side-foot p{margin:0 0 .4rem}
+main{min-width:0}
+.wrap{max-width:1000px;padding:0 48px}
+
+/* Intro */
+.top{padding:56px 0 40px}
+h1{font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spacing:-.025em;margin:0;max-width:22ch}
+.lead{font-size:1.1rem;color:var(--muted);max-width:60ch;margin:1rem 0 0}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);gap:16px;padding:20px 16px}
+  aside nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+  aside nav ul{display:flex;flex-wrap:wrap}
+  .navgroup,.side-foot{display:none}
+  .wrap{padding:0 16px}
+}
 
 section{padding:48px 0;border-top:1px solid var(--rule)}
 h2{font-size:1.6rem;letter-spacing:-.015em;margin:0 0 .5rem;font-weight:700}
@@ -95,18 +115,40 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>SRL Research Hub</h1>
-  <p class="atom" aria-label="Example mapping: workedunder(person, person) in IMDB maps to samevenue(venue, venue) in Cora"><b>workedunder</b>(person, person) ⟶ <i>samevenue</i>(venue, venue)</p>
-  <p class="lead">Datasets, vocabulary mappings and code for transfer learning between relational domains with boosted relational dependency networks. Start here before running your first experiment.</p>
-  <ul class="jump">
-    <li><a href="#mappings">Mappings</a></li>
-    <li><a href="#datasets">Datasets</a></li>
-    <li><a href="#code">Code and reading</a></li>
-    <li><a href="ONBOARDING">Onboarding</a></li>
-    <li><a href="open-problems">Open problems</a></li>
-  </ul>
-</div></header>
+<div class="shell">
+<aside>
+  <div>
+    <p class="brand"><a href="#top">SRL Research Hub</a></p>
+    <p class="atom" aria-label="Example mapping: workedunder(person, person) in IMDB maps to samevenue(venue, venue) in Cora"><b>workedunder</b>(person, person)<br>⟶ <i>samevenue</i>(venue, venue)</p>
+  </div>
+  <nav aria-label="Sections">
+    <p class="navgroup">On this page</p>
+    <ul id="toc">
+      <li><a href="#mappings">Mappings</a></li>
+      <li><a href="#datasets">Datasets</a></li>
+      <li><a href="#code">Code and reading</a></li>
+    </ul>
+  </nav>
+  <nav aria-label="Documents">
+    <p class="navgroup">Documents</p>
+    <ul>
+      <li><a href="ONBOARDING">Onboarding</a></li>
+      <li><a href="literature/reading-list">Reading list</a></li>
+      <li><a href="open-problems">Open problems</a></li>
+      <li><a href="theses/">Theses</a></li>
+      <li><a href="repositories">Repositories</a></li>
+    </ul>
+  </nav>
+  <div class="side-foot">
+    <p><a href="https://github.com/alexandrebatista/srl-research-hub">Source on GitHub</a></p>
+    <p><a href="https://github.com/alexandrebatista/srl-research-hub/blob/main/CONTRIBUTING.md">How to contribute</a></p>
+  </div>
+</aside>
+<main id="top">
+<div class="top"><div class="wrap">
+  <h1>Transfer learning between relational domains</h1>
+  <p class="lead">Datasets, vocabulary mappings and code for transfer with boosted relational dependency networks. Start here before running your first experiment.</p>
+</div></div>
 
 <section id="mappings"><div class="wrap">
   <h2>Vocabulary mappings</h2>
@@ -154,7 +196,9 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
   </div>
 </div></section>
 
-<footer><div class="wrap">To add a dataset, paper or repository, see <a href="https://github.com/alexandrebatista/srl-research-hub/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. Source on <a href="https://github.com/alexandrebatista/srl-research-hub">GitHub</a>.</div></footer>
+<footer><div class="wrap">To add a dataset, paper or repository, see <a href="https://github.com/alexandrebatista/srl-research-hub/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</div></footer>
+</main>
+</div>
 
 <script>
 const DS=[
@@ -204,6 +248,10 @@ function draw(animate){
   view.replaceChildren(h("div",{className:"align"},cols));
 }
 nul.onchange=()=>draw(false);
+
+const tocLinks=[...document.querySelectorAll("#toc a")];
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)tocLinks.forEach(a=>a.setAttribute("aria-current",a.hash==="#"+e.target.id))},{rootMargin:"-30% 0px -60% 0px"});
+tocLinks.forEach(a=>spy.observe(document.querySelector(a.hash)));
 
 fetch("mappings/mappings.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   maps=d;
