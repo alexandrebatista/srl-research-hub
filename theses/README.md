@@ -16,4 +16,4 @@
 ### UTIL-BRDN (Cainã Pereira, 2024)
 
 - **Degree / program:** M.Sc. (bib key `pereira2024utility`). Details: TODO.
-- **Code:** TODO.
+- **Code:** https://github.com/cainafigueiredo/util-brdn
