@@ -15,12 +15,14 @@ relations between them, written as logical facts. In a movie database, for examp
 `genre(soderbergh, thriller)` describes a director. A model learns rules over these facts
 to predict a target relation, such as who worked under whom.
 
-These models need many labelled examples, and a new domain rarely has them. **Transfer
-learning** reuses a related source domain where data is plentiful. The obstacle is that
+**Transfer learning** asks whether data from a related source domain can improve a model
+for a target domain, which matters most when the target has few labelled examples. The
+benchmarks here simulate that case by training on a single fold. The obstacle is that
 two domains do not share a vocabulary: a movie database talks about people and genres, a
 citation database about venues and words. A **vocabulary mapping** translates one into
-the other, predicate by predicate and type by type. There is usually more than one valid
-mapping, and choosing or combining them is part of the problem.
+the other, predicate by predicate and type by type. A pair of domains can admit several
+valid mappings (the hub stores five per pair), and choosing or combining them is part of
+the problem.
 
 Two families of methods exist. **Model-based** transfer learns a model on the source,
 translates it and revises it on the target. **Instance-based** transfer translates the
