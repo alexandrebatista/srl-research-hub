@@ -4,7 +4,7 @@ Starting point for the group's research on **transfer learning in statistical re
 learning (SRL)**: boosted relational dependency networks (RDN-Boost), vocabulary mappings,
 instance-based transfer and utility-driven losses.
 
-This repository does not store large data or code. It points to where things live and
+This repository holds the shared relational datasets and points to the code. It
 records what we already know, so a new member can start in days instead of months.
 
 ## Where to start

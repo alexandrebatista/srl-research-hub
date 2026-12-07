@@ -4,7 +4,8 @@ Add entries through a pull request. Use the templates in [templates/](templates/
 entries carry the same fields.
 
 - **Dataset:** add a row to [datasets/README.md](datasets/README.md) using
-  [templates/dataset.md](templates/dataset.md). Never commit the data itself; link to it.
+  [templates/dataset.md](templates/dataset.md). Small text datasets (a few MB) go in `datasets/<name>/`;
+  link to anything larger instead of committing it.
 - **Repository:** add an entry to [repositories.md](repositories.md) using
   [templates/repository.md](templates/repository.md).
 - **Paper:** add the BibTeX to [literature/references.bib](literature/references.bib) and

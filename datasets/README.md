@@ -1,15 +1,21 @@
 # Datasets
 
-Relational benchmarks used by the group. Data is not stored here.
+Relational benchmarks used by the group, stored here fold-split and ready to use:
+`datasets/<name>/foldNN/`.
 
 Format (BoostSRL): each fold directory holds `facts.pl` (background facts), `pos.pl` and
 `neg.pl` (labelled examples of the target predicate) and `modes.pl` (typed vocabulary in
 BoostSRL mode syntax).
 
-**Where to get them:** the fold-split copies used in the M.Sc. dissertation are in
-`graph-embedding/preprocessed/` of the [mestrado](../repositories.md#mestrado) repository.
-The same datasets and folds come from UTIL-BRDN (Pereira, 2024). Link to the original
-public sources: TODO.
+**Provenance:** copied from `graph-embedding/preprocessed/` of the
+[mestrado](../repositories.md#mestrado) repository at commit `d5f5c97`, the version used in
+the M.Sc. dissertation. Those files match the preprocessing of
+[UTIL-BRDN](https://github.com/cainafigueiredo/util-brdn) (Pereira, 2024), which uses the
+same datasets and folds. Link to the original public sources: TODO.
+
+Do not edit these files in place. A corrected version (for example with type-valid
+negatives) goes in a new folder with its own row in the table, so published results stay
+reproducible.
 
 ## Summary
 
