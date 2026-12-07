@@ -21,7 +21,8 @@
 
 - **URL:** https://github.com/alexandrebatista/srlearn
 - **Purpose:** fork of srlearn (Python wrapper around BoostSRL) used by `mestrado`.
-- **Status:** archived. Document how it differs from upstream: TODO.
+- **Status:** archived. Forked from [cainafigueiredo/srlearn](https://github.com/cainafigueiredo/srlearn)
+  (the UTIL-BRDN fork), itself a fork of [srlearn/srlearn](https://github.com/srlearn/srlearn).
 
 ### GFL loss experiments
 
@@ -34,9 +35,9 @@
 
 | Name | Purpose | URL |
 | --- | --- | --- |
-| BoostSRL | Java engine for RDN-Boost | TODO |
-| srlearn (upstream) | Python wrapper for BoostSRL | TODO |
-| UTIL-BRDN | Instance-based relational transfer (Pereira, 2024/2025) | TODO |
-| TreeBoostler | Model-based transfer for RDN-Boost (Santos et al., 2020) | TODO |
-| TransBoostler | Embedding-based mapping + revision (Luca et al., 2024); public repo may be outdated | TODO |
-| Robust-GBDT | Robust focal loss for GBDT (arXiv 2310.05067) | TODO |
+| BoostSRL | Java engine for RDN-Boost | https://github.com/starling-lab/BoostSRL |
+| srlearn (upstream) | Python wrapper for BoostSRL | https://github.com/srlearn/srlearn |
+| UTIL-BRDN | Instance-based relational transfer (Pereira, 2024/2025) | https://github.com/cainafigueiredo/util-brdn |
+| TreeBoostler | Model-based transfer for RDN-Boost (Santos et al., 2020) | https://github.com/MeLLL-UFF/TreeBoostler |
+| TransBoostler | Embedding-based mapping + revision (Luca et al., 2024); public repo may be outdated | https://github.com/MeLLL-UFF/TransBoostler |
+| Robust-GBDT | Robust focal loss for GBDT (arXiv 2310.05067) | https://github.com/Luojiaqimath/Robust-GBDT |
