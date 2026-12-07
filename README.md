@@ -24,11 +24,15 @@ valid mappings (the hub stores five per pair), and choosing or combining them is
 the problem.
 
 The group has worked on both families of methods. **Model-based** transfer learns a
-model on the source, translates it and revises it on the target (TreeBoostler,
-TransBoostler). **Instance-based** transfer translates the source facts themselves and
-decides how much each one should count when training on the target (UTIL-BRDN,
-multi-mapping transfer). A third question is which source domain to transfer from
-(SMART-TL). See [the group's work](works/README.md).
+model on the source, translates it and revises it on the target (Santos et al. 2020,
+TreeBoostler; Luca et al. 2021–2024, TransBoostler). **Instance-based** transfer
+translates the source facts themselves and decides how much each one should count when
+training on the target (Pereira 2024, UTIL-BRDN; Silva 2026). A third question is which
+source domain to transfer from (Luca 2026, SMART-TL). See [the group's work](works/README.md).
+
+The two families were evaluated under different experimental setups, so their published
+numbers cannot be compared directly: see
+[Comparing results across works](works/README.md#comparing-results-across-works).
 
 ## Where to start
 

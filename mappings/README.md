@@ -1,18 +1,18 @@
 # Vocabulary mappings
 
 Legal (type-consistent) vocabulary mappings between the datasets in
-[../datasets](../datasets/README.md), as used in the M.Sc. dissertation.
+[../datasets](../datasets/README.md), as used in Silva (2026).
 
 ## Format
 
 `mappings.json` is a list of 40 mappings. Each one has:
 
-- `id`: the Mapping ID used in the dissertation tables (Appendix A and the complete
+- `id`: the Mapping ID used in the tables of Silva (2026) (Appendix A and the complete
   results appendix). It is also the mapping's position in the list.
 - `source`, `target`: dataset names, as in `datasets/`.
 - `relation_mapping`: source predicate → target predicate, or `null` when the predicate
   is not mapped. Entries named `recursion_<pred>` map the recursive copy of the target
-  predicate in domains trained with recursion; the dissertation appendix leaves them out.
+  predicate in domains trained with recursion; that appendix leaves them out.
 - `term_type_mapping`: source type → target type.
 
 When mapped source datasets are merged, every constant is prefixed with its Mapping ID
@@ -20,7 +20,7 @@ When mapped source datasets are merged, every constant is prefixed with its Mapp
 
 ## Index
 
-| IDs   | Source → target              | Used in the dissertation |
+| IDs   | Source → target              | Used in Silva (2026)     |
 | ----- | ---------------------------- | :----------------------: |
 | 0–4   | imdb → cora                  | yes |
 | 5–9   | cora → imdb                  | yes |
@@ -36,7 +36,7 @@ When mapped source datasets are merged, every constant is prefixed with its Mapp
 The mappings were generated with `mapping.mapping.generate_mappings` from
 [mestrado](https://github.com/alexandrebatista/mestrado) (see section 6.2 of that
 repository's README). The `id` field was added here, numbered by list position. The 35
-mappings in use were checked against the dissertation's Appendix A: they match exactly,
+mappings in use were checked against Appendix A of Silva (2026): they match exactly,
 apart from the `recursion_*` entries that the appendix omits.
 
 Do not edit mappings in place: results tables refer to them by ID. Add new mappings
