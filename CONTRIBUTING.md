@@ -17,3 +17,9 @@ entries carry the same fields.
   experiment would be.
 
 Mark anything you did not verify with `(unverified)`.
+
+The [hub page](https://alexandrebatista.github.io/srl-research-hub/) renders these Markdown
+files directly, so a merged change shows up there without editing `index.html`. Keep the
+existing headings: the page selects some sections by name (`Research lines` in the README,
+`Known caveats` and `Other benchmarks` in `datasets/README.md`), and the literature section
+reads BibTeX keys written as `key` in `literature/reading-list.md`.

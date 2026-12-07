@@ -8,7 +8,7 @@ Format (BoostSRL): each fold directory holds `facts.pl` (background facts), `pos
 BoostSRL mode syntax).
 
 **Provenance:** copied from `graph-embedding/preprocessed/` of the
-[mestrado](../repositories.md#mestrado) repository at commit `d5f5c97`, the version used in
+[mestrado](https://github.com/alexandrebatista/mestrado) repository at commit `d5f5c97`, the version used in
 the M.Sc. dissertation. Those files match the preprocessing of
 [UTIL-BRDN](https://github.com/cainafigueiredo/util-brdn) (Pereira, 2024), which uses the
 same datasets and folds. Link to the original public sources: TODO.
@@ -54,3 +54,21 @@ Read these before comparing absolute numbers across works.
   65–98% of target `neg.pl` negatives violate the predicate's argument types (for example
   `accounttype(account, account)`). They come from the `generateAllNeg` step inherited
   from TreeBoostler/TransBoostler preprocessing. The effect on AUC-PR was never measured.
+
+## Other benchmarks
+
+Public relational datasets in the same BoostSRL format, not stored here. They are in
+[srlearn/datasets](https://github.com/srlearn/datasets) (MIT license) and can be loaded by
+name with the [relational-datasets](https://github.com/srlearn/relational-datasets) Python
+package, for example `relational_datasets.load("webkb", "v0.0.4", fold=2)`.
+
+| Dataset | Folder |
+| --- | --- |
+| WebKB (university web pages) | [Datasets/WebKB](https://github.com/srlearn/datasets/tree/main/Datasets/WebKB) |
+| CiteSeer (citations) | [Datasets/CiteSeer](https://github.com/srlearn/datasets/tree/main/Datasets/CiteSeer) |
+| DDI (drug–drug interactions) | [Datasets/DDI](https://github.com/srlearn/datasets/tree/main/Datasets/DDI) |
+| ICML co-authorship | [Datasets/ICML_CoAuthor](https://github.com/srlearn/datasets/tree/main/Datasets/ICML_CoAuthor) |
+| Financial NLP | [Datasets/Financial-NLP](https://github.com/srlearn/datasets/tree/main/Datasets/Financial-NLP) |
+| Boston Housing (relational version) | [Datasets/Boston-Housing](https://github.com/srlearn/datasets/tree/main/Datasets/Boston-Housing) |
+| Toy problems (Cancer, Father, Advice) | [Datasets](https://github.com/srlearn/datasets/tree/main/Datasets) |
+| ILP classics (Trains, Chess, AdvisedBy and others) | [ILP-Datasets](https://github.com/srlearn/datasets/tree/main/ILP-Datasets) |

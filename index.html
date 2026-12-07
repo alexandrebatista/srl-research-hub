@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SRL Research Hub</title>
-<meta name="description" content="Datasets, vocabulary mappings, code and open problems for transfer learning in statistical relational learning.">
+<meta name="description" content="Datasets, vocabulary mappings, code, literature and open problems for transfer learning in statistical relational learning.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -19,15 +19,16 @@
   --src:#5cc4c0; --src-soft:#173331; --tgt:#e08cc9; --tgt-soft:#3a2234; --null:#5d6b75;
 }}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
 a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:.2em;text-decoration-thickness:1px}
 a:hover{text-decoration-color:currentColor}
 :focus-visible{outline:2px solid var(--src);outline-offset:2px;border-radius:2px}
 code{font-family:var(--mono);font-size:.86em}
+
 /* Layout: fixed sidebar + content */
 .shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
-aside{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:28px;padding:32px 24px;background:var(--surface);border-right:1px solid var(--rule)}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:26px;padding:32px 24px;background:var(--surface);border-right:1px solid var(--rule)}
 .brand{font-size:1.45rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0}
 .brand a{text-decoration:none}
 .atom{font-family:var(--mono);font-size:.78rem;line-height:1.6;color:var(--muted);margin:.75rem 0 0}
@@ -35,7 +36,7 @@ aside{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direc
 .atom i{font-style:normal;font-weight:500;color:var(--tgt)}
 .navgroup{font-size:.8rem;color:var(--muted);margin:0 0 6px;padding-left:12px}
 aside ul{list-style:none;margin:0;padding:0}
-aside li a{display:block;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:500;border-left:2px solid transparent}
+aside li a{display:block;padding:5px 12px;border-radius:6px;text-decoration:none;font-weight:500;border-left:2px solid transparent}
 aside li a:hover{background:var(--paper)}
 aside li a[aria-current=true]{background:var(--src-soft);color:var(--src);border-left-color:var(--src);border-radius:0 6px 6px 0}
 .side-foot{margin-top:auto;font-size:.82rem;color:var(--muted)}
@@ -44,14 +45,18 @@ main{min-width:0}
 .wrap{max-width:1000px;padding:0 48px}
 
 /* Intro */
-.top{padding:56px 0 40px}
+.top{padding:56px 0 44px}
 h1{font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spacing:-.025em;margin:0;max-width:22ch}
-.lead{font-size:1.1rem;color:var(--muted);max-width:60ch;margin:1rem 0 0}
+.lead{font-size:1.1rem;color:var(--muted);max-width:62ch;margin:1rem 0 0}
+.lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:2rem 0 0}
+.lines ul{display:contents;list-style:none}
+.lines li{padding:12px 0;border-top:2px solid var(--ink);font-size:.95rem;color:var(--muted)}
+.lines li strong{display:block;color:var(--ink);font-size:1rem;margin-bottom:.2rem}
 
 @media (max-width:900px){
+  .lines{grid-template-columns:1fr}
   .shell{grid-template-columns:1fr}
   aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);gap:16px;padding:20px 16px}
-  aside nav{display:flex;flex-wrap:wrap;gap:4px 16px}
   aside nav ul{display:flex;flex-wrap:wrap}
   .navgroup,.side-foot{display:none}
   .wrap{padding:0 16px}
@@ -59,9 +64,28 @@ h1{font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spac
 
 section{padding:48px 0;border-top:1px solid var(--rule)}
 h2{font-size:1.6rem;letter-spacing:-.015em;margin:0 0 .5rem;font-weight:700}
-.intro{color:var(--muted);max-width:64ch;margin:0 0 1.5rem}
+.intro{color:var(--muted);max-width:66ch;margin:0 0 1.5rem}
+.full{font-size:.9rem;color:var(--muted);margin:1.25rem 0 0}
 
-/* Mapping explorer: the signature element */
+/* Rendered Markdown documents */
+.doc{max-width:72ch}
+.doc.wide{max-width:none}
+.doc h3{font-size:1.15rem;margin:2rem 0 .5rem;letter-spacing:-.01em}
+.doc h4{font-size:1rem;margin:1.5rem 0 .4rem}
+.doc > :first-child{margin-top:0}
+.doc p,.doc ul,.doc ol{margin:0 0 .9rem}
+.doc ul,.doc ol{padding-left:1.25rem}
+.doc li{margin:.2rem 0}
+.doc li::marker{color:var(--muted)}
+.doc strong{font-weight:700}
+.doc table{margin:0 0 1rem}
+.doc td{white-space:normal}
+.doc td:first-child,.doc td:last-child{white-space:nowrap}
+.loading{color:var(--muted)}
+.problems h3{padding-top:1.25rem;border-top:1px solid var(--rule)}
+.problems h3:first-child{border-top:0;padding-top:0}
+
+/* Mapping explorer */
 .explorer{background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
 .pairs{display:flex;flex-wrap:wrap;gap:6px;padding:14px;border-bottom:1px solid var(--rule)}
 .pairs button,.ids button{font:500 .85rem var(--mono);border:1px solid var(--rule);background:transparent;color:var(--ink);padding:.35rem .6rem;border-radius:6px;cursor:pointer}
@@ -91,26 +115,27 @@ h2{font-size:1.6rem;letter-spacing:-.015em;margin:0 0 .5rem;font-weight:700}
 @keyframes draw{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
 @media (max-width:520px){.cols{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}.chip{font-size:.74rem;padding:.35rem .45rem}.ids::before{display:none}}
 
-/* Datasets */
+/* Tables */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.95rem}
 th{text-align:left;font-weight:500;color:var(--muted);font-size:.85rem;padding:0 14px 10px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
-td{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:middle}
+td{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:top}
 .n{text-align:right;font-variant-numeric:tabular-nums}
 td a{font-weight:500}
 .ratio{display:inline-flex;width:90px;height:8px;border-radius:4px;overflow:hidden;vertical-align:middle;background:var(--rule)}
 .ratio span{background:var(--src)}
-.caveat{margin:1.25rem 0 0;padding:12px 14px;border-left:3px solid var(--tgt);background:var(--surface);max-width:72ch;font-size:.95rem}
+.sub{font-size:1.15rem;margin:2.25rem 0 .75rem}
 
-/* Code and reading */
-.two{display:grid;gap:40px}
-@media (min-width:820px){.two{grid-template-columns:1fr 1fr}}
-dl{margin:0}
-dl div{padding:12px 0;border-bottom:1px solid var(--rule)}
-dt{font-weight:700}
-dd{margin:.15rem 0 0;color:var(--muted);font-size:.95rem}
-.ours dt::after{content:"group";font:500 .7rem var(--mono);color:var(--src);background:var(--src-soft);padding:.1rem .4rem;border-radius:4px;margin-left:.5rem;vertical-align:2px}
-.more{color:var(--muted);margin:1rem 0 0}
+/* Literature */
+.lit h3{font-size:1.15rem;margin:2rem 0 .75rem}
+.lit h3:first-child{margin-top:0}
+.lit ol{margin:0;padding:0;list-style:none;counter-reset:r}
+.lit li{padding:10px 0;border-bottom:1px solid var(--rule);font-size:.95rem}
+.lit .essential li{counter-increment:r;display:grid;grid-template-columns:2rem 1fr}
+.lit .essential li::before{content:counter(r);font:500 .85rem var(--mono);color:var(--src);padding-top:.15rem}
+.lit .t{font-weight:700}
+.lit .m{color:var(--muted)}
+.lit .note{display:block;color:var(--muted);font-size:.88rem;margin-top:.15rem}
 footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);font-size:.9rem}
 </style>
 </head>
@@ -124,19 +149,13 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
   <nav aria-label="Sections">
     <p class="navgroup">On this page</p>
     <ul id="toc">
-      <li><a href="#mappings">Mappings</a></li>
+      <li><a href="#start">Getting started</a></li>
       <li><a href="#datasets">Datasets</a></li>
-      <li><a href="#code">Code and reading</a></li>
-    </ul>
-  </nav>
-  <nav aria-label="Documents">
-    <p class="navgroup">Documents</p>
-    <ul>
-      <li><a href="ONBOARDING">Onboarding</a></li>
-      <li><a href="literature/reading-list">Reading list</a></li>
-      <li><a href="open-problems">Open problems</a></li>
-      <li><a href="theses/">Theses</a></li>
-      <li><a href="repositories">Repositories</a></li>
+      <li><a href="#mappings">Mappings</a></li>
+      <li><a href="#code">Code and tools</a></li>
+      <li><a href="#literature">Literature</a></li>
+      <li><a href="#theses">Theses</a></li>
+      <li><a href="#problems">Open problems</a></li>
     </ul>
   </nav>
   <div class="side-foot">
@@ -144,15 +163,32 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
     <p><a href="https://github.com/alexandrebatista/srl-research-hub/blob/main/CONTRIBUTING.md">How to contribute</a></p>
   </div>
 </aside>
+
 <main id="top">
 <div class="top"><div class="wrap">
   <h1>Transfer learning between relational domains</h1>
-  <p class="lead">Datasets, vocabulary mappings and code for transfer with boosted relational dependency networks. Start here before running your first experiment.</p>
+  <p class="lead">A shared starting point for research in statistical relational learning: benchmark datasets, vocabulary mappings between them, code, literature and the questions still open. Everything here is plain files in the repository; this page renders them.</p>
+  <div class="lines" id="lines"></div>
 </div></div>
+
+<section id="start"><div class="wrap">
+  <h2>Getting started</h2>
+  <div class="doc" data-src="ONBOARDING.md"><p class="loading">Loading…</p></div>
+</div></section>
+
+<section id="datasets"><div class="wrap">
+  <h2>Datasets</h2>
+  <p class="intro">Seven benchmarks stored in this repository, fold-split in BoostSRL format (<code>facts.pl</code>, <code>modes.pl</code>, <code>pos.pl</code>, <code>neg.pl</code>) under <a href="datasets/"><code>datasets/</code></a>. Counts are for fold 0.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Dataset</th><th>Domain</th><th>Target predicate</th><th class="n">Folds</th><th>Recursion</th><th class="n">Pos</th><th class="n">Neg</th><th>Positive share</th></tr></thead>
+    <tbody id="ds"></tbody>
+  </table></div>
+  <div class="doc" data-src="datasets/README.md" data-sections="Known caveats|Other benchmarks"><p class="loading">Loading…</p></div>
+</div></section>
 
 <section id="mappings"><div class="wrap">
   <h2>Vocabulary mappings</h2>
-  <p class="intro">Each mapping translates the source vocabulary into the target's: predicates to predicates, types to types. Mapping IDs match the M.Sc. dissertation tables. Raw file: <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>.</p>
+  <p class="intro">A mapping translates one domain's vocabulary into another's: predicates to predicates, types to types. Pick a pair, then a mapping. IDs are stable and used in published result tables. Raw file: <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>.</p>
   <div class="explorer">
     <div class="pairs" id="pairs" role="group" aria-label="Source and target pair"></div>
     <div class="bar">
@@ -163,44 +199,105 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
   </div>
 </div></section>
 
-<section id="datasets"><div class="wrap">
-  <h2>Datasets</h2>
-  <p class="intro">Seven benchmarks, fold-split in BoostSRL format (<code>facts.pl</code>, <code>modes.pl</code>, <code>pos.pl</code>, <code>neg.pl</code>) under <a href="datasets/"><code>datasets/</code></a>. Example counts are for fold 0.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Dataset</th><th>Domain</th><th>Target predicate</th><th class="n">Folds</th><th>Recursion</th><th class="n">Pos</th><th class="n">Neg</th><th>Positive share</th></tr></thead>
-    <tbody id="ds"></tbody>
-  </table></div>
-  <p class="caveat">Negatives are sampled at about two per positive, and several datasets contain negatives that break the predicate's argument types. Read the <a href="datasets/#known-caveats">known caveats</a> before comparing absolute AUC-PR across works.</p>
+<section id="code"><div class="wrap">
+  <h2>Code and tools</h2>
+  <div class="doc wide" data-src="repositories.md"><p class="loading">Loading…</p></div>
 </div></section>
 
-<section id="code"><div class="wrap two">
-  <div>
-    <h2>Code</h2>
-    <dl>
-      <div class="ours"><dt><a href="https://github.com/alexandrebatista/mestrado">mestrado</a></dt><dd>Multi-mapping instance transfer with the Generalized Focal Loss.</dd></div>
-      <div><dt><a href="https://github.com/cainafigueiredo/util-brdn">UTIL-BRDN</a></dt><dd>Instance transfer weighted by α-fairness utilities.</dd></div>
-      <div><dt><a href="https://github.com/MeLLL-UFF/TreeBoostler">TreeBoostler</a></dt><dd>Maps source trees to the target vocabulary, then revises them.</dd></div>
-      <div><dt><a href="https://github.com/MeLLL-UFF/TransBoostler">TransBoostler</a></dt><dd>Chooses predicate mappings by word-embedding similarity.</dd></div>
-      <div><dt><a href="https://github.com/starling-lab/BoostSRL">BoostSRL</a> and <a href="https://github.com/srlearn/srlearn">srlearn</a></dt><dd>The RDN-Boost engine (Java) and its Python wrapper.</dd></div>
-    </dl>
-    <p class="more">Status and known issues for each: <a href="repositories">repositories</a>.</p>
-  </div>
-  <div>
-    <h2>Reading and next steps</h2>
-    <dl>
-      <div><dt><a href="ONBOARDING">Onboarding</a></dt><dd>A three-week path from background reading to a reproduced transfer result.</dd></div>
-      <div><dt><a href="literature/reading-list">Reading list</a></dt><dd>Essential papers in reading order, then by topic.</dd></div>
-      <div><dt><a href="theses/">Theses</a></dt><dd>Dissertations of the group, with code and future work.</dd></div>
-      <div><dt><a href="open-problems">Open problems</a></dt><dd>Questions left open, what is known and a first experiment for each.</dd></div>
-    </dl>
-  </div>
+<section id="literature"><div class="wrap">
+  <h2>Literature</h2>
+  <p class="intro">Grouped by topic. Titles link to a Google Scholar search. BibTeX: <a href="literature/references.bib"><code>literature/references.bib</code></a>.</p>
+  <div class="lit" id="lit"><p class="loading">Loading…</p></div>
 </div></section>
 
-<footer><div class="wrap">To add a dataset, paper or repository, see <a href="https://github.com/alexandrebatista/srl-research-hub/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</div></footer>
+<section id="theses"><div class="wrap">
+  <h2>Theses</h2>
+  <div class="doc" data-src="theses/README.md"><p class="loading">Loading…</p></div>
+</div></section>
+
+<section id="problems"><div class="wrap">
+  <h2>Open problems</h2>
+  <div class="doc problems" data-src="open-problems.md"><p class="loading">Loading…</p></div>
+</div></section>
+
+<footer><div class="wrap">To add a dataset, paper, repository or open problem, see <a href="https://github.com/alexandrebatista/srl-research-hub/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</div></footer>
 </main>
 </div>
 
 <script>
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k.startsWith("aria-"))e.setAttribute(k,a[k]);else e[k]=a[k]}e.append(...c);return e};
+const get=p=>fetch(p).then(r=>{if(!r.ok)throw new Error(p+": "+r.status);return r.text()});
+
+/* ---------- Minimal Markdown renderer for the hub's own docs ---------- */
+// Docs that are rendered on this page: links to them become in-page anchors.
+const ONPAGE={"ONBOARDING.md":"start","datasets/README.md":"datasets","mappings/README.md":"mappings","repositories.md":"code","literature/reading-list.md":"literature","theses/README.md":"theses","open-problems.md":"problems","README.md":"top"};
+const slug=s=>s.toLowerCase().replace(/<[^>]+>/g,"").replace(/[^\w\- ]/g,"").trim().replace(/ /g,"-");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function resolve(href,docPath){
+  if(/^(https?:|mailto:|#)/.test(href))return href;
+  const u=new URL(href,"https://hub.local/"+docPath);
+  let p=u.pathname.slice(1);
+  if(ONPAGE[p])return "#"+(u.hash.slice(1)||ONPAGE[p]);
+  if(p.endsWith("/README.md"))p=p.slice(0,-9);
+  else if(p.endsWith(".md"))p=p.slice(0,-3);
+  return p+u.hash;
+}
+function inline(s,doc){
+  const codes=[];
+  s=s.replace(/`([^`]+)`/g,(_,c)=>{codes.push(c);return "\u0000"+(codes.length-1)+"\u0000"});
+  s=esc(s);
+  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(_,t,u)=>`<a href="${resolve(u.replace(/&amp;/g,"&"),doc)}">${t}</a>`);
+  s=s.replace(/(^|[\s(])(https?:\/\/[^\s)<]+[^\s)<.,;:])/g,'$1<a href="$2">$2</a>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g,"$1<em>$2</em>");
+  return s.replace(/\u0000(\d+)\u0000/g,(_,i)=>"<code>"+esc(codes[i])+"</code>");
+}
+function md(src,doc){
+  const L=src.replace(/\r/g,"").split("\n"),out=[];let i=0;
+  const para=[];const flush=()=>{if(para.length){out.push("<p>"+inline(para.join(" "),doc)+"</p>");para.length=0}};
+  while(i<L.length){
+    const l=L[i];
+    let m;
+    if(!l.trim()){flush();i++;continue}
+    if((m=l.match(/^(#{1,6})\s+(.*)/))){flush();const lv=Math.min(m[1].length+1,4);const txt=inline(m[2],doc);out.push(`<h${lv} id="${slug(m[2])}">${txt}</h${lv}>`);i++;continue}
+    if(/^\|/.test(l)&&/^\|?\s*:?-{3,}/.test(L[i+1]||"")){
+      flush();const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      const head=cells(l),al=cells(L[i+1]).map(c=>c.endsWith(":")&&!c.startsWith(":")?" class=\"n\"":"");
+      let t="<div class=\"scroll\"><table><thead><tr>"+head.map((c,k)=>`<th${al[k]}>${inline(c,doc)}</th>`).join("")+"</tr></thead><tbody>";
+      i+=2;while(i<L.length&&/^\|/.test(L[i])){t+="<tr>"+cells(L[i]).map((c,k)=>`<td${al[k]}>${inline(c,doc)}</td>`).join("")+"</tr>";i++}
+      out.push(t+"</tbody></table></div>");continue}
+    if((m=l.match(/^(\s*)([-*]|\d+\.)\s+/))){
+      flush();const ordered=/\d/.test(m[2]);const items=[];
+      while(i<L.length){
+        const x=L[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)/);
+        if(x&&x[1].length===m[1].length){items.push(x[3]);i++}
+        else if(L[i].trim()&&/^\s+/.test(L[i])&&items.length){items[items.length-1]+=" "+L[i].trim();i++}
+        else break}
+      const tag=ordered?"ol":"ul";out.push(`<${tag}>`+items.map(x=>"<li>"+inline(x,doc)+"</li>").join("")+`</${tag}>`);continue}
+    para.push(l.trim());i++}
+  flush();return out.join("\n");
+}
+// Split a doc into its "## " sections: {title -> markdown}
+function sections(src){const s={};let cur=null;for(const l of src.split("\n")){const m=l.match(/^##\s+(.*)/);if(m){cur=m[1].trim();s[cur]=l+"\n"}else if(cur)s[cur]+=l+"\n"}return s}
+const body=src=>src.replace(/^#\s+.*\n/,"");
+
+document.querySelectorAll(".doc[data-src]").forEach(el=>{
+  const doc=el.dataset.src;
+  get(doc).then(src=>{
+    let text=body(src);
+    if(el.dataset.sections){const s=sections(src);text=el.dataset.sections.split("|").map(k=>s[k]||"").join("\n")}
+    el.innerHTML=md(text,doc);
+    el.append(h("p",{className:"full"},"Source: ",h("a",{href:"https://github.com/alexandrebatista/srl-research-hub/blob/main/"+doc},doc)));
+  }).catch(()=>el.replaceChildren(h("p",{className:"loading"},"This section did not load. Open ",h("a",{href:"https://github.com/alexandrebatista/srl-research-hub/blob/main/"+doc},doc)," on GitHub.")));
+});
+
+// Research lines from the README
+get("README.md").then(src=>{
+  const s=sections(src)["Research lines"];if(!s)return;
+  const box=document.getElementById("lines");box.innerHTML=md(s.replace(/^##.*\n/,""),"README.md");
+  box.querySelectorAll("li").forEach(li=>{const st=li.querySelector("strong");if(st){st.textContent=st.textContent.replace(/:$/,"");li.firstChild===st||li.prepend(st)}});
+}).catch(()=>{});
+
+/* ---------- Datasets table ---------- */
 const DS=[
 ["imdb","Movies","workedunder/2",5,"No",55,111],
 ["cora","Publications","samevenue/2",5,"No",367,687],
@@ -209,18 +306,16 @@ const DS=[
 ["yeast","Biology","proteinclass/2",4,"Yes",86,173],
 ["nell_finances","Economics","companyeconomicsector/2",3,"Yes",258,517],
 ["nell_sports","Sports","teamplayssport/2",3,"Yes",131,263]];
-const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k.startsWith("aria-"))e.setAttribute(k,a[k]);else e[k]=a[k]}e.append(...c);return e};
-
 const tb=document.getElementById("ds");
 for(const [n,d,p,f,r,pos,neg] of DS){
   const share=pos/(pos+neg),fill=h("span");fill.style.width=(share*100).toFixed(1)+"%";
   tb.append(h("tr",{},h("td",{},h("a",{href:"datasets/"+n+"/"},h("code",{},n))),h("td",{},d),h("td",{},h("code",{},p)),h("td",{className:"n"},f),h("td",{},r),h("td",{className:"n"},pos),h("td",{className:"n"},neg),h("td",{},h("span",{className:"ratio",title:Math.round(share*100)+"% positive"},fill))));
 }
 
+/* ---------- Mapping explorer ---------- */
 const pairsEl=document.getElementById("pairs"),idsEl=document.getElementById("ids"),view=document.getElementById("view"),nul=document.getElementById("shownull");
 let maps=[],cur=null;
 const press=(box,btn)=>box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===btn));
-
 function choosePair(p,btn){
   press(pairsEl,btn);idsEl.replaceChildren();
   maps.filter(m=>m.source+"|"+m.target===p).forEach((m,i)=>{
@@ -248,11 +343,6 @@ function draw(animate){
   view.replaceChildren(h("div",{className:"align"},cols));
 }
 nul.onchange=()=>draw(false);
-
-const tocLinks=[...document.querySelectorAll("#toc a")];
-const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)tocLinks.forEach(a=>a.setAttribute("aria-current",a.hash==="#"+e.target.id))},{rootMargin:"-30% 0px -60% 0px"});
-tocLinks.forEach(a=>spy.observe(document.querySelector(a.hash)));
-
 fetch("mappings/mappings.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   maps=d;
   [...new Set(d.map(m=>m.source+"|"+m.target))].forEach((p,i)=>{
@@ -260,6 +350,58 @@ fetch("mappings/mappings.json").then(r=>{if(!r.ok)throw new Error(r.status);retu
     const b=h("button",{type:"button",textContent:s+" → "+t+(unused?" (not used)":""),className:unused?"unused":""});
     b.onclick=()=>choosePair(p,b);pairsEl.append(b);if(!i)choosePair(p,b)});
 }).catch(()=>view.replaceChildren(h("p",{className:"status"},"The mappings file did not load. Open it directly: ",h("a",{href:"mappings/mappings.json"},"mappings/mappings.json"))));
+
+/* ---------- Literature: reading-list.md grouped, details from references.bib ---------- */
+const ACC={"'":"́","`":"̀","^":"̂",'"':"̈","~":"̃","c":"̧"};
+const tex=s=>s.replace(/\\([`'^"~c])\s*\{?\\?([a-zA-Z])\}?/g,(_,a,l)=>l+ACC[a]).normalize("NFC").replace(/\\isdot/g,"").replace(/\\[a-zA-Z]+/g,"").replace(/[{}]/g,"").replace(/--/g,"–").replace(/\s+/g," ").trim();
+function parseBib(src){
+  const out={};const re=/@(\w+)\s*\{\s*([^,\s]+)\s*,/g;let m;
+  while((m=re.exec(src))){
+    let i=re.lastIndex,depth=1;const start=i;
+    while(i<src.length&&depth>0){if(src[i]==="{")depth++;else if(src[i]==="}")depth--;i++}
+    const bodyTxt=src.slice(start,i-1),f={type:m[1]};
+    const fr=/(\w+)\s*=\s*/g;let fm;
+    while((fm=fr.exec(bodyTxt))){
+      let j=fr.lastIndex,v="";
+      if(bodyTxt[j]==="{"){let d=0,k=j;do{if(bodyTxt[k]==="{")d++;else if(bodyTxt[k]==="}")d--;k++}while(d>0&&k<bodyTxt.length);v=bodyTxt.slice(j+1,k-1);fr.lastIndex=k}
+      else{const k=bodyTxt.indexOf(",",j);v=bodyTxt.slice(j,k<0?undefined:k);fr.lastIndex=k<0?bodyTxt.length:k}
+      f[fm[1].toLowerCase()]=tex(v);
+    }
+    out[m[2]]=f;re.lastIndex=i;
+  }
+  return out;
+}
+function authors(a){
+  const ns=a.split(/\s+and\s+/).map(n=>n.includes(",")?n.split(",")[0].trim():n.trim().split(" ").pop());
+  return ns.length>2?ns[0]+" et al.":ns.join(" and ");
+}
+function cite(key,bib,note){
+  const b=bib[key];
+  if(!b)return h("li",{},h("code",{},key),note?h("span",{className:"note"},note):"");
+  const venue=b.journal||b.booktitle||b.school||b.publisher||"";
+  const q="https://scholar.google.com/scholar?q="+encodeURIComponent(b.title);
+  return h("li",{},h("div",{},h("a",{className:"t",href:q},b.title),h("div",{className:"m"},authors(b.author||"")+" ("+b.year+")"+(venue?". "+venue:"")),note?h("span",{className:"note"},note):""));
+}
+Promise.all([get("literature/reading-list.md"),get("literature/references.bib")]).then(([list,bibSrc])=>{
+  const bib=parseBib(bibSrc),box=document.getElementById("lit");box.replaceChildren();
+  for(const [title,text] of Object.entries(sections(list))){
+    box.append(h("h3",{},title.replace(/\s*\(.*\)$/,"")));
+    const ol=h("ol",{className:/^Essential/.test(title)?"essential":""});
+    for(const line of text.split("\n").slice(1)){
+      const keys=[...line.matchAll(/`([^`]+)`/g)].map(x=>x[1]).filter(k=>/^[a-z]+\d{4}[a-z]*$/.test(k));
+      const ext=line.match(/^-\s+(.+?)\s*\*\(not in bib\)\*/);
+      if(ext){ol.append(h("li",{},h("div",{},h("span",{className:"t"},ext[1].replace(/:\s*$/,"")))));continue}
+      const note=(line.match(/`:\s*(.+)$/)||[])[1];
+      keys.forEach((k,j)=>ol.append(cite(k,bib,j===keys.length-1&&/^\d+\./.test(line.trim())?note:"")));
+    }
+    if(ol.children.length)box.append(ol);
+  }
+}).catch(()=>document.getElementById("lit").replaceChildren(h("p",{className:"loading"},"The literature did not load. See ",h("a",{href:"literature/reading-list"},"the reading list"),".")));
+
+/* ---------- Current section in the sidebar ---------- */
+const tocLinks=[...document.querySelectorAll("#toc a")];
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)tocLinks.forEach(a=>a.setAttribute("aria-current",a.hash==="#"+e.target.id))},{rootMargin:"-30% 0px -60% 0px"});
+tocLinks.forEach(a=>spy.observe(document.querySelector(a.hash)));
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 
 - **Degree / program:** M.Sc., COPPE/UFRJ. Defended 2026-12-07.
 - **PDF:** TODO (repository link after SiBI cataloguing).
-- **Code:** [mestrado](../repositories.md#mestrado). Reproducibility material: https://tinyurl.com/multisrl
+- **Code:** [mestrado](https://github.com/alexandrebatista/mestrado). Reproducibility material: https://tinyurl.com/multisrl
 - **Summary:** transfers source instances through several legal vocabulary mappings at
   once, treating each mapping as a channel. A target-trained RDN-Boost selector scores
   mapped instances with a Generalized Focal Loss (α-fairness utility plus focal

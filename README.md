@@ -14,7 +14,7 @@ records what we already know, so a new member can start in days instead of month
 | get oriented as a new member                        | [ONBOARDING.md](ONBOARDING.md)               |
 | find a dataset, its folds and its caveats           | [datasets/README.md](datasets/README.md)     |
 | find the vocabulary mappings between datasets      | [mappings/README.md](mappings/README.md)     |
-| find code (ours and third-party)                    | [repositories.md](repositories.md)           |
+| find code and tools                    | [repositories.md](repositories.md)           |
 | find what to read                                   | [literature/reading-list.md](literature/reading-list.md) |
 | see past theses and dissertations of the group      | [theses/README.md](theses/README.md)         |
 | pick a research question                            | [open-problems.md](open-problems.md)         |
@@ -28,6 +28,8 @@ records what we already know, so a new member can start in days instead of month
   (UTIL-BRDN, multi-mapping GFL transfer).
 - **Losses for imbalanced and noisy data:** α-fairness utilities, focal loss and the
   Generalized Focal Loss (GFL), also outside relational data.
+- **Learning relational models:** boosted relational dependency networks, Markov logic,
+  probabilistic logic programming and inductive logic programming.
 
 ## Maintenance
 
