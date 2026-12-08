@@ -103,8 +103,9 @@ Source: Cainã Figueiredo Pereira's M.Sc. dissertation (2024), Chapter 6 and Sec
 
 - **Idea:** extend the utility-driven approach to transfer from several source domains at
   once.
-- **Known:** Silva (2026) pools several mappings of a single source domain; none of the works in this hub
-  transfers from several source domains.
+- **Known:** Silva (2026) pools several mappings of a single source domain; none of the works
+  in this hub transfers from several source domains. Silva (2026) proposes the same extension
+  (see [Multi-source domain transfer](#multi-source-domain-transfer)).
 
 ### Utility-based instance selection outside SRL
 
@@ -134,7 +135,9 @@ Source: Thais Luca's D.Sc. thesis (2026), Section 8.4.
 
 ## From Silva (2026)
 
-Source: Alexandre Luis Batista da Silva's M.Sc. dissertation (2026), "Limitations and Future Work".
+Source: Alexandre Luis Batista da Silva's M.Sc. dissertation (2026), Sections 6.3 (future work)
+and 5.9 (limitations). "GFL outside relational data" comes from a later study, not from the
+dissertation.
 
 ### Multi-source domain transfer
 
@@ -150,9 +153,24 @@ Source: Alexandre Luis Batista da Silva's M.Sc. dissertation (2026), "Limitation
 ### Selecting GFL parameters without the test folds
 
 - **Idea:** select γ (and α when it is not tied to the selector) on validation data, with
-  Bayesian optimization or meta-learning.
+  Bayesian optimization or meta-learning, so that reported gains do not depend on choices
+  made on the test folds. In the dissertation γ was chosen on the test folds, so the best
+  results are optimistic, and tuning γ adds to the already high cost of training RDN-Boost.
 - **Known:** on non-relational data, meta-features and tree-dispersion descriptors did not
   predict good parameters out of sample (see below).
+
+### Working without a target validation fold
+
+- **Idea:** evaluate the selector without holding out a target fold.
+- **Known:** the method needs one target fold for validation, so it tests on F−2 folds
+  instead of F−1 and needs targets with at least three folds. This excluded yeast → twitter,
+  since twitter has two folds.
+
+### When the baseline is already strong
+
+- **Known:** when the Default baseline is already strong, as in imdb → cora and
+  cora → imdb, the pipeline brings no gain. A way to tell in advance when transfer will not
+  help is open; see also [Deciding whether to transfer at all](#deciding-whether-to-transfer-at-all).
 
 ### GFL outside relational data
 
