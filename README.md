@@ -49,4 +49,4 @@ numbers cannot be compared directly: see
 
 ## Maintenance
 
-Owner: TODO (name). Review links and statuses once per semester.
+Owner: Alexandre Silva ([@alexandrebatista](https://github.com/alexandrebatista)). Review links and statuses once per semester.
