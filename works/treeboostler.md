@@ -42,9 +42,24 @@ improves the transferred models further but costs more time, since it is another
 transfer can also hurt when the domains differ. TreeBoostler also compared well with
 TODTLER, an earlier transfer method, in accuracy and runtime.
 
-Its future work asks for stochastic search in pruning and expansion, transfer of trees with
-constants or numeric values, new revision operators for boosted trees, and a way to measure
-domain similarity before transferring, the question SMART-TL later takes up.
+## Future work
+
+From Section 5.1 of the dissertation. Each item is also listed, with what is known since, in
+[open problems](../open-problems.md#from-santos-2019-treeboostler).
+
+- **Stochastic search in revision:** generate different prunings at random and expand nodes
+  from these candidates, and allow several expansions of a path instead of only the best
+  split, to escape local optima
+  ([entry](../open-problems.md#stochastic-search-in-revision)).
+- **Constants and numeric values:** transfer trees whose clauses contain constants or
+  numeric values, which neither TreeBoostler nor related work allows
+  ([entry](../open-problems.md#transfer-with-constants-and-numeric-values)).
+- **New revision operators for boosted trees:** paths share inner nodes and each tree
+  depends on the previous ones, so clause-revision operators do not carry over directly
+  ([entry](../open-problems.md#new-revision-operators-for-boosted-trees)).
+- **Domain similarity before transfer:** measure how similar two domains are before
+  transferring, to avoid negative transfer. Luca (2026), SMART-TL, takes this up
+  ([entry](../open-problems.md#measuring-domain-similarity-before-transferring)).
 
 ## Where it leads
 
