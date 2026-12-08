@@ -114,19 +114,35 @@ Source: Cainã Figueiredo Pereira's M.Sc. dissertation (2024), Chapter 6 and Sec
 
 ## From Luca (2026), SMART-TL
 
-Source: Thais Luca's D.Sc. thesis (2026), Section 8.4.
+Source: Thais Luca's D.Sc. thesis (2026), Chapter 8: Section 8.4 (future work) and the
+limitations discussed in Sections 8.2 and 8.3.
 
 ### Deciding whether to transfer at all
 
 - **Idea:** a measure that says whether transfer should be made, starting with a threshold
   on the divergence.
 
+### Better divergence estimates
+
+- **Idea:** use the Hellinger distance or shrinkage techniques to adjust the KL divergence
+  values, and a more robust method to learn the domains' underlying probabilities.
+
 ### Representing larger relational datasets
 
-- **Idea:** sample bottom clauses to make propositionalization feasible on larger datasets,
-  try other propositionalization methods and feature selection, and sample graphs (graph
-  versions of the NELL datasets could not be built).
-- **Also:** Hellinger distance or shrinkage to adjust the KL divergence values.
+- **Idea:** sample bottom clauses so that propositionalization stays feasible on larger
+  datasets, try other propositionalization methods, and apply feature selection, since
+  propositionalization may introduce redundant features.
+- **Known:** with semi-propositionalization of bottom clauses, SMART-TL was ineffective on
+  the NELL datasets, possibly because the smaller bottom clauses carry less information.
+
+### Logic data as graphs
+
+- **Idea:** try other ways of turning logic-based data into heterogeneous graphs, sample
+  graphs (graph versions of the NELL datasets could not be built with the available
+  resources), and evaluate on more datasets.
+- **Known:** on SRL datasets converted to graphs, transfer with GraphBridge underperformed
+  learning from scratch, possibly because the conversion loses semantic information. For
+  GNNs, SMART-TL took longer than testing every source–target pair.
 
 ### Sensitivity of TransBoostler to the word embeddings
 
