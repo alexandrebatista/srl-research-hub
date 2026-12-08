@@ -35,6 +35,46 @@ Source: Rodrigo Azevedo Santos's M.Sc. dissertation (2019), Section 5.1.
 - **Known:** taken up by Luca (2026), SMART-TL, which ranks candidate source domains by KL
   divergence (see [below](#from-luca-2026-smart-tl)).
 
+## From Luca (2021), TransBoostler
+
+Source: Thais Luca's M.Sc. dissertation (2021), Section 5.1.
+
+### Choosing among the top-N most similar predicates
+
+- **Idea:** instead of taking the most similar target predicate, keep the top-N most
+  similar ones and pick the one whose node gives the best split (weighted variance), as
+  TreeBoostler does.
+
+### Optimal predicate matching
+
+- **Idea:** find the mapping with the Hungarian algorithm, which solves maximum-weight
+  bipartite matching exactly, instead of the greedy approach that only approximates it.
+
+### Richer information for mapping
+
+- **Idea:** combine the argument types with the predicate names, or use more information
+  such as the height of a predicate in the tree, to find better mappings. A simpler step is
+  to test other similarity metrics.
+- **Known:** Luca et al. (ILP 2022) combine several word-embedding similarity measures.
+
+### Word embedding methods and contexts
+
+- **Idea:** explore other word embedding methods and the data they were trained on, since
+  results depend on the embedding method used.
+- **Known:** still open in Luca (2026); see
+  [Sensitivity of TransBoostler to the word embeddings](#sensitivity-of-transboostler-to-the-word-embeddings).
+
+### Whether to transfer at all
+
+- **Idea:** understand whether to transfer from one domain to another.
+- **Known:** Luca (2026), SMART-TL, ranks source domains before transfer and proposes a
+  divergence threshold as a next step (see [below](#deciding-whether-to-transfer-at-all)).
+
+### The mapping component in other SRL models
+
+- **Idea:** apply the word-embedding mapping component to other, more general relational
+  models.
+
 ## From Pereira (2024), UTIL-BRDN
 
 Source: Cainã Figueiredo Pereira's M.Sc. dissertation (2024), conclusion and method chapter.
