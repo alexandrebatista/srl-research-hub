@@ -39,3 +39,20 @@ Evaluated with two SRL transfer algorithms (TreeBoostler and TransBoostler) and 
 algorithm (GraphBridge) on 13 relational datasets: the algorithms performed best when
 transferring between the most similar source–target pairs. In the GNN setting, the method
 can take more time than trying every source.
+
+## Future work
+
+From Chapter 8 of the thesis (Section 8.4, and the limitations in Sections 8.2 and 8.3).
+Each item is also listed, with what is known since, in
+[open problems](../open-problems.md#from-luca-2026-smart-tl).
+
+- **Whether to transfer at all:** a measure, starting with a divergence threshold
+  ([entry](../open-problems.md#deciding-whether-to-transfer-at-all)).
+- **Better divergence estimates:** Hellinger distance, shrinkage, and a more robust way to
+  learn the underlying probabilities ([entry](../open-problems.md#better-divergence-estimates)).
+- **Larger relational datasets:** sample bottom clauses, try other propositionalization
+  methods and feature selection ([entry](../open-problems.md#representing-larger-relational-datasets)).
+- **Logic data as graphs:** other conversions to heterogeneous graphs, graph sampling and
+  more datasets ([entry](../open-problems.md#logic-data-as-graphs)).
+- **TransBoostler and word embeddings:** vary the pre-trained embeddings used for mapping
+  ([entry](../open-problems.md#sensitivity-of-transboostler-to-the-word-embeddings)).

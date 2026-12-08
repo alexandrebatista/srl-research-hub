@@ -47,6 +47,23 @@ with results competitive with TreeBoostler in less training time, though it unde
 TreeBoostler on some pairs. Depth-first mapping with Euclidean distance gave the best
 results in most experiments.
 
+## Future work
+
+From Section 5.1 of the M.Sc. dissertation (2021). Each item is also listed, with what is
+known since, in [open problems](../open-problems.md#from-luca-2021-transboostler).
+
+- **Top-N most similar predicates:** keep the N most similar target predicates and pick
+  the one whose node gives the best split ([entry](../open-problems.md#choosing-among-the-top-n-most-similar-predicates)).
+- **Optimal matching:** use the Hungarian algorithm instead of the greedy approach
+  ([entry](../open-problems.md#optimal-predicate-matching)).
+- **Richer information for mapping:** add argument types or the height of a predicate in
+  the tree, or test other similarity metrics ([entry](../open-problems.md#richer-information-for-mapping)).
+- **Word embedding methods and contexts:** results depend on the embedding method used
+  ([entry](../open-problems.md#word-embedding-methods-and-contexts)).
+- **Whether to transfer at all:** later taken up by SMART-TL ([entry](../open-problems.md#whether-to-transfer-at-all)).
+- **Other SRL models:** apply the mapping component to other relational models
+  ([entry](../open-problems.md#the-mapping-component-in-other-srl-models)).
+
 ## Where it leads
 
 The thesis continues with the question of *which* source domain to use: see

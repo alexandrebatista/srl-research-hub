@@ -38,7 +38,18 @@ From the dissertation: over seven relational transfer scenarios, the method can 
 several mappings while retaining only a fraction of the mapped source data, improving
 robustness to negative transfer and reducing source-data flooding.
 
-## Limitations and open questions
+## Future work
 
-The method needs a target validation fold, and its focusing parameter was selected on the
-test folds. See [open problems](../open-problems.md).
+From Sections 6.3 (future work) and 5.9 (limitations) of the dissertation. Each item is also
+listed, with what is known since, in [open problems](../open-problems.md#from-silva-2026).
+
+- **Multi-source domain transfer:** treat each source–mapping pair as a channel and
+  transfer from several source domains at once ([entry](../open-problems.md#multi-source-domain-transfer)).
+- **Learning the retention budget:** learn the retention fraction and the class budgets
+  from data ([entry](../open-problems.md#learning-the-retention-budget)).
+- **Selecting GFL parameters without the test folds:** γ was chosen on the test folds, so
+  the best results are optimistic ([entry](../open-problems.md#selecting-gfl-parameters-without-the-test-folds)).
+- **Working without a target validation fold:** the method needs targets with at least
+  three folds ([entry](../open-problems.md#working-without-a-target-validation-fold)).
+- **When the baseline is already strong:** the pipeline brings no gain there
+  ([entry](../open-problems.md#when-the-baseline-is-already-strong)).
