@@ -1,0 +1,35 @@
+# Guide for AI agents
+
+This repository is documentation. Read only the file that answers the question.
+
+## Where to look
+
+| Question | File |
+| --- | --- |
+| Overview of the research line | `README.md` |
+| List of works, how they connect, comparing their results | `works/README.md` |
+| One work's method, setup and future work | `works/<method>.md`: `treeboostler`, `transboostler`, `util-brdn`, `smart-tl`, `multi-mapping-gfl` |
+| Open problems and future work, grouped by work | `open-problems.md` |
+| Code: libraries and the group's forks | `repositories.md` |
+| Vocabulary mappings between domains | `mappings/README.md` (prose), `mappings/mappings.json` (data) |
+| Datasets: domains, predicates, folds | `datasets/README.md` |
+| References (BibTeX) | `literature/references.bib` |
+| How to contribute or onboard | `CONTRIBUTING.md`, `ONBOARDING.md` |
+
+## Do not read
+
+- `datasets/**/*.pl`: about 5 MB of Prolog facts. Use `datasets/README.md` instead, or
+  `head` and `wc -l` if you need the raw data.
+- `index.html`: it only renders the Markdown files above on the website.
+
+Search with `grep -r --exclude-dir=datasets --exclude=index.html <term> .`
+
+## Conventions
+
+- Works are cited by author and year, plus the method name when the work has one:
+  Santos (2019) / Santos et al. (2020), TreeBoostler; Luca et al. (2021–2024),
+  TransBoostler; Pereira (2024), UTIL-BRDN; Silva (2026); Luca (2026), SMART-TL.
+  Grep for these strings to find everything about one work.
+- Each work page links its source PDF (thesis or dissertation) at the top.
+- Model-based and instance-based works use different experimental setups, so their
+  numbers are not directly comparable (see `works/README.md`).
