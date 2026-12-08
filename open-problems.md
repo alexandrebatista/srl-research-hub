@@ -3,6 +3,38 @@
 Questions left open by the group's work, grouped by where they came from. Each entry
 says what is already known, when there is something, and a possible first step.
 
+## From Santos (2019), TreeBoostler
+
+Source: Rodrigo Azevedo Santos's M.Sc. dissertation (2019), Section 5.1.
+
+### Stochastic search in revision
+
+- **Idea:** let the pruning operator generate different prunings at random and expand nodes
+  from these candidates, and allow several possible expansions of a path instead of only
+  the best split. This may help revision escape local optima, since pruning now follows a
+  deterministic criterion.
+
+### Transfer with constants and numeric values
+
+- **Idea:** transfer regression trees whose clauses contain constants or numeric values.
+  Constants from different domains may be related (a movie genre and a field of study),
+  and so may numeric measures.
+- **Known:** neither TreeBoostler nor the related work it compares with allows transfer
+  when clauses contain constants or numeric values.
+
+### New revision operators for boosted trees
+
+- **Idea:** design new operators to revise boosted relational regression trees. Unlike
+  revising independent clauses, paths in a tree share inner nodes, and each tree depends on
+  the ones before it.
+
+### Measuring domain similarity before transferring
+
+- **Idea:** compute how similar two domains are before transferring, to avoid negative
+  transfer.
+- **Known:** taken up by Luca (2026), SMART-TL, which ranks candidate source domains by KL
+  divergence (see [below](#from-luca-2026-smart-tl)).
+
 ## From Pereira (2024), UTIL-BRDN
 
 Source: Cainã Figueiredo Pereira's M.Sc. dissertation (2024), conclusion and method chapter.
