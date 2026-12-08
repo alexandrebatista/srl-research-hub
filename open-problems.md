@@ -77,7 +77,7 @@ Source: Thais Luca's M.Sc. dissertation (2021), Section 5.1.
 
 ## From Pereira (2024), UTIL-BRDN
 
-Source: Cainã Figueiredo Pereira's M.Sc. dissertation (2024), conclusion and method chapter.
+Source: Cainã Figueiredo Pereira's M.Sc. dissertation (2024), Chapter 6 and Sections 4.3 and 4.5.
 
 ### Instance-based transfer for other SRL models
 
@@ -96,8 +96,15 @@ Source: Cainã Figueiredo Pereira's M.Sc. dissertation (2024), conclusion and me
 
 - **Idea:** weight source instances by a measure of their relevance to the target domain,
   or by other schemes that balance groups of instances.
-- **Known:** the multi-mapping work weights instances by how strongly a target-trained
+- **Known:** Silva (2026) weights instances by how strongly a target-trained
   selector disagrees with their labels (see [below](#from-silva-2026)).
+
+### Multiple source domains
+
+- **Idea:** extend the utility-driven approach to transfer from several source domains at
+  once.
+- **Known:** Silva (2026) pools several mappings of a single source domain; none of the works in this hub
+  transfers from several source domains.
 
 ### Utility-based instance selection outside SRL
 
