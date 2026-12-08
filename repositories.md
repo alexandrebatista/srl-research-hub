@@ -13,11 +13,29 @@ Code of the group's work, in the order the methods were developed. See
 "Last push" is the month of the latest commit, checked on 2026-12-07. No public code was
 found for Luca (2026), SMART-TL.
 
-## What the code runs on
+## Libraries
 
-UTIL-BRDN and the multi-mapping code train RDN-Boost with BoostSRL, a Java engine
-([starling-lab/BoostSRL](https://github.com/starling-lab/BoostSRL)), called from Python
-through a fork of srlearn:
-[alexandrebatista/srlearn](https://github.com/alexandrebatista/srlearn) is forked from
-[cainafigueiredo/srlearn](https://github.com/cainafigueiredo/srlearn), itself a fork of
-[srlearn/srlearn](https://github.com/srlearn/srlearn).
+Every work below trains RDN-Boost with **BoostSRL**, a Java library, driven from Python through a
+wrapper that is now called **srlearn**. Each work runs on its own modified copy of both, so
+start from the copy its repository names, not from the upstream release.
+
+| Library | Language | Upstream | What it does |
+| --- | --- | --- | --- |
+| BoostSRL | Java | [starling-lab/BoostSRL](https://github.com/starling-lab/BoostSRL) ([site](https://starling.utdallas.edu)) | Gradient boosting for SRL models, including RDN-Boost. |
+| srlearn | Python | [srlearn/srlearn](https://github.com/srlearn/srlearn) ([docs](https://srlearn.readthedocs.io)) | Python wrappers around BoostSRL with a scikit-learn-style interface (`pip install srlearn`). |
+
+Both are GPL-3.0. Upstream activity, checked on 2026-12-08: BoostSRL's last push was in
+2023-09; srlearn's latest release is v0.5.5 (2022-04).
+
+### The group's modified copies
+
+| Work | BoostSRL copy (Java) | Python wrapper copy |
+| --- | --- | --- |
+| Santos (2019), TreeBoostler | [rodrigoazs/BoostSRL](https://github.com/rodrigoazs/BoostSRL), adds transfer and theory revision; shipped as a jar in TreeBoostler's `tboostsrl/` | [rodrigoazs/boostsrl-python-package](https://github.com/rodrigoazs/boostsrl-python-package), a fork of srlearn/srlearn |
+| Luca (2021–2024), TransBoostler | a jar in TransBoostler's `boostsrl/` | [ThaisLuca/boostsrl-python-package](https://github.com/ThaisLuca/boostsrl-python-package), a fork of Rodrigo's |
+| Pereira (2024), UTIL-BRDN | [cainafigueiredo/UtilityMultiDomainRDNBoost](https://github.com/cainafigueiredo/UtilityMultiDomainRDNBoost), adds utilities and multiple domains; a fork of starling-lab/BoostSRL | [cainafigueiredo/srlearn](https://github.com/cainafigueiredo/srlearn/tree/instanceLevelUtility), branch `instanceLevelUtility`, a fork of srlearn/srlearn |
+| Silva (2026) | [alexandrebatista/UtilityMultiDomainRDNBoost](https://github.com/alexandrebatista/UtilityMultiDomainRDNBoost), a fork of Cainã's | [alexandrebatista/srlearn](https://github.com/alexandrebatista/srlearn), a fork of Cainã's |
+
+Silva (2026) pulls both copies into
+[mestrado](https://github.com/alexandrebatista/mestrado) as git submodules. The UTIL-BRDN
+README lists packaging its srlearn copy properly as pending work.
