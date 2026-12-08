@@ -34,7 +34,6 @@ aside{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direc
 aside ul{list-style:none;margin:0;padding:0}
 aside li a{display:block;padding:5px 12px;border-radius:6px;text-decoration:none;font-weight:500;border-left:2px solid transparent}
 aside li a:hover{background:var(--paper)}
-aside li.sub a{padding-left:28px;font-size:.9rem;font-weight:400}
 aside li a[aria-current=true]{background:var(--src-soft);color:var(--src);border-left-color:var(--src);border-radius:0 6px 6px 0}
 .side-foot{margin-top:auto;font-size:.82rem;color:var(--muted)}
 .side-foot p{margin:0 0 .4rem}
@@ -78,8 +77,8 @@ h1{font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spac
 .q{color:var(--muted)}
 .timeline details > .doc{padding:0 0 28px 116px}
 .connect{margin-top:2rem}
-.compare{max-width:none;margin-top:2.5rem;padding:24px 28px;background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--tgt)}
-.compare h3:first-child{margin-top:0;color:var(--tgt)}
+.compare{max-width:none;padding:24px 28px;background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--tgt)}
+.compare h3:first-child{display:none}
 .compare > p:first-of-type{font-size:1.05rem;font-weight:500}
 .compare ul,.compare > p{max-width:72ch}
 .compare table{width:100%}
@@ -131,7 +130,6 @@ h2{font-size:1.6rem;letter-spacing:-.015em;margin:0 0 .5rem;font-weight:700}
 .pairs{display:flex;flex-wrap:wrap;gap:6px;padding:14px;border-bottom:1px solid var(--rule)}
 .pairs button,.ids button{font:500 .85rem var(--mono);border:1px solid var(--rule);background:transparent;color:var(--ink);padding:.35rem .6rem;border-radius:6px;cursor:pointer}
 .pairs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.pairs button.unused{color:var(--null)}
 .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--rule)}
 .ids{display:flex;gap:6px;align-items:center}
 .ids::before{content:"Mapping";font-size:.9rem;color:var(--muted);margin-right:4px}
@@ -192,7 +190,7 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
     <ul id="toc">
       <li><a href="#about">About</a></li>
       <li><a href="#work">The group's work</a></li>
-      <li class="sub"><a href="#compare">Comparing results</a></li>
+      <li><a href="#compare">Comparing results</a></li>
       <li><a href="#datasets">Datasets</a></li>
       <li><a href="#mappings">Mappings</a></li>
       <li><a href="#code">Code</a></li>
@@ -250,7 +248,11 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
   <p class="intro">Five works, in the order they were developed. Each one answers a question left by the ones before it. Open a work to read what it does, how and what it showed.</p>
   <ol class="timeline" id="timeline"><li class="loading">Loading…</li></ol>
   <div class="doc connect" data-src="works/README.md" data-sections="How they connect"><p class="loading">Loading…</p></div>
-  <div class="doc compare" id="compare" data-src="works/README.md" data-sections="Comparing results across works"><p class="loading">Loading…</p></div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+  <h2>Comparing results</h2>
+  <div class="doc compare" data-src="works/README.md" data-sections="Comparing results across works"><p class="loading">Loading…</p></div>
 </div></section>
 
 <section id="datasets"><div class="wrap">
@@ -265,7 +267,7 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
 
 <section id="mappings"><div class="wrap">
   <h2>Vocabulary mappings</h2>
-  <p class="intro">A mapping translates one domain's vocabulary into another's: predicates to predicates, types to types. Pick a pair, then a mapping. IDs are stable and used in published result tables. Raw file: <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>.</p>
+  <p class="intro">A mapping translates one domain's vocabulary into another's: predicates to predicates, types to types. These are the five mappings per pair drawn by Pereira (2024) and reused by Silva (2026), so both works' results refer to them. Pick a pair, then a mapping. IDs are stable and used in published result tables. Raw file: <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>.</p>
   <div class="explorer">
     <div class="pairs" id="pairs" role="group" aria-label="Source and target pair"></div>
     <div class="bar">
@@ -314,6 +316,7 @@ function resolve(href,docPath){
   if(/^(https?:|mailto:|#)/.test(href))return href;
   const u=new URL(href,"https://hub.local/"+docPath);
   let p=u.pathname.slice(1);
+  if(p==="works/README.md"&&u.hash==="#comparing-results-across-works")return "#compare";
   if(ONPAGE[p])return "#"+(u.hash.slice(1)||ONPAGE[p]);
   if(p.endsWith("/README.md"))p=p.slice(0,-9);
   else if(p.endsWith(".md"))p=p.slice(0,-3);
@@ -442,8 +445,8 @@ nul.onchange=()=>draw(false);
 fetch("mappings/mappings.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   maps=d;
   [...new Set(d.map(m=>m.source+"|"+m.target))].forEach((p,i)=>{
-    const [s,t]=p.split("|"),unused=s==="yeast"&&t==="twitter";
-    const b=h("button",{type:"button",textContent:s+" → "+t+(unused?" (not used)":""),className:unused?"unused":""});
+    const [s,t]=p.split("|"),only={"yeast|twitter":"Pereira 2024 only","uwcse|imdb":"Silva 2026 only"}[p];
+    const b=h("button",{type:"button",textContent:s+" → "+t+(only?" ("+only+")":"")});
     b.onclick=()=>choosePair(p,b);pairsEl.append(b);if(!i)choosePair(p,b)});
 }).catch(()=>view.replaceChildren(h("p",{className:"status"},"The mappings file did not load. Open it directly: ",h("a",{href:"mappings/mappings.json"},"mappings/mappings.json"))));
 
