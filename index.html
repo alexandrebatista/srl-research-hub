@@ -130,7 +130,6 @@ h2{font-size:1.6rem;letter-spacing:-.015em;margin:0 0 .5rem;font-weight:700}
 .pairs{display:flex;flex-wrap:wrap;gap:6px;padding:14px;border-bottom:1px solid var(--rule)}
 .pairs button,.ids button{font:500 .85rem var(--mono);border:1px solid var(--rule);background:transparent;color:var(--ink);padding:.35rem .6rem;border-radius:6px;cursor:pointer}
 .pairs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.pairs button.unused{color:var(--null)}
 .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--rule)}
 .ids{display:flex;gap:6px;align-items:center}
 .ids::before{content:"Mapping";font-size:.9rem;color:var(--muted);margin-right:4px}
@@ -268,7 +267,7 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
 
 <section id="mappings"><div class="wrap">
   <h2>Vocabulary mappings</h2>
-  <p class="intro">A mapping translates one domain's vocabulary into another's: predicates to predicates, types to types. Pick a pair, then a mapping. IDs are stable and used in published result tables. Raw file: <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>.</p>
+  <p class="intro">A mapping translates one domain's vocabulary into another's: predicates to predicates, types to types. These are the five mappings per pair drawn by Pereira (2024) and reused by Silva (2026), so both works' results refer to them. Pick a pair, then a mapping. IDs are stable and used in published result tables. Raw file: <a href="mappings/mappings.json"><code>mappings/mappings.json</code></a>.</p>
   <div class="explorer">
     <div class="pairs" id="pairs" role="group" aria-label="Source and target pair"></div>
     <div class="bar">
@@ -446,8 +445,8 @@ nul.onchange=()=>draw(false);
 fetch("mappings/mappings.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   maps=d;
   [...new Set(d.map(m=>m.source+"|"+m.target))].forEach((p,i)=>{
-    const [s,t]=p.split("|"),unused=s==="yeast"&&t==="twitter";
-    const b=h("button",{type:"button",textContent:s+" → "+t+(unused?" (not used)":""),className:unused?"unused":""});
+    const [s,t]=p.split("|"),only={"yeast|twitter":"Pereira 2024 only","uwcse|imdb":"Silva 2026 only"}[p];
+    const b=h("button",{type:"button",textContent:s+" → "+t+(only?" ("+only+")":"")});
     b.onclick=()=>choosePair(p,b);pairsEl.append(b);if(!i)choosePair(p,b)});
 }).catch(()=>view.replaceChildren(h("p",{className:"status"},"The mappings file did not load. Open it directly: ",h("a",{href:"mappings/mappings.json"},"mappings/mappings.json"))));
 
