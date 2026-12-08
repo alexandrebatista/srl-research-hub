@@ -45,6 +45,22 @@ From the dissertation's key results:
 - It showed some robustness to poor mapping choices, and some mappings were consistently
   better than others.
 
+## Future work
+
+From Chapter 6 of the dissertation. Each item is also listed, with what is known since, in
+[open problems](../open-problems.md#from-pereira-2024-util-brdn).
+
+- **Other SRL models:** adapt the method to models such as Markov logic networks
+  ([entry](../open-problems.md#instance-based-transfer-for-other-srl-models)).
+- **Searching for good mappings:** replace the random choice of mapping with a search
+  algorithm or a heuristic such as TransBoostler's ranking ([entry](../open-problems.md#searching-for-good-mappings)).
+- **Other instance-weighting strategies:** weight instances by their relevance to the
+  target, or balance groups differently ([entry](../open-problems.md#other-instance-weighting-strategies)).
+- **Multiple source domains:** transfer from several source domains at once
+  ([entry](../open-problems.md#multiple-source-domains)).
+- **Outside SRL:** use utility-based instance selection in propositional transfer learning
+  ([entry](../open-problems.md#utility-based-instance-selection-outside-srl)).
+
 ## Where it leads
 
 Each experiment uses one mapping at a time. The next work combines several mappings: see
