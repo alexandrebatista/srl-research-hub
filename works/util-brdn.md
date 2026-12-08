@@ -6,7 +6,7 @@ Method: **UTIL-BRDN**.
 Zaverucha and Daniel Sadoc Menasché.
 
 - Dissertation: "A Utility-Driven Approach to Instance-Based Transfer Learning for Boosted
-  Relational Dependency Networks".
+  Relational Dependency Networks". PDF: https://pesc.coppe.ufrj.br/uploadfile/publicacao/3176.pdf
 - Paper: Pereira, C. F., Menasché, D. S., Zaverucha, G., Paes, A., Barbosa, V. C. "A
   utility-driven approach to instance-based transfer learning for relational domains".
   *Machine Learning* 114, 261 (2025).

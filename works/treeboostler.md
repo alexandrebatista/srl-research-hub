@@ -1,9 +1,12 @@
-# Transfer learning by mapping and revising boosted relational dependency networks (2020)
+# Transfer learning by mapping and revising boosted relational dependency networks (2019–2020)
 
 Method: **TreeBoostler**.
 
-**Rodrigo Azevedo Santos**, with Aline Paes and Gerson Zaverucha.
+**Rodrigo Azevedo Santos**, M.Sc. dissertation, COPPE/UFRJ, June 2019. Advisors: Gerson
+Zaverucha and Aline Paes.
 
+- Dissertation: "Transfer Learning by Mapping and Revising Boosted Relational Dependency
+  Networks". PDF: https://pesc.coppe.ufrj.br/uploadfile/publicacao/2903.pdf
 - Paper: Azevedo Santos, R., Paes, A., Zaverucha, G. "Transfer learning by mapping and
   revising boosted relational dependency networks". *Machine Learning* 109, 1435–1463 (2020).
 - Code: https://github.com/MeLLL-UFF/TreeBoostler
@@ -33,10 +36,15 @@ model with target data.
 
 ## What it showed
 
-As summarized in Thais Luca's D.Sc. thesis (2026): mapping plus parameter learning alone
-already beat learning from scratch while training faster; revision improved the
-transferred models further at a higher computational cost; and transfer could hurt when
-the domains were very different.
+From the dissertation's conclusion: mapping the predicates and learning their parameters,
+without revision, can already beat learning from scratch in less training time; revision
+improves the transferred models further but costs more time, since it is another search;
+transfer can also hurt when the domains differ. TreeBoostler also compared well with
+TODTLER, an earlier transfer method, in accuracy and runtime.
+
+Its future work asks for stochastic search in pruning and expansion, transfer of trees with
+constants or numeric values, new revision operators for boosted trees, and a way to measure
+domain similarity before transferring, the question SMART-TL later takes up.
 
 ## Where it leads
 

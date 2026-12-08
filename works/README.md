@@ -6,7 +6,7 @@ Menasché. Each work builds on the ones before it.
 
 | Year | Work | Method | Author | Question it answers |
 | --- | --- | --- | --- | --- |
-| 2020 | [Transfer learning by mapping and revising boosted relational dependency networks](treeboostler.md) | TreeBoostler | Rodrigo Azevedo Santos | How to reuse a model learned in another domain? |
+| 2019–2020 | [Transfer learning by mapping and revising boosted relational dependency networks](treeboostler.md) | TreeBoostler | Rodrigo Azevedo Santos | How to reuse a model learned in another domain? |
 | 2021–2024 | [Word embeddings-based transfer learning for boosted relational dependency networks](transboostler.md) | TransBoostler | Thais Luca | How to choose the predicate mapping by meaning? |
 | 2024 | [A Utility-Driven Approach to Instance-Based Transfer Learning for Boosted Relational Dependency Networks](util-brdn.md) | UTIL-BRDN | Cainã Figueiredo Pereira | How to reuse the source data instead of the source model? |
 | 2026 | [Utility-Driven Multi-Mapping Transfer Learning for Relational Domains](multi-mapping-gfl.md) | | Alexandre Silva | How to use several mappings at once without flooding the target? |
