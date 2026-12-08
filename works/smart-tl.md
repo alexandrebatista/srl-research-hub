@@ -6,7 +6,8 @@ Method: **SMART-TL**.
 Zaverucha and Aline Paes.
 
 - Thesis: "Similarity-based Source Selection for Transfer Learning in Symbolic and Neural
-  Relational Representations".
+  Relational Representations". PDF:
+  https://pesc.coppe.ufrj.br/uploadfile/publicacao/Tese_Thais_Luca_Marques_de_Almeida2.pdf
 - Luca, T., Paes, A., Zaverucha, G. "Select First, Transfer Later: Choosing Proper Datasets
   for Statistical Relational Transfer Learning". ILP 2023, pp. 62–76.
   https://doi.org/10.1007/978-3-031-49299-0_5

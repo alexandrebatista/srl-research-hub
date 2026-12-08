@@ -2,7 +2,11 @@
 
 Method: **TransBoostler**.
 
-**Thais Luca**, with Aline Paes and Gerson Zaverucha.
+**Thais Luca**, M.Sc. dissertation, COPPE/UFRJ, December 2021, then journal and
+conference papers. Advisors: Gerson Zaverucha and Aline Paes.
+
+- Dissertation: "Word Embeddings-Based Transfer Learning for Boosted Relational Dependency
+  Networks". PDF: https://pesc.coppe.ufrj.br/uploadfile/publicacao/3026.pdf
 
 - Luca, T., Paes, A., Zaverucha, G. "Mapping Across Relational Domains for Transfer
   Learning with Word Embeddings-Based Similarity". ILP 2021, pp. 167–182. Springer.
