@@ -42,10 +42,46 @@ numbers cannot be compared directly: see
 | get oriented in the area | [ONBOARDING.md](ONBOARDING.md) |
 | find a dataset, its folds and its caveats | [datasets/README.md](datasets/README.md) |
 | find the vocabulary mappings between datasets | [mappings/README.md](mappings/README.md) |
+| run the methods from Python | [The srltransfer library](#the-srltransfer-library) |
 | find the code of each work | [repositories.md](repositories.md) |
 | find what to read | [literature/reading-list.md](literature/reading-list.md) |
 | pick a research question | [open-problems.md](open-problems.md) |
 | add something to this hub | [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+## The srltransfer library
+
+The group's methods are being reimplemented in one Python package, `srltransfer`
+(`src/srltransfer/`), on one engine and one data format, so that they can be run and
+compared under the same setup. Phase 1 holds the shared core; the methods come next.
+
+| Module | What it does |
+| --- | --- |
+| `data` | `load_fold("imdb", 0)` reads a fold of [datasets/](datasets/README.md); `with_recursion` adds the `recursion_<target>` facts and modes used for twitter, yeast and NELL |
+| `mapping` | `load_mappings("imdb", "cora")` reads [mappings/](mappings/README.md); `Mapping.translate_fold` turns a source fold into target-vocabulary training data, as in Pereira (2024) |
+| `engine` | `RDNBoost` trains RDN-B on a target fold, optionally with weighted source examples, and evaluates it |
+
+```python
+from srltransfer import RDNBoost, load_fold, load_mappings
+
+target = load_fold("cora", 0)
+source = load_mappings("imdb", "cora")[0].translate_fold(load_fold("imdb", 0), "samevenue")
+model = RDNBoost(n_trees=10).fit(target, source=source)   # each source example weighs 1
+print(model.evaluate(load_fold("cora", 1)).auc_pr)
+```
+
+Install it from a clone (it reads `datasets/` and `mappings/` from there) with Python
+3.10+ and Java 11+, then run the tests:
+
+```bash
+python -m venv .venv && .venv/bin/pip install -e ".[test]"
+```
+
+```bash
+.venv/bin/pytest
+```
+
+The engine is a BoostSRL build kept in `src/srltransfer/jars/` (see its
+[README](src/srltransfer/jars/README.md)). The code is under GPL-3.0, as is BoostSRL.
 
 ## Maintenance
 
