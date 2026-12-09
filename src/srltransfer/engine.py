@@ -1,0 +1,222 @@
+"""Boosted relational dependency networks (RDN-B) with weighted source examples.
+
+``RDNBoost`` drives the BoostSRL engine shipped in ``jars/boostsrl.jar``. Trained on a
+target fold alone, it is plain RDN-B. Given a translated source fold too, it learns
+from both, each source example scaled by its weight, which is the building block of
+the instance-based transfer methods.
+
+The jar is built from https://github.com/alexandrebatista/UtilityMultiDomainRDNBoost
+at the commit Silva (2026) pins (see ``jars/README.md``): BoostSRL with per-example
+domain and weight (Pereira, 2024) and an initial log-prior of -0.69 instead of
+BoostSRL's -1.8 (Silva, 2026). The engine is not deterministic: runs on the same input
+can differ slightly when candidate literals tie.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Sequence
+
+from srltransfer.data import Fold
+
+JARS = Path(__file__).resolve().parent / "jars"
+BOOSTSRL_JAR = JARS / "boostsrl.jar"
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    """Metrics reported by the engine on a test fold, and each example's P(true)."""
+
+    auc_pr: float
+    auc_roc: float
+    cll: float
+    precision: float
+    recall: float
+    f1: float
+    threshold: float
+    probabilities: dict[str, float]
+
+
+class RDNBoost:
+    """RDN-B learner. Parameters follow BoostSRL's names and defaults used by the group.
+
+    ``source_alpha``, ``target_alpha`` and ``alpha_from_tree`` set the alpha-fairness
+    utility of Pereira (2024): from tree ``alpha_from_tree`` on, each example's gradient
+    is multiplied by ``z ** (1 - alpha)`` of its domain. With both alphas at 1 (the
+    default) the gradient is RDN-B's, scaled by the example weight.
+    """
+
+    def __init__(
+        self,
+        *,
+        n_trees: int = 10,
+        node_size: int = 2,
+        max_tree_depth: int = 3,
+        neg_pos_ratio: float = 2,
+        n_clauses: int = 8,
+        n_cycles: int = 100,
+        source_alpha: float = 1.0,
+        target_alpha: float = 1.0,
+        alpha_from_tree: int = 1,
+        work_dir: Path | str | None = None,
+    ):
+        if n_trees < 1:
+            raise ValueError("n_trees must be at least 1")
+        if source_alpha < 0 or target_alpha < 0:
+            raise ValueError("alphas must be non-negative")
+        self.n_trees = n_trees
+        self.node_size = node_size
+        self.max_tree_depth = max_tree_depth
+        self.neg_pos_ratio = neg_pos_ratio
+        self.n_clauses = n_clauses
+        self.n_cycles = n_cycles
+        self.source_alpha = source_alpha
+        self.target_alpha = target_alpha
+        self.alpha_from_tree = alpha_from_tree
+        self.work_dir = Path(work_dir) if work_dir else Path(tempfile.mkdtemp(prefix="srltransfer-"))
+        self.trees: list[str] = []
+        self._target: str | None = None
+
+    def fit(
+        self,
+        target: Fold,
+        source: Fold | None = None,
+        source_weights: Sequence[float] | None = None,
+    ) -> "RDNBoost":
+        """Learn from ``target``, plus ``source`` (already translated) if given.
+
+        ``source_weights`` has one weight per source example, positives first, in fold
+        order; it defaults to 1 for all. Target examples weigh 1.
+        """
+        train = self.work_dir / "train"
+        train.mkdir(parents=True, exist_ok=True)
+        write_training_files(train, target, source, source_weights, self)
+        self._run(
+            "-l", "-train", str(train), "-target", target.target,
+            "-trees", str(self.n_trees), "-negPosRatio", str(self.neg_pos_ratio),
+            "-sourceUtilityAlpha", str(self.source_alpha),
+            "-targetUtilityAlpha", str(self.target_alpha),
+            "-utilityAlphaSetIter", str(self.alpha_from_tree),
+        )
+        tree_dir = train / "models" / "bRDNs" / "Trees"
+        self.trees = [
+            (tree_dir / f"{target.target}Tree{i}.tree").read_text() for i in range(self.n_trees)
+        ]
+        self._target = target.target
+        return self
+
+    def evaluate(self, test: Fold) -> Evaluation:
+        """Run inference on ``test`` and return the engine's metrics."""
+        if self._target is None:
+            raise RuntimeError("call fit before evaluate")
+        if test.target != self._target:
+            raise ValueError(f"model predicts {self._target}, test fold has {test.target}")
+        directory = self.work_dir / "test"
+        directory.mkdir(parents=True, exist_ok=True)
+        _write(directory / "test_pos.txt", test.pos)
+        _write(directory / "test_neg.txt", test.neg)
+        _write(directory / "test_facts.txt", test.facts)
+        _write(directory / "test_bk.txt", _background(self, test.modes))
+        log = self._run(
+            "-i", "-test", str(directory), "-model", str(self.work_dir / "train" / "models"),
+            "-target", test.target, "-trees", str(self.n_trees), "-aucJarPath", str(JARS),
+        )
+        return Evaluation(
+            auc_pr=_metric(log, r"AUC PR\s*=\s*(\S+)"),
+            auc_roc=_metric(log, r"AUC ROC\s*=\s*(\S+)"),
+            cll=_metric(log, r"CLL\s*=\s*(\S+)"),
+            precision=_metric(log, r"Precision\s*=\s*(\S+)"),
+            recall=_metric(log, r"Recall\s*=\s*(\S+)"),
+            f1=_metric(log, r"F1\s*=\s*(\S+)"),
+            threshold=_metric(log, r"threshold\s*=\s*(\S+)"),
+            probabilities=_read_probabilities(directory / f"results_{test.target}.db"),
+        )
+
+    def _run(self, *args: str) -> str:
+        done = subprocess.run(
+            ["java", "-Duser.language=en", "-Duser.country=US", "-jar", str(BOOSTSRL_JAR), *args],
+            cwd=self.work_dir, capture_output=True, text=True,
+        )
+        log = done.stdout + done.stderr
+        (self.work_dir / f"{args[0].lstrip('-')}.log").write_text(log)
+        if done.returncode != 0:
+            raise RuntimeError(f"BoostSRL failed ({done.returncode}); see {self.work_dir}")
+        return log
+
+
+def write_training_files(
+    directory: Path,
+    target: Fold,
+    source: Fold | None,
+    source_weights: Sequence[float] | None,
+    model: RDNBoost,
+) -> None:
+    """Write BoostSRL's ``train_*`` files, every example tagged with domain and weight."""
+    pos = [_instance("targetDomain", 1.0, lit) for lit in target.pos]
+    neg = [_instance("targetDomain", 1.0, lit) for lit in target.neg]
+    facts = list(target.facts)
+    if source is not None:
+        if source.target != target.target:
+            raise ValueError(
+                f"source target predicate {source.target} is not {target.target}; "
+                "translate the source fold first"
+            )
+        n = len(source.pos) + len(source.neg)
+        weights = [1.0] * n if source_weights is None else [float(w) for w in source_weights]
+        if len(weights) != n:
+            raise ValueError(f"got {len(weights)} source weights for {n} source examples")
+        if any(w < 0 for w in weights):
+            raise ValueError("source weights must be non-negative")
+        examples = [(lit, True) for lit in source.pos] + [(lit, False) for lit in source.neg]
+        for (lit, is_pos), w in zip(examples, weights):
+            (pos if is_pos else neg).append(_instance("sourceDomain", w, lit))
+        facts += source.facts
+    _write(directory / "train_pos.txt", pos)
+    _write(directory / "train_neg.txt", neg)
+    _write(directory / "train_facts.txt", facts)
+    _write(directory / "train_bk.txt", _background(model, target.modes))
+
+
+def _instance(domain: str, weight: float, literal: str) -> str:
+    return f"instance({domain},{weight},{literal.rstrip('.')})."
+
+
+def _background(model: RDNBoost, modes: list[str]) -> list[str]:
+    return [
+        f"setParam: nodeSize={model.node_size}.",
+        f"setParam: maxTreeDepth={model.max_tree_depth}.",
+        f"setParam: numOfClauses={model.n_clauses}.",
+        f"setParam: numOfCycles={model.n_cycles}.",
+        "usePrologVariables: true.",
+        *(f"mode: {m}" for m in modes),
+    ]
+
+
+def _write(path: Path, lines: list[str]) -> None:
+    path.write_text("".join(line + "\n" for line in lines))
+
+
+def _metric(log: str, pattern: str) -> float:
+    found = re.findall(pattern, log)
+    return float(found[-1].rstrip(".,")) if found else float("nan")
+
+
+def _read_probabilities(path: Path) -> dict[str, float]:
+    """Map each test literal, written as in the fold, to P(true).
+
+    The engine writes ``lit P(true)`` for positives and ``!lit P(false)`` for negatives.
+    """
+    out = {}
+    for line in path.read_text().splitlines():
+        literal, _, value = line.strip().rpartition(" ")
+        if not literal:
+            continue
+        p = float(value)
+        negative = literal.startswith("!")
+        key = literal.lstrip("!").replace(" ", "") + "."
+        out[key] = 1.0 - p if negative else p
+    return out

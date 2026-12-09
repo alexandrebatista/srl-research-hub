@@ -13,6 +13,8 @@ This repository is documentation. Read only the file that answers the question.
 | Code: libraries and the group's forks | `repositories.md` |
 | Vocabulary mappings between domains | `mappings/README.md` (prose), `mappings/mappings.json` (data) |
 | Datasets: domains, predicates, folds | `datasets/README.md` |
+| The `srltransfer` Python library: modules and usage | `README.md` (section The srltransfer library), then `src/srltransfer/*.py` |
+| The engine jar: source commit and how to rebuild it | `src/srltransfer/jars/README.md` |
 | References (BibTeX) | `literature/references.bib` |
 | How to contribute or onboard | `CONTRIBUTING.md`, `ONBOARDING.md` |
 
@@ -21,8 +23,11 @@ This repository is documentation. Read only the file that answers the question.
 - `datasets/**/*.pl`: about 5 MB of Prolog facts. Use `datasets/README.md` instead, or
   `head` and `wc -l` if you need the raw data.
 - `index.html`: it only renders the Markdown files above on the website.
+- `src/srltransfer/jars/*.jar`, `.venv/`: binaries and the local environment.
 
-Search with `grep -r --exclude-dir=datasets --exclude=index.html <term> .`
+Search with `grep -r --exclude-dir={datasets,.venv,.git} --exclude={index.html,*.jar} <term> .`
+
+Run the library's tests with `.venv/bin/pytest` (setup in `README.md`).
 
 ## Conventions
 
