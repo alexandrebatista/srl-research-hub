@@ -77,7 +77,8 @@ class RDNBoost:
         self.source_alpha = source_alpha
         self.target_alpha = target_alpha
         self.alpha_from_tree = alpha_from_tree
-        self.work_dir = Path(work_dir) if work_dir else Path(tempfile.mkdtemp(prefix="srltransfer-"))
+        # Without work_dir, fit creates a temporary directory; the caller removes it.
+        self.work_dir = Path(work_dir) if work_dir else None
         self.trees: list[str] = []
         self._target: str | None = None
 
@@ -92,6 +93,8 @@ class RDNBoost:
         ``source_weights`` has one weight per source example, positives first, in fold
         order; it defaults to 1 for all. Target examples weigh 1.
         """
+        if self.work_dir is None:
+            self.work_dir = Path(tempfile.mkdtemp(prefix="srltransfer-"))
         train = self.work_dir / "train"
         train.mkdir(parents=True, exist_ok=True)
         write_training_files(train, target, source, source_weights, self)
@@ -126,13 +129,13 @@ class RDNBoost:
             "-target", test.target, "-trees", str(self.n_trees), "-aucJarPath", str(JARS),
         )
         return Evaluation(
-            auc_pr=_metric(log, r"AUC PR\s*=\s*(\S+)"),
-            auc_roc=_metric(log, r"AUC ROC\s*=\s*(\S+)"),
-            cll=_metric(log, r"CLL\s*=\s*(\S+)"),
-            precision=_metric(log, r"Precision\s*=\s*(\S+)"),
-            recall=_metric(log, r"Recall\s*=\s*(\S+)"),
-            f1=_metric(log, r"F1\s*=\s*(\S+)"),
-            threshold=_metric(log, r"threshold\s*=\s*(\S+)"),
+            auc_pr=_metric(log, "AUC PR"),
+            auc_roc=_metric(log, "AUC ROC"),
+            cll=_metric(log, "CLL"),
+            precision=_metric(log, "Precision"),
+            recall=_metric(log, "Recall"),
+            f1=_metric(log, "F1"),
+            threshold=_metric(log, "threshold"),
             probabilities=_read_probabilities(directory / f"results_{test.target}.db"),
         )
 
@@ -200,9 +203,12 @@ def _write(path: Path, lines: list[str]) -> None:
     path.write_text("".join(line + "\n" for line in lines))
 
 
-def _metric(log: str, pattern: str) -> float:
-    found = re.findall(pattern, log)
-    return float(found[-1].rstrip(".,")) if found else float("nan")
+def _metric(log: str, name: str) -> float:
+    """Return the last value printed as ``<name> = <value>``; raise if there is none."""
+    found = re.findall(rf"{re.escape(name)}\s*=\s*(\S+)", log)
+    if not found:
+        raise RuntimeError(f"BoostSRL log has no {name} value")
+    return float(found[-1].rstrip(".,"))
 
 
 def _read_probabilities(path: Path) -> dict[str, float]:

@@ -79,3 +79,16 @@ def test_fit_with_weighted_source(tmp_path):
     result = model.evaluate(load_fold("cora", 1))
 
     assert 0.0 <= result.auc_pr <= 1.0
+
+
+def test_missing_metric_is_an_error():
+    from srltransfer.engine import _metric
+
+    with pytest.raises(RuntimeError, match="AUC PR"):
+        _metric("% nothing here", "AUC PR")
+
+
+def test_model_without_work_dir_creates_no_directory_until_fit():
+    model = RDNBoost()
+
+    assert model.work_dir is None
