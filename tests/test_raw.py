@@ -76,3 +76,11 @@ def test_raw_folder_is_not_listed_as_a_dataset():
         load_fold("webkb", 0)
 
     assert "imdb" in str(error.value) and "raw" not in str(error.value).split("known:")[1]
+
+
+@pytest.mark.parametrize("dataset", ["yeast", "imdb", "nell_sports"])
+def test_missing_raw_files_are_a_clear_error(dataset, tmp_path):
+    (tmp_path / dataset).symlink_to(RAW.parent / dataset)
+
+    with pytest.raises(ValueError, match="raw"):
+        build_folds(dataset, root=tmp_path)

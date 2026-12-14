@@ -46,7 +46,10 @@ def build_folds(dataset: str, root: Path | None = None) -> list[Fold]:
     if dataset not in readers:
         raise ValueError(f"no raw data for {dataset!r}; known: {', '.join(sorted(readers))}")
     stored = load_fold(dataset, 0, root)
-    folds = [_to_fold(dataset, stored, literals) for literals in readers[dataset](root / "raw")]
+    raw = root / "raw"
+    if not raw.is_dir():
+        raise ValueError(f"raw data folder {raw} not found")
+    folds = [_to_fold(dataset, stored, literals) for literals in readers[dataset](raw)]
     return _split(folds[0]) if dataset.startswith("nell") else folds
 
 
@@ -131,7 +134,10 @@ def _read_areas(path: Path) -> list[list[Literal]]:
 def _read_dbs(directory: Path) -> list[list[Literal]]:
     """One fold per Alchemy ``.db`` file."""
     folds = []
-    for path in sorted(directory.glob("*.db")):
+    paths = sorted(directory.glob("*.db"))
+    if not paths:
+        raise ValueError(f"no raw .db files in {directory}")
+    for path in paths:
         matches = (re.fullmatch(r'(\w+)\(([\w, "-]+)\)', line.lower()) for line in _read(path))
         folds.append(
             [(_clean(m[1]), tuple(map(_clean, m[2].split(","))), False) for m in matches if m]
