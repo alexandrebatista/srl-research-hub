@@ -41,6 +41,7 @@ numbers cannot be compared directly: see
 | understand each work of the group and how they connect | [works/README.md](works/README.md) |
 | get oriented in the area | [ONBOARDING.md](ONBOARDING.md) |
 | find a dataset, its folds and its caveats | [datasets/README.md](datasets/README.md) |
+| see where the raw data comes from and how the folds were built | [datasets/raw/README.md](datasets/raw/README.md) |
 | find the vocabulary mappings between datasets | [mappings/README.md](mappings/README.md) |
 | run the methods from Python | [The srltransfer library](#the-srltransfer-library) |
 | find the code of each work | [repositories.md](repositories.md) |
@@ -57,6 +58,7 @@ compared under the same setup. Phase 1 holds the shared core; the methods come n
 | Module | What it does |
 | --- | --- |
 | `data` | `load_fold("imdb", 0)` reads a fold of [datasets/](datasets/README.md); `with_recursion` adds the `recursion_<target>` facts and modes used for twitter, yeast and NELL |
+| `raw` | `build_folds("imdb")` rebuilds the folds from the [raw files](datasets/raw/README.md) |
 | `mapping` | `load_mappings("imdb", "cora")` reads [mappings/](mappings/README.md); `Mapping.translate_fold` turns a source fold into target-vocabulary training data, as in Pereira (2024) |
 | `engine` | `RDNBoost` trains RDN-B on a target fold, optionally with weighted source examples, and evaluates it |
 

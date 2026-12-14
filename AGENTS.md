@@ -12,7 +12,8 @@ This repository is documentation. Read only the file that answers the question.
 | Open problems and future work, grouped by work | `open-problems.md` |
 | Code: libraries and the group's forks | `repositories.md` |
 | Vocabulary mappings between domains | `mappings/README.md` (prose), `mappings/mappings.json` (data) |
-| Datasets: domains, predicates, folds | `datasets/README.md` |
+| Datasets: domains, predicates, folds, caveats | `datasets/README.md` |
+| Raw data: sources, checksums, how the folds were built | `datasets/raw/README.md` |
 | The `srltransfer` Python library: modules and usage | `README.md` (section The srltransfer library), then `src/srltransfer/*.py` |
 | The engine jar: source commit and how to rebuild it | `src/srltransfer/jars/README.md` |
 | References (BibTeX) | `literature/references.bib` |
@@ -20,8 +21,9 @@ This repository is documentation. Read only the file that answers the question.
 
 ## Do not read
 
-- `datasets/**/*.pl`: about 5 MB of Prolog facts. Use `datasets/README.md` instead, or
-  `head` and `wc -l` if you need the raw data.
+- `datasets/**/*.pl`, `datasets/raw/`: about 15 MB of Prolog facts, `.db` and `.csv`
+  files. Read `datasets/README.md` and `datasets/raw/README.md` instead, or use `head` and
+  `wc -l` if you need the data itself.
 - `index.html`: it only renders the Markdown files above on the website.
 - `src/srltransfer/jars/*.jar`, `.venv/`: binaries and the local environment.
 
