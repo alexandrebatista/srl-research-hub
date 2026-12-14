@@ -98,7 +98,7 @@ def _dataset_dir(dataset: str, root: Path | None) -> Path:
         raise ValueError(f"invalid dataset name {dataset!r}")
     directory = root / dataset
     if not directory.is_dir():
-        known = sorted(p.name for p in root.iterdir() if p.is_dir())
+        known = sorted(p.name for p in root.iterdir() if (p / "fold00").is_dir())
         raise ValueError(f"unknown dataset {dataset!r}; known: {', '.join(known)}")
     return directory
 

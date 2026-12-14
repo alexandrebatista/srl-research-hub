@@ -1,0 +1,2 @@
+# Keep the raw files byte-identical to their checksums on every platform.
+datasets/raw/** -text
