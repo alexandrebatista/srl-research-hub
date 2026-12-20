@@ -50,3 +50,14 @@ def test_same_seed_gives_the_same_results(tmp_path):
 def test_mapping_must_reach_the_target():
     with pytest.raises(ValueError, match="cora"):
         util_brdn("uwcse", load_mappings("imdb", "cora")[0])
+
+
+@needs_java
+def test_same_seed_repeats_on_a_recursive_target(tmp_path):
+    mapping = load_mappings("twitter", "yeast")[4]
+    runs = [
+        [r.evaluation.probabilities for r in util_brdn("yeast", mapping, n_trees=3, seed=5, work_dir=tmp_path / str(i))]
+        for i in range(2)
+    ]
+
+    assert runs[0] == runs[1]
