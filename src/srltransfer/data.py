@@ -72,6 +72,22 @@ def with_recursion(fold: Fold) -> Fold:
     return Fold(fold.dataset, fold.target, fold.pos, fold.neg, facts + extra_facts, modes + extra_modes)
 
 
+def merge_folds(folds: list[Fold]) -> Fold:
+    """One fold with the examples and facts of ``folds``; repeated lines are kept once."""
+    def union(lists):
+        return list(dict.fromkeys(x for xs in lists for x in xs))
+
+    first = folds[0]
+    return Fold(
+        dataset=first.dataset,
+        target=first.target,
+        pos=union(f.pos for f in folds),
+        neg=union(f.neg for f in folds),
+        facts=union(f.facts for f in folds),
+        modes=first.modes,
+    )
+
+
 def recursion_parts(relation: str, modes: list[str], pos: list[str]) -> tuple[list[str], list[str]]:
     """Modes and facts of ``recursion_<relation>``, built from ``relation``'s first mode."""
     first = next((m for m in modes if _predicate(m) == relation), None)
