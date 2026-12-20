@@ -45,6 +45,46 @@ From the dissertation's key results:
 - It showed some robustness to poor mapping choices, and some mappings were consistently
   better than others.
 
+## Running it
+
+`srltransfer.util_brdn` runs the method under the dissertation's protocol: the model
+trains on one target fold plus the whole source dataset, translated by the mapping, and
+is tested on the other target folds; AUC-PR is averaged over the folds. Without a mapping
+it is the RDN-B baseline. The engine needs the initial log-prior of -1.8 used in the
+dissertation, which is `util_brdn`'s default (see the
+[engine notes](https://github.com/alexandrebatista/srl-research-hub/blob/main/src/srltransfer/jars/README.md)).
+
+```python
+from srltransfer import load_mappings, util_brdn
+
+mapping = next(m for m in load_mappings("twitter", "yeast") if m.id == 14)
+results = util_brdn("yeast", mapping, source_alpha=0, target_alpha=0.6, alpha_from_tree=1, seed=12345)
+```
+
+Table 5.4's best settings (UTIL-BRDN(B), Appendix A) and Table 5.3's baseline (RDN-B,
+small data), rerun on the hub's folds with seed 12345, one run each. AUC-PR, mean ±
+standard deviation over the folds:
+
+| Scenario | Mapping | αS / αT / K_w | RDN-B, published | RDN-B, rerun | UTIL-BRDN(B), published | UTIL-BRDN(B), rerun |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cora → IMDB | 6 | 0 / 1 / 1 | 1 ± 0 | 1.000 ± 0.000 | 1 ± 0 | 1.000 ± 0.000 |
+| IMDB → Cora | 0 | 0.3 / 1 / 3 | 0.47 ± 0.15 | 0.459 ± 0.041 | 0.78 ± 0.02 | 0.766 ± 0.024 |
+| IMDB → UW-CSE | 23 | 1 / 0.6 / 1 | 0.78 ± 0.10 | 0.787 ± 0.102 | 0.84 ± 0.06 | 0.814 ± 0.056 |
+| Yeast → Twitter | 16 | 0 / 1.3 / 1 | 0.98 ± 0.01 | 0.977 ± 0.002 | 0.987 ± 0.009 | 0.980 ± 0.007 |
+| Twitter → Yeast | 14 | 0 / 0.6 / 1 | 0.81 ± 0.11 | 0.890 ± 0.059 | 0.990 ± 0.007 | 0.985 ± 0.001 |
+| NELL Sports → NELL Finances | 36 | 0 / 1.3 / 7 | 0.63 ± 0.07 | 1.000 ± 0.000 | 0.72 ± 0.01 | 1.000 ± 0.000 |
+| NELL Finances → NELL Sports | 30–34 | 0 / 0 / 5 | 0.97 ± 0.03 | 0.972 ± 0.019 | 0.992 ± 0.004 | 0.950–0.977 |
+
+- **Five scenarios reproduce** within the spread over folds. The yeast baseline comes out
+  higher than published (0.890 vs 0.81); the gain from transfer is then smaller.
+- **NELL Finances as target does not reproduce on these folds.** Its facts contain the
+  inverse of the target, and the hub's modes let RDN-B read it (see
+  [Known caveats](../datasets/README.md#known-caveats)), so every model reaches 1.000.
+  The dissertation's folds had different modes.
+- **NELL Finances → NELL Sports:** Table A.7's mapping matches none of the five stored
+  for this pair, so the row shows the range over all five with Table A.7's alphas.
+- Runs with the same seed repeat exactly; another seed gives other values.
+
 ## Future work
 
 From Chapter 6 of the dissertation. Each item is also listed, with what is known since, in
