@@ -15,7 +15,7 @@ This repository is documentation. Read only the file that answers the question.
 | Datasets: domains, predicates, folds, caveats | `datasets/README.md` |
 | Raw data: sources, checksums, how the folds were built | `datasets/raw/README.md` |
 | The `srltransfer` Python library: modules and usage | `README.md` (section The srltransfer library), then `src/srltransfer/*.py` |
-| The engine jar: source commit and how to rebuild it | `src/srltransfer/jars/README.md` |
+| The engine jars: source commits and how to rebuild them | `src/srltransfer/jars/README.md` |
 | References (BibTeX) | `literature/references.bib` |
 | How to contribute or onboard | `CONTRIBUTING.md`, `ONBOARDING.md` |
 

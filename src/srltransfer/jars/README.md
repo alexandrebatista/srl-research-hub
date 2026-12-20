@@ -3,6 +3,7 @@
 | File | What it is | Source |
 | --- | --- | --- |
 | `boostsrl.jar` | BoostSRL with per-example domain and weight and the alpha-fairness gradient of Pereira (2024), plus the generalized focal loss gradient and an external weights file (Silva, 2026), and options for the initial log-prior and the random seed. `srltransfer` does not use the focal loss gradient | [alexandrebatista/UtilityMultiDomainRDNBoost](https://github.com/alexandrebatista/UtilityMultiDomainRDNBoost) at `af9378f`, which adds to `133c42c`, the commit Silva (2026) pins, the `-logPrior` and `-seed` options (`773dd60`) and a fix that makes the weights file apply (`af9378f`); a fork of [starling-lab/BoostSRL](https://github.com/starling-lab/BoostSRL) (GPL-3.0) |
+| `boostsrl-transfer.jar` | BoostSRL with the `-transfer` (map source trees to the target vocabulary, node by node) and `-refine` (keep given trees, relearn their leaves, expand marked branches) options of Santos (2019), TreeBoostler, plus a `-seed` option. Used by `treeboostler` | [rodrigoazs/BoostSRL](https://github.com/rodrigoazs/BoostSRL) at `d024541`, the source of TreeBoostler's `tboostsrl/v1-0.jar`, with `boostsrl-transfer.patch` applied; a fork of [boost-starai/RDN-Boost](https://github.com/boost-starai/RDN-Boost) (GPL-3.0) |
 | `auc.jar` | AUCCalculator (Davis and Goadrich, 2006), which BoostSRL calls for AUC-ROC and AUC-PR | copied from [srlearn](https://github.com/srlearn/srlearn) |
 
 Engine options that change results:
@@ -34,3 +35,26 @@ mvn -q package -DskipTests
 ```bash
 cp target/BoostSRL-0.0.1-SNAPSHOT.jar boostsrl.jar && (cd src && jar uf ../boostsrl.jar $(find . -name '*.fopcLibrary' | sed 's|^\./||'))
 ```
+
+## Rebuilding `boostsrl-transfer.jar`
+
+`boostsrl-transfer.patch` changes no learning code. It adds a Maven build (Jena 3.8.0, the
+version Rodrigo's NetBeans project used), removes imports of JDK-internal classes that
+the code never uses, so that it compiles on Java 11+, and adds `-seed`. Without `-seed`
+the engine seeds itself from the clock, as before.
+
+```bash
+git clone https://github.com/rodrigoazs/BoostSRL transfer-engine && cd transfer-engine && git checkout d024541
+```
+
+```bash
+git apply /path/to/srl-research-hub/src/srltransfer/jars/boostsrl-transfer.patch
+```
+
+```bash
+cd code && mvn -q package -DskipTests && cp target/BoostSRL-transfer-0.0.1-SNAPSHOT.jar boostsrl-transfer.jar
+```
+
+The logic libraries are packaged by the patched build, so nothing has to be added by
+hand. Checked on 2026-12-20: on IMDB (3 trees), the rebuilt jar learns the same trees,
+byte for byte, as `v1-0.jar`, with and without `-seed`.
