@@ -117,8 +117,8 @@ class RDNBoost:
             weights_file = train / "example_weights.txt"
             _write_example_weights(weights_file, example_weights, target, source)
             weights_args = ["-weights", str(weights_file)]
-        self._run(
-            "-l", "-train", str(train), "-target", target.target,
+        run_engine(
+            BOOSTSRL_JAR, self.work_dir, "-l", "-train", str(train), "-target", target.target,
             "-trees", str(self.n_trees), "-negPosRatio", str(self.neg_pos_ratio),
             # Without utilRdn the engine ignores the alphas and the example weights.
             "-rdnVersion", "utilRdn",
@@ -142,37 +142,62 @@ class RDNBoost:
             raise RuntimeError("call fit before evaluate")
         if test.target != self._target:
             raise ValueError(f"model predicts {self._target}, test fold has {test.target}")
-        directory = self.work_dir / "test"
-        directory.mkdir(parents=True, exist_ok=True)
-        _write(directory / "test_pos.txt", test.pos)
-        _write(directory / "test_neg.txt", test.neg)
-        _write(directory / "test_facts.txt", test.facts)
-        _write(directory / "test_bk.txt", _background(self, test.modes))
-        log = self._run(
-            "-i", "-test", str(directory), "-model", str(self.work_dir / "train" / "models"),
-            "-target", test.target, "-trees", str(self.n_trees), "-aucJarPath", str(JARS),
-        )
-        return Evaluation(
-            auc_pr=_metric(log, "AUC PR"),
-            auc_roc=_metric(log, "AUC ROC"),
-            cll=_metric(log, "CLL"),
-            precision=_metric(log, "Precision"),
-            recall=_metric(log, "Recall"),
-            f1=_metric(log, "F1"),
-            threshold=_metric(log, "threshold"),
-            probabilities=_read_probabilities(directory / f"results_{test.target}.db"),
+        return evaluate_model(
+            BOOSTSRL_JAR, self.work_dir, self.work_dir / "train" / "models", test,
+            self.n_trees, _background(self, test.modes),
         )
 
-    def _run(self, *args: str) -> str:
-        done = subprocess.run(
-            ["java", "-Duser.language=en", "-Duser.country=US", "-jar", str(BOOSTSRL_JAR), *args],
-            cwd=self.work_dir, capture_output=True, text=True,
-        )
-        log = done.stdout + done.stderr
-        (self.work_dir / f"{args[0].lstrip('-')}.log").write_text(log)
-        if done.returncode != 0:
-            raise RuntimeError(f"BoostSRL failed ({done.returncode}); see {self.work_dir}")
-        return log
+def run_engine(jar: Path, work_dir: Path, *args: str) -> str:
+    """Run a BoostSRL ``jar`` in ``work_dir``; save and return its log.
+
+    The log goes to ``<first option>.log`` in ``work_dir``. Raises ``RuntimeError`` if
+    the engine exits with an error.
+    """
+    done = subprocess.run(
+        ["java", "-Duser.language=en", "-Duser.country=US", "-jar", str(jar), *args],
+        cwd=work_dir, capture_output=True, text=True,
+    )
+    log = done.stdout + done.stderr
+    (work_dir / f"{args[0].lstrip('-')}.log").write_text(log)
+    if done.returncode != 0:
+        raise RuntimeError(f"BoostSRL failed ({done.returncode}); see {work_dir}")
+    return log
+
+
+def evaluate_model(
+    jar: Path,
+    work_dir: Path,
+    model_dir: Path,
+    test: Fold,
+    n_trees: int,
+    background: list[str],
+    name: str = "test",
+) -> Evaluation:
+    """Run inference with the model in ``model_dir`` on ``test``; return the metrics.
+
+    The test files go to ``work_dir/<name>/<name>_*.txt`` (the engine names them after
+    their folder), and the log to ``work_dir/i.log``.
+    """
+    directory = work_dir / name
+    directory.mkdir(parents=True, exist_ok=True)
+    _write(directory / f"{name}_pos.txt", test.pos)
+    _write(directory / f"{name}_neg.txt", test.neg)
+    _write(directory / f"{name}_facts.txt", test.facts)
+    _write(directory / f"{name}_bk.txt", background)
+    log = run_engine(
+        jar, work_dir, "-i", "-test", str(directory), "-model", str(model_dir),
+        "-target", test.target, "-trees", str(n_trees), "-aucJarPath", str(JARS),
+    )
+    return Evaluation(
+        auc_pr=_metric(log, "AUC PR"),
+        auc_roc=_metric(log, "AUC ROC"),
+        cll=_metric(log, "CLL"),
+        precision=_metric(log, "Precision"),
+        recall=_metric(log, "Recall"),
+        f1=_metric(log, "F1"),
+        threshold=_metric(log, "threshold"),
+        probabilities=_read_probabilities(directory / f"results_{test.target}.db"),
+    )
 
 
 def write_training_files(
