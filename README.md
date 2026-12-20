@@ -53,7 +53,8 @@ numbers cannot be compared directly: see
 
 The group's methods are being reimplemented in one Python package, `srltransfer`
 (`src/srltransfer/`), on one engine and one data format, so that they can be run and
-compared under the same setup. It holds the shared core and UTIL-BRDN; the other methods come next.
+compared under the same setup. It holds the shared core, UTIL-BRDN and the multi-mapping
+GFL of Silva (2026); the model-based methods come next.
 
 | Module | What it does |
 | --- | --- |
@@ -61,6 +62,7 @@ compared under the same setup. It holds the shared core and UTIL-BRDN; the other
 | `raw` | `build_folds("imdb")` rebuilds the folds from the [raw files](datasets/raw/README.md) |
 | `mapping` | `load_mappings("imdb", "cora")` reads [mappings/](mappings/README.md); `Mapping.translate_fold` turns a source fold into target-vocabulary training data, as in Pereira (2024) |
 | `engine` | `RDNBoost` trains RDN-B on a target fold, optionally with weighted source examples, and evaluates it |
+| `gfl` | `gfl_multi_mapping("yeast", load_mappings("twitter", "yeast"), gamma=0.2)` runs the multi-mapping transfer of Silva (2026): score each translated source example with a target scorer, keep the top-β over all mappings, train on the target fold plus the kept examples |
 | `utilbrdn` | `util_brdn("cora", mapping, source_alpha=0.3, target_alpha=1, alpha_from_tree=3)` runs UTIL-BRDN (Pereira, 2024) under its protocol: train on each target fold, test on the others |
 
 ```python

@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from srltransfer.data import Fold, list_folds, load_fold, with_recursion
+from srltransfer.data import list_folds, load_fold, merge_folds, with_recursion
 from srltransfer.engine import Evaluation, RDNBoost
 from srltransfer.mapping import Mapping
 
@@ -62,7 +62,7 @@ def util_brdn(
 
     source = None
     if mapping is not None:
-        whole = _merge([load_fold(mapping.source, i) for i in list_folds(mapping.source)])
+        whole = merge_folds([load_fold(mapping.source, i) for i in list_folds(mapping.source)])
         source = mapping.translate_fold(
             whole, target_predicate, recursion=recursion, seed=seed or 0
         )
@@ -79,22 +79,7 @@ def util_brdn(
             work_dir=Path(work_dir) / f"fold{i:02d}" if work_dir else None,
         )
         model.fit(train, source)
-        test = _merge([f for j, f in folds.items() if j != i])
+        test = merge_folds([f for j, f in folds.items() if j != i])
         results.append(FoldResult(i, model.evaluate(test)))
     return results
 
-
-def _merge(folds: list[Fold]) -> Fold:
-    """One fold with the examples and facts of ``folds``; repeated lines are kept once."""
-    def union(lists):
-        return list(dict.fromkeys(x for xs in lists for x in xs))
-
-    first = folds[0]
-    return Fold(
-        dataset=first.dataset,
-        target=first.target,
-        pos=union(f.pos for f in folds),
-        neg=union(f.neg for f in folds),
-        facts=union(f.facts for f in folds),
-        modes=first.modes,
-    )

@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
 from srltransfer.data import Fold
 
@@ -93,17 +93,30 @@ class RDNBoost:
         target: Fold,
         source: Fold | None = None,
         source_weights: Sequence[float] | None = None,
+        example_weights: Mapping[str, float] | None = None,
     ) -> "RDNBoost":
         """Learn from ``target``, plus ``source`` (already translated) if given.
 
-        ``source_weights`` has one weight per source example, positives first, in fold
-        order; it defaults to 1 for all. Target examples weigh 1.
+        Two kinds of weight, which the engine applies differently:
+
+        - ``source_weights`` (Pereira, 2024) has one weight per source example,
+          positives first, in fold order, and multiplies that example's gradient. It
+          defaults to 1 for all; target examples weigh 1.
+        - ``example_weights`` (Silva, 2026) maps training examples, written as in the
+          folds, to their weight in each tree's regression fit (BoostSRL ``-weights``).
+          Examples left out weigh 1. Weights must be at least 0.0001, the engine's
+          minimum.
         """
         if self.work_dir is None:
             self.work_dir = Path(tempfile.mkdtemp(prefix="srltransfer-"))
         train = self.work_dir / "train"
         train.mkdir(parents=True, exist_ok=True)
         write_training_files(train, target, source, source_weights, self)
+        weights_args: list[str] = []
+        if example_weights:
+            weights_file = train / "example_weights.txt"
+            _write_example_weights(weights_file, example_weights, target, source)
+            weights_args = ["-weights", str(weights_file)]
         self._run(
             "-l", "-train", str(train), "-target", target.target,
             "-trees", str(self.n_trees), "-negPosRatio", str(self.neg_pos_ratio),
@@ -114,6 +127,7 @@ class RDNBoost:
             "-utilityAlphaSetIter", str(self.alpha_from_tree),
             "-logPrior", str(self.log_prior),
             *(["-seed", str(self.seed)] if self.seed is not None else []),
+            *weights_args,
         )
         tree_dir = train / "models" / "bRDNs" / "Trees"
         self.trees = [
@@ -192,6 +206,23 @@ def write_training_files(
     _write(directory / "train_neg.txt", neg)
     _write(directory / "train_facts.txt", facts)
     _write(directory / "train_bk.txt", _background(model, target.modes))
+
+
+def _write_example_weights(
+    path: Path, weights: Mapping[str, float], target: Fold, source: Fold | None
+) -> None:
+    """Write ``literal weight`` lines for the engine, after checking every entry."""
+    examples = set(target.pos) | set(target.neg)
+    if source is not None:
+        examples |= set(source.pos) | set(source.neg)
+    lines = []
+    for literal, weight in weights.items():
+        if literal not in examples:
+            raise ValueError(f"{literal} is not a training example")
+        if not weight >= 0.0001:
+            raise ValueError(f"weight {weight} of {literal} is below the engine minimum 0.0001")
+        lines.append(f"{literal.rstrip('.')} {float(weight)}")
+    _write(path, lines)
 
 
 def _instance(domain: str, weight: float, literal: str) -> str:

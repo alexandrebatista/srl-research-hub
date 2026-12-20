@@ -174,6 +174,9 @@ dissertation.
   results are optimistic, and tuning γ adds to the already high cost of training RDN-Boost.
 - **Known:** on non-relational data, meta-features and tree-dispersion descriptors did not
   predict good parameters out of sample (see below).
+- **Known:** in the dissertation's runs the weights were not applied, so γ changed
+  nothing; the differences between γ columns are run-to-run variation (see
+  [Running it](works/multi-mapping-gfl.md#running-it)).
 
 ### Working without a target validation fold
 

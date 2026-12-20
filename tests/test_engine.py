@@ -160,3 +160,32 @@ def test_relative_work_dir_works(tmp_path, monkeypatch):
     model.fit(load_fold("uwcse", 0))
 
     assert (tmp_path / "runs" / "a" / "train").is_dir()
+
+
+@needs_java
+def test_example_weights_change_the_model(tmp_path):
+    target = load_fold("uwcse", 0)
+    source = load_mappings("imdb", "uwcse")[4].translate_fold(load_fold("imdb", 0), "advisedby")
+    light = {lit: 0.01 for lit in source.pos + source.neg}
+    probabilities = []
+    for name, weights in (("none", None), ("light", light)):
+        model = RDNBoost(n_trees=3, seed=7, work_dir=tmp_path / name)
+        model.fit(target, source=source, example_weights=weights)
+        probabilities.append(model.evaluate(load_fold("uwcse", 1)).probabilities)
+
+    assert probabilities[0] != probabilities[1]
+
+
+def test_example_weights_must_name_training_examples(tmp_path):
+    model = RDNBoost(n_trees=1, work_dir=tmp_path)
+
+    with pytest.raises(ValueError, match="not a training example"):
+        model.fit(load_fold("uwcse", 0), example_weights={"advisedby(nobody,none).": 0.5})
+
+
+def test_example_weights_below_the_engine_minimum_are_rejected(tmp_path):
+    target = load_fold("uwcse", 0)
+    model = RDNBoost(n_trees=1, work_dir=tmp_path)
+
+    with pytest.raises(ValueError, match="0.0001"):
+        model.fit(target, example_weights={target.pos[0]: 0.00001})
