@@ -1,0 +1,141 @@
+import math
+import shutil
+
+import pytest
+
+from srltransfer import gfl_multi_mapping, gfl_weight, list_folds, load_fold, load_mappings, select_source
+
+needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
+
+
+def test_gfl_weight_follows_silva_2026():
+    c, confidence, gamma = 0.5, 0.8, 1.0
+    core = (1 - c**confidence) / confidence
+
+    assert gfl_weight(c, confidence, gamma) == pytest.approx(confidence * (1 - c) ** gamma * core + 0.2)
+
+
+def test_gfl_weight_uses_the_log_loss_when_lambda_is_zero():
+    assert gfl_weight(0.25, 0.0, 1.0) == pytest.approx(1.0)  # (1 - conf) * 1 with conf = 0
+    assert gfl_weight(0.25, 0.00001, 1.0) == pytest.approx(
+        0.00001 * 0.75 * -math.log(0.25) + (1 - 0.00001)
+    )
+
+
+def test_gfl_weight_has_a_floor_and_clips_the_score():
+    assert gfl_weight(1.0, 1.0, 5.0) == 0.01
+    assert gfl_weight(0.0, 1.0, 1.0) == pytest.approx((1 - 1e-6) * (1 - 1e-6) / 1.0)
+
+
+def _scores(prefix, positives, negatives):
+    """One mapping's scores: literal -> (is positive, probability of its label)."""
+    out = {f"p({prefix}{i})." : (True, c) for i, c in enumerate(positives)}
+    out.update({f"p({prefix}n{i})." : (False, c) for i, c in enumerate(negatives)})
+    return out
+
+
+def test_keeps_the_top_beta_of_each_class_over_all_mappings():
+    scores = [_scores("a", [0.9, 0.1], [0.9, 0.8]), _scores("b", [0.2, 0.95], [0.1, 0.7])]
+
+    chosen = select_source(scores, confidence=0.8, gamma=1.0, beta=0.25, target_counts=(10, 20))
+
+    # ceil(0.25 * 4) = 1 per class: the lowest probability has the highest weight.
+    assert set(chosen) == {"p(a1).", "p(bn0)."}
+    assert chosen["p(a1)."][0] == 0 and chosen["p(bn0)."][0] == 1
+
+
+def test_a_single_mapping_keeps_every_example():
+    scores = [_scores("a", [0.9, 0.1, 0.5], [0.3])]
+
+    chosen = select_source(scores, confidence=0.8, gamma=1.0, beta=0.25, target_counts=(10, 20))
+
+    assert len(chosen) == 4
+
+
+def test_weights_are_scaled_to_a_share_of_the_target_per_mapping_and_class():
+    scores = [_scores("a", [0.9, 0.1, 0.5], [0.3, 0.6]), _scores("b", [0.4], [0.2])]
+    confidence = 0.6
+
+    chosen = select_source(scores, confidence=confidence, gamma=1.0, beta=1.0, target_counts=(10, 20))
+
+    share = 1 - 0.5 * confidence
+    pos_a = sum(w for lit, (m, w) in chosen.items() if m == 0 and "n" not in lit)
+    neg_b = sum(w for lit, (m, w) in chosen.items() if m == 1 and "n" in lit)
+    assert pos_a == pytest.approx(10 * share)
+    assert neg_b == pytest.approx(20 * share)
+
+
+def test_ties_keep_the_order_the_examples_came_in():
+    scores = [_scores("a", [0.5, 0.5, 0.5, 0.5], [0.5]), _scores("b", [0.5], [0.5])]
+
+    chosen = select_source(scores, confidence=0.8, gamma=1.0, beta=0.25, target_counts=(10, 20))
+
+    assert [lit for lit in chosen if "n" not in lit] == ["p(a0).", "p(a1)."]
+
+
+def test_mappings_must_go_to_the_target():
+    with pytest.raises(ValueError, match="goes to"):
+        gfl_multi_mapping("uwcse", load_mappings("imdb", "cora")[:1])
+
+
+@needs_java
+def test_trains_on_each_fold_with_another_fold_for_validation(tmp_path):
+    mappings = load_mappings("imdb", "uwcse")[:2]
+
+    results = gfl_multi_mapping("uwcse", mappings, n_trees=2, seed=1, work_dir=tmp_path)
+
+    folds = list_folds("uwcse")
+    assert [r.train_fold for r in results] == folds
+    for r in results:
+        assert r.validation_fold in folds and r.validation_fold != r.train_fold
+        assert 0.0 <= r.scorer_auc_pr <= 1.0
+        assert 0 < r.selected <= math.ceil(0.25 * r.pool_pos) + math.ceil(0.25 * r.pool_neg)
+        tested = [load_fold("uwcse", i) for i in folds if i not in (r.train_fold, r.validation_fold)]
+        assert len(r.evaluation.probabilities) == sum(len(f.pos) + len(f.neg) for f in tested)
+
+
+@needs_java
+def test_same_seed_repeats_exactly(tmp_path):
+    mappings = load_mappings("imdb", "uwcse")[:2]
+    runs = [
+        gfl_multi_mapping("uwcse", mappings, n_trees=2, seed=3, work_dir=tmp_path / str(i))
+        for i in range(2)
+    ]
+
+    assert [r.evaluation.probabilities for r in runs[0]] == [r.evaluation.probabilities for r in runs[1]]
+
+
+@needs_java
+def test_weighted_changes_the_model(tmp_path):
+    mappings = load_mappings("imdb", "uwcse")[:2]
+    runs = [
+        gfl_multi_mapping("uwcse", mappings, weighted=w, n_trees=2, seed=3, work_dir=tmp_path / str(w))
+        for w in (False, True)
+    ]
+
+    assert [r.selected for r in runs[0]] == [r.selected for r in runs[1]]
+    assert [r.evaluation.probabilities for r in runs[0]] != [r.evaluation.probabilities for r in runs[1]]
+
+
+@needs_java
+def test_beta_one_unweighted_is_the_default_baseline(tmp_path):
+    mappings = load_mappings("imdb", "uwcse")[:2]
+
+    results = gfl_multi_mapping("uwcse", mappings, beta=1.0, n_trees=1, seed=1, work_dir=tmp_path)
+
+    for r in results:
+        assert r.scorer_auc_pr is None
+        assert r.selected == r.pool_pos + r.pool_neg
+
+
+@needs_java
+def test_each_mapping_gets_its_own_constants(tmp_path):
+    # Shared constants would let one mapping's facts predict another mapping's examples.
+    mappings = load_mappings("imdb", "uwcse")[:2]
+
+    gfl_multi_mapping("uwcse", mappings, beta=1.0, n_trees=1, seed=1, work_dir=tmp_path)
+
+    pos = (tmp_path / "fold00" / "model" / "train" / "train_pos.txt").read_text()
+    for m in mappings:
+        assert f"({m.id}_" in pos
+    assert "advisedby(source" not in pos
