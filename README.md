@@ -53,8 +53,8 @@ numbers cannot be compared directly: see
 
 The group's methods are being reimplemented in one Python package, `srltransfer`
 (`src/srltransfer/`), on one data format, so that they can be run and compared under the
-same setup. It holds the shared core, UTIL-BRDN, the multi-mapping GFL of Silva (2026) and
-TreeBoostler; TransBoostler comes next.
+same setup. It holds the shared core, UTIL-BRDN, the multi-mapping GFL of Silva (2026),
+TreeBoostler and TransBoostler.
 
 | Module | What it does |
 | --- | --- |
@@ -64,6 +64,7 @@ TreeBoostler; TransBoostler comes next.
 | `engine` | `RDNBoost` trains RDN-B on a target fold, optionally with weighted source examples, and evaluates it |
 | `gfl` | `gfl_multi_mapping("yeast", load_mappings("twitter", "yeast"), gamma=0.2)` runs the multi-mapping transfer of Silva (2026): score each translated source example with a target scorer, keep the top-β over all mappings, train on the target fold plus the kept examples |
 | `treeboostler` | `treeboostler("imdb", "uwcse")` runs TreeBoostler (Santos et al., 2020): learn trees on the source, map and relearn them on each target fold, revise once, test on the other folds |
+| `transboostler` | `transboostler("imdb", "uwcse")` runs TransBoostler (Luca et al., 2021–2024): TreeBoostler's pipeline, with each source predicate mapped to the target predicate whose name is closest in fastText word vectors, stored in [embeddings/](embeddings/README.md); `map_predicates` gives the mapping alone |
 | `utilbrdn` | `util_brdn("cora", mapping, source_alpha=0.3, target_alpha=1, alpha_from_tree=3)` runs UTIL-BRDN (Pereira, 2024) under its protocol: train on each target fold, test on the others |
 
 ```python
@@ -86,9 +87,10 @@ python -m venv .venv && .venv/bin/pip install -e ".[test]"
 .venv/bin/pytest
 ```
 
-The engines are two BoostSRL builds kept in `src/srltransfer/jars/` (see its
-[README](src/srltransfer/jars/README.md)): one for the instance-based methods and one, with
-the transfer and revision options of Santos (2019), for TreeBoostler. The code is under
+The engines are three BoostSRL builds kept in `src/srltransfer/jars/` (see its
+[README](src/srltransfer/jars/README.md)): one for the instance-based methods, one with
+the transfer and revision options of Santos (2019), for TreeBoostler, and Luca's port of
+those options, which applies a given mapping, for TransBoostler. The code is under
 GPL-3.0, as is BoostSRL.
 
 ## Maintenance

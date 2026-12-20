@@ -64,6 +64,71 @@ known since, in [open problems](../open-problems.md#from-luca-2021-transboostler
 - **Other SRL models:** apply the mapping component to other relational models
   ([entry](../open-problems.md#the-mapping-component-in-other-srl-models)).
 
+## Running it
+
+The hub's `srltransfer` library reimplements TransBoostler's Python side and runs it on
+Luca's engine, rebuilt from source
+([src/srltransfer/jars/README.md](../src/srltransfer/jars/README.md)):
+
+```python
+from srltransfer import transboostler
+
+for r in transboostler("imdb", "uwcse", seed=1):
+    print(r.train_fold, r.parameter_learning.auc_pr, r.evaluation.auc_pr, r.revision_kept)
+```
+
+Results are as in [TreeBoostler](treeboostler.md#running-it): `parameter_learning` is the
+mapped model before revision (TransBoostler* in the papers), `evaluation` the final one.
+The settings are those of the paper's code: fastText vectors, depth-first mapping with
+Euclidean distance (the best setting in Luca et al., 2024), one target per source
+predicate, the revision and engine settings of TreeBoostler, and recursion on twitter
+and yeast.
+
+The other similarity measures are not implemented. Cosine similarity cannot be checked
+against the code: since June 2021 (commit `4c6cedc`) its loop reads the names' first
+letters instead of the names, because it iterates over dictionary keys, and the cosine
+setup is commented out in `experiments.py`. Soft cosine, WMD and relaxed WMD need
+further packages (relaxed WMD reads similarities precomputed on a cluster).
+
+The words of every predicate name and their vectors are stored in
+[embeddings/](../embeddings/README.md), so the library needs neither the 6.6 GB vector file
+nor any NLP package. `map_predicates` gives the mapping alone:
+
+```python
+from srltransfer import map_predicates
+
+map_predicates(["director(person)", "workedunder(person,person)"],
+               ["professor(person)", "student(person)", "advisedby(person,person)"])
+```
+
+The mapping keeps three behaviors of the original code that the papers do not describe:
+
+- A tree node with several literals is mapped by its first predicate only; the others
+  are mapped only if they come first in some other node.
+- Only arity is checked: argument types do not restrict which target a source predicate
+  can take (the code has a type check, `__is_compatible`, that the mapping does not call).
+- For Euclidean distance, two names with different numbers of words are compared after
+  laying each over the words of both names, zero where a word is not its own: words the
+  two names share cancel out, and every other word adds its whole vector to the
+  distance, however close its meaning. Names with the same number of words are compared
+  word by word, in order.
+
+**Checked against the original code.** TransBoostler's own Python code
+(`Transfer.map_predicates` and `write_to_file_closest_distance`, at the repository's
+latest commit), given the same source trees, the hub's modes and the stored vectors,
+writes the same transfer file as the hub, line for line, for all 8 pairs tried
+(2026-12-20, 10 source trees): imdb ↔ uwcse, imdb ↔ cora, yeast ↔ twitter and
+nell_sports ↔ nell_finances. The stored words match those of its `Preprocessing` class
+for all 58 predicate names. The steps after the mapping (relearning, revision, testing)
+are TreeBoostler's: the revision code of the two repositories differs only in variable
+names, and the hub's TreeBoostler was checked against the original
+([TreeBoostler](treeboostler.md#running-it)). TransBoostler's whole pipeline was not
+rerun end to end.
+
+**Differences from the published setup.** The hub runs on its own folds, whose test sets
+have about two negatives per positive, while TransBoostler's code tests on all negatives
+(`balanced = False`), so the published values are not reproduced as such.
+
 ## Where it leads
 
 The thesis continues with the question of *which* source domain to use: see

@@ -16,6 +16,7 @@ This repository is documentation. Read only the file that answers the question.
 | Raw data: sources, checksums, how the folds were built | `datasets/raw/README.md` |
 | The `srltransfer` Python library: modules and usage | `README.md` (section The srltransfer library), then `src/srltransfer/*.py` |
 | The engine jars: source commits and how to rebuild them | `src/srltransfer/jars/README.md` |
+| The word vectors TransBoostler maps with, and how to rebuild them | `embeddings/README.md` |
 | References (BibTeX) | `literature/references.bib` |
 | How to contribute or onboard | `CONTRIBUTING.md`, `ONBOARDING.md` |
 
@@ -26,8 +27,10 @@ This repository is documentation. Read only the file that answers the question.
   `wc -l` if you need the data itself.
 - `index.html`: it only renders the Markdown files above on the website.
 - `src/srltransfer/jars/*.jar`, `.venv/`: binaries and the local environment.
+- `embeddings/fasttext-wiki-en.json`: 180 KB of word vectors. Read `embeddings/README.md`
+  instead.
 
-Search with `grep -r --exclude-dir={datasets,.venv,.git} --exclude={index.html,*.jar} <term> .`
+Search with `grep -r --exclude-dir={datasets,.venv,.git} --exclude={index.html,*.jar,fasttext-wiki-en.json} <term> .`
 
 Run the library's tests with `.venv/bin/pytest` (setup in `README.md`).
 

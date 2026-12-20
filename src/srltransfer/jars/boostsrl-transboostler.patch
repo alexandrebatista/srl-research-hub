@@ -1,0 +1,155 @@
+diff --git a/src/main/java/edu/wisc/cs/will/Boosting/EM/HiddenLiteralSamples.java b/src/main/java/edu/wisc/cs/will/Boosting/EM/HiddenLiteralSamples.java
+index e872106..6c91a00 100644
+--- a/src/main/java/edu/wisc/cs/will/Boosting/EM/HiddenLiteralSamples.java
++++ b/src/main/java/edu/wisc/cs/will/Boosting/EM/HiddenLiteralSamples.java
+@@ -13,7 +13,6 @@ import java.util.Map;
+ import java.util.Set;
+ import java.util.TreeMap;
+ 
+-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
+ 
+ import edu.wisc.cs.will.Boosting.RDN.JointModelSampler;
+ import edu.wisc.cs.will.Boosting.RDN.JointRDNModel;
+diff --git a/src/main/java/edu/wisc/cs/will/Boosting/OneClass/LearnOCCModel.java b/src/main/java/edu/wisc/cs/will/Boosting/OneClass/LearnOCCModel.java
+index 066cc57..4dd5f0d 100644
+--- a/src/main/java/edu/wisc/cs/will/Boosting/OneClass/LearnOCCModel.java
++++ b/src/main/java/edu/wisc/cs/will/Boosting/OneClass/LearnOCCModel.java
+@@ -15,7 +15,6 @@ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+ 
+-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
+ import edu.wisc.cs.will.Boosting.RDN.ConditionalModelPerPredicate;
+ import edu.wisc.cs.will.Boosting.RDN.RegressionRDNExample;
+ import edu.wisc.cs.will.Boosting.RDN.RunBoostedRDN;
+diff --git a/src/main/java/edu/wisc/cs/will/Boosting/OneClass/PropositionalizationModel.java b/src/main/java/edu/wisc/cs/will/Boosting/OneClass/PropositionalizationModel.java
+index 30c7587..9850316 100644
+--- a/src/main/java/edu/wisc/cs/will/Boosting/OneClass/PropositionalizationModel.java
++++ b/src/main/java/edu/wisc/cs/will/Boosting/OneClass/PropositionalizationModel.java
+@@ -10,7 +10,6 @@ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
+ import edu.wisc.cs.will.Boosting.RDN.MultiClassExampleHandler;
+ import edu.wisc.cs.will.Boosting.RDN.RegressionRDNExample;
+ import edu.wisc.cs.will.Boosting.RDN.RunBoostedRDN;
+diff --git a/src/main/java/edu/wisc/cs/will/Boosting/RDN/WILLSetup.java b/src/main/java/edu/wisc/cs/will/Boosting/RDN/WILLSetup.java
+index cc28044..d598238 100644
+--- a/src/main/java/edu/wisc/cs/will/Boosting/RDN/WILLSetup.java
++++ b/src/main/java/edu/wisc/cs/will/Boosting/RDN/WILLSetup.java
+@@ -18,7 +18,6 @@ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
+ 
+-import com.sun.org.apache.bcel.internal.generic.GETSTATIC;
+ 
+ import edu.wisc.cs.will.Boosting.EM.HiddenLiteralSamples;
+ import edu.wisc.cs.will.Boosting.RDN.Models.RelationalDependencyNetwork;
+@@ -134,7 +133,8 @@ public final class WILLSetup {
+ 		Utils.Verbosity defaultVerbosity = (Utils.isDevelopmentRun() ? Utils.Verbosity.Developer : Utils.Verbosity.Medium);
+ 
+ 	//	Utils.seedRandom((long) 12345); // Use this if we want to repeat runs exactly.
+-		Utils.seedRandom(System.currentTimeMillis() % 100000); // Only use the last few digits (though probably doesn't matter).  JWS
++		Long seed = args.getSeedVal();
++		Utils.seedRandom(seed != null ? seed : System.currentTimeMillis() % 100000); // Only use the last few digits (though probably doesn't matter).  JWS
+ 		Utils.setVerbosity(defaultVerbosity);
+ 
+ 		File dir = new CondorFile(directory);
+diff --git a/src/main/java/edu/wisc/cs/will/Boosting/Trees/FeatureTree.java b/src/main/java/edu/wisc/cs/will/Boosting/Trees/FeatureTree.java
+index e491e68..e690f91 100644
+--- a/src/main/java/edu/wisc/cs/will/Boosting/Trees/FeatureTree.java
++++ b/src/main/java/edu/wisc/cs/will/Boosting/Trees/FeatureTree.java
+@@ -9,7 +9,6 @@ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
+ import edu.wisc.cs.will.Boosting.OneClass.FeatureVector;
+ import edu.wisc.cs.will.Boosting.RDN.RegressionRDNExample;
+ import edu.wisc.cs.will.Boosting.RDN.WILLSetup;
+diff --git a/src/main/java/edu/wisc/cs/will/Boosting/Trees/RegressionTree.java b/src/main/java/edu/wisc/cs/will/Boosting/Trees/RegressionTree.java
+index 2e7fe33..dd65ddb 100644
+--- a/src/main/java/edu/wisc/cs/will/Boosting/Trees/RegressionTree.java
++++ b/src/main/java/edu/wisc/cs/will/Boosting/Trees/RegressionTree.java
+@@ -9,7 +9,6 @@ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
+ 
+-import com.sun.org.apache.bcel.internal.generic.INSTANCEOF;
+ 
+ import edu.wisc.cs.will.Boosting.RDN.RegressionRDNExample;
+ import edu.wisc.cs.will.Boosting.RDN.WILLSetup;
+diff --git a/src/main/java/edu/wisc/cs/will/Boosting/Utils/CommandLineArguments.java b/src/main/java/edu/wisc/cs/will/Boosting/Utils/CommandLineArguments.java
+index 673b7f3..5809608 100644
+--- a/src/main/java/edu/wisc/cs/will/Boosting/Utils/CommandLineArguments.java
++++ b/src/main/java/edu/wisc/cs/will/Boosting/Utils/CommandLineArguments.java
+@@ -44,6 +44,9 @@ public class CommandLineArguments {
+         
+ 	public static final String transferFile = "transfer";
+ 	private String transferFileVal= null;
++
++	public static final String seed = "seed";
++	private Long seedVal = null; // null: seed from the clock
+         
+ 	public static final String useMLN = "mln";
+ 	private boolean learnMLN=false;
+@@ -709,6 +712,10 @@ public class CommandLineArguments {
+ 				setTransferFileVal(args[++i]);
+ 				continue;
+ 			}
++			if (argMatches(args[i], seed)) {
++				seedVal = Long.parseLong(args[++i]);
++				continue;
++			}
+ 			if (argMatches(args[i], resultsDir)) {
+ 				setResultsDirVal(args[++i]);
+ 				continue; 
+@@ -991,6 +998,11 @@ public class CommandLineArguments {
+         public String getTransferFileVal() {
+ 		return transferFileVal;
+ 	}
++
++	/** The random seed given with -seed, or null to seed from the clock. */
++	public Long getSeedVal() {
++		return seedVal;
++	}
+         /**
+ 	 * @param transferFileVal the transferFileVal to set
+ 	 */
+diff --git a/src/main/java/edu/wisc/cs/will/Boosting/Utils/ConvertProximityXMLToFacts.java b/src/main/java/edu/wisc/cs/will/Boosting/Utils/ConvertProximityXMLToFacts.java
+index c7fde66..4453a2e 100644
+--- a/src/main/java/edu/wisc/cs/will/Boosting/Utils/ConvertProximityXMLToFacts.java
++++ b/src/main/java/edu/wisc/cs/will/Boosting/Utils/ConvertProximityXMLToFacts.java
+@@ -20,7 +20,6 @@ import javax.xml.parsers.DocumentBuilder;
+ import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ 
+-import org.omg.CORBA.OBJ_ADAPTER;
+ import org.w3c.dom.Document;
+ import org.w3c.dom.Node;
+ import org.w3c.dom.NodeList;
+diff --git a/src/main/java/edu/wisc/cs/will/FOPC/TreeStructuredTheoryLeaf.java b/src/main/java/edu/wisc/cs/will/FOPC/TreeStructuredTheoryLeaf.java
+index fa3facc..8bbb6a6 100644
+--- a/src/main/java/edu/wisc/cs/will/FOPC/TreeStructuredTheoryLeaf.java
++++ b/src/main/java/edu/wisc/cs/will/FOPC/TreeStructuredTheoryLeaf.java
+@@ -5,7 +5,6 @@ import java.util.Collection;
+ import java.util.List;
+ import java.util.Map;
+ 
+-import com.sun.org.apache.bcel.internal.generic.INSTANCEOF;
+ 
+ import edu.wisc.cs.will.Utils.Utils;
+ 
+diff --git a/src/main/java/edu/wisc/cs/will/Utils/VectorStatistics.java b/src/main/java/edu/wisc/cs/will/Utils/VectorStatistics.java
+index 3411cf0..29a61a2 100644
+--- a/src/main/java/edu/wisc/cs/will/Utils/VectorStatistics.java
++++ b/src/main/java/edu/wisc/cs/will/Utils/VectorStatistics.java
+@@ -7,7 +7,6 @@ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.List;
+ 
+-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
+ 
+ /**
+  * @author tkhot
