@@ -26,8 +26,9 @@ import re
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
-from srltransfer.data import Fold, _predicate, list_folds, load_fold, merge_folds
+from srltransfer.data import Fold, _predicate, list_folds, load_fold, merge_folds, with_recursion
 from srltransfer.engine import JARS, Evaluation, _write, evaluate_model, run_engine
 
 TRANSFER_JAR = JARS / "boostsrl-transfer.jar"
@@ -72,17 +73,46 @@ def treeboostler(
     given): ``source/`` for the source model and, per fold, ``foldNN/mapped/`` and
     ``foldNN/revised/``.
     """
+    return map_and_revise(
+        source, target,
+        lambda source_fold, target_fold, _trees: _transfer_file(source_fold, target_fold),
+        jar=TRANSFER_JAR, n_trees=n_trees, seed=seed, work_dir=work_dir,
+    )
+
+
+def map_and_revise(
+    source: str,
+    target: str,
+    transfer_file: Callable[[Fold, Fold, "_Trees"], list[str]],
+    *,
+    jar: Path,
+    n_trees: int,
+    seed: int | None,
+    work_dir: Path | str | None,
+    recursive: frozenset[str] = frozenset(),
+) -> list[TreeBoostlerFoldResult]:
+    """TreeBoostler's pipeline with a given engine ``jar`` and ``-transfer`` file.
+
+    ``transfer_file(source_fold, target_fold, source_trees)`` writes the engine's
+    ``-transfer`` lines; TransBoostler (Luca et al., 2021–2024) reuses the pipeline with
+    its own mapping and engine. Datasets in ``recursive`` get their ``recursion_<target>``
+    facts and modes (``with_recursion``), as a source and as a target.
+    """
     if source == target:
         raise ValueError("source and target datasets must differ")
     if n_trees < 1:
         raise ValueError("n_trees must be at least 1")
     root = Path(work_dir).resolve() if work_dir else Path(tempfile.mkdtemp(prefix="srltransfer-"))
-    engine = _Engine(n_trees, seed)
+    engine = _Engine(jar, n_trees, seed)
 
-    source_fold = merge_folds([load_fold(source, i) for i in list_folds(source)])
+    def fold(dataset, i):
+        loaded = load_fold(dataset, i)
+        return with_recursion(loaded) if dataset in recursive else loaded
+
+    source_fold = merge_folds([fold(source, i) for i in list_folds(source)])
     source_model = engine.train(root / "source", source_fold)
-    folds = {i: load_fold(target, i) for i in list_folds(target)}
-    transfer = _transfer_file(source_fold, next(iter(folds.values())))
+    folds = {i: fold(target, i) for i in list_folds(target)}
+    transfer = transfer_file(source_fold, next(iter(folds.values())), source_model.trees)
 
     results = []
     for i, train in folds.items():
@@ -180,9 +210,10 @@ class _Model:
 
 
 class _Engine:
-    """Rodrigo Azevedo Santos' BoostSRL, run with TreeBoostler's settings."""
+    """A BoostSRL jar with ``-transfer`` and ``-refine``, run with TreeBoostler's settings."""
 
-    def __init__(self, n_trees: int, seed: int | None):
+    def __init__(self, jar: Path, n_trees: int, seed: int | None):
+        self.jar = jar
         self.n_trees = n_trees
         self.seed = seed
 
@@ -206,7 +237,7 @@ class _Engine:
                 _write(work_dir / f"{name}.txt", lines)
                 options += [f"-{name}", str(work_dir / f"{name}.txt")]
         run_engine(
-            TRANSFER_JAR, work_dir, "-l", "-train", str(train), "-target", fold.target,
+            self.jar, work_dir, "-l", "-train", str(train), "-target", fold.target,
             "-trees", str(self.n_trees), "-negPosRatio", "2", *options,
             *(["-seed", str(self.seed)] if self.seed is not None else []),
         )
@@ -225,7 +256,7 @@ class _Engine:
 
     def evaluate(self, model: _Model, fold: Fold, name: str) -> Evaluation:
         return evaluate_model(
-            TRANSFER_JAR, model.work_dir, model.model_dir, fold, self.n_trees,
+            self.jar, model.work_dir, model.model_dir, fold, self.n_trees,
             _background(fold.modes), name,
         )
 
