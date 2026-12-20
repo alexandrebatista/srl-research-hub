@@ -36,6 +36,10 @@ Both are GPL-3.0. Upstream activity, checked on 2026-12-08: BoostSRL's last push
 | Pereira (2024), UTIL-BRDN | [cainafigueiredo/UtilityMultiDomainRDNBoost](https://github.com/cainafigueiredo/UtilityMultiDomainRDNBoost), adds utilities and multiple domains; a fork of starling-lab/BoostSRL | [cainafigueiredo/srlearn](https://github.com/cainafigueiredo/srlearn/tree/instanceLevelUtility), branch `instanceLevelUtility`, a fork of srlearn/srlearn |
 | Silva (2026) | [alexandrebatista/UtilityMultiDomainRDNBoost](https://github.com/alexandrebatista/UtilityMultiDomainRDNBoost), a fork of Cainã's | [alexandrebatista/srlearn](https://github.com/alexandrebatista/srlearn), a fork of Cainã's |
 
+The hub's `srltransfer` library ships two of these copies as jars: Silva's fork for the
+instance-based methods, and Rodrigo's, with a small patch, for TreeBoostler (see
+[src/srltransfer/jars/README.md](src/srltransfer/jars/README.md)).
+
 Silva (2026) pulls both copies into
 [mestrado](https://github.com/alexandrebatista/mestrado) as git submodules. The UTIL-BRDN
 README lists packaging its srlearn copy properly as pending work.

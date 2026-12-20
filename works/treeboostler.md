@@ -61,6 +61,44 @@ From Section 5.1 of the dissertation. Each item is also listed, with what is kno
   transferring, to avoid negative transfer. Luca (2026), SMART-TL, takes this up
   ([entry](../open-problems.md#measuring-domain-similarity-before-transferring)).
 
+## Running it
+
+The hub's `srltransfer` library reimplements TreeBoostler's Python side and runs it on
+Rodrigo's engine, rebuilt from source
+([src/srltransfer/jars/README.md](../src/srltransfer/jars/README.md)):
+
+```python
+from srltransfer import treeboostler
+
+for r in treeboostler("imdb", "uwcse", seed=1):
+    print(r.train_fold, r.parameter_learning.auc_pr, r.evaluation.auc_pr, r.revision_kept)
+```
+
+Each result holds the mapped model before revision (`parameter_learning`, TreeBoostler*
+in the papers) and the final one (`evaluation`). Revision runs once: prune the mapped trees,
+expand every leaf that is left, keep the revised model only if its CLL on the training fold
+is higher. The settings are those of the paper's code: 10 trees of depth 3 with at most 8
+leaves and 2 literals per node, 2 negatives per positive in training, every argument
+permutation searched, no two source predicates mapped to the same target predicate. The
+source model predicts the source dataset's target predicate, and the target is the target
+dataset's, as in the dissertation (Section 4.2).
+
+**Checked against the original code.** On the hub's folds, with the same engine and seed,
+the original Python code and the hub's give the same AUC-PR, AUC-ROC and CLL, before and
+after revision, in all 14 cases tried (2026-12-20, 2 trees): imdb → uwcse and uwcse → imdb,
+5 folds each, and twitter → yeast, 4 folds.
+
+**Differences from the published setup.** The hub runs on its own folds, whose test sets
+have about two negatives per positive (see
+[Comparing results across works](README.md#comparing-results-across-works)), so the
+published values are not reproduced as such. The setup of the published runs is itself
+unclear: the dissertation (Section 4.3) says testing used all negatives, while the code in
+the repository samples one negative per positive for training and testing
+(`balanced = 1` in `transfer_experiment.py`, since December 2018). The published values fit
+the text better: a random ranking gives an AUC-PR of about 0.5 on a test set with one
+negative per positive, and several published values are far lower (0.083 for RDN-B on
+nell_finances).
+
 ## Where it leads
 
 The legal-mapping definition and the benchmark setup are reused by every later work.
