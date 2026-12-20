@@ -92,3 +92,71 @@ def test_model_without_work_dir_creates_no_directory_until_fit():
     model = RDNBoost()
 
     assert model.work_dir is None
+
+
+def _model_file(model, target):
+    return (model.work_dir / "train" / "models" / "bRDNs" / f"{target}.model").read_text()
+
+
+@needs_java
+def test_seed_makes_runs_repeat(tmp_path):
+    trees = []
+    for run in range(2):
+        model = RDNBoost(n_trees=2, seed=7, work_dir=tmp_path / str(run))
+        model.fit(load_fold("uwcse", 0))
+        trees.append(model.trees)
+
+    assert trees[0] == trees[1]
+
+
+@needs_java
+def test_log_prior_is_the_models_starting_point(tmp_path):
+    model = RDNBoost(n_trees=1, log_prior=-1.8, work_dir=tmp_path)
+
+    model.fit(load_fold("uwcse", 0))
+
+    assert _model_file(model, "advisedby").splitlines()[3] == "-1.8"
+
+
+@needs_java
+def test_default_log_prior_is_silva_2026s(tmp_path):
+    model = RDNBoost(n_trees=1, work_dir=tmp_path)
+
+    model.fit(load_fold("uwcse", 0))
+
+    assert _model_file(model, "advisedby").splitlines()[3] == "-0.69"
+
+
+@needs_java
+def test_target_alpha_changes_the_model(tmp_path):
+    probabilities = []
+    for alpha in (1.0, 0.0):
+        model = RDNBoost(n_trees=3, seed=7, target_alpha=alpha, work_dir=tmp_path / str(alpha))
+        model.fit(load_fold("uwcse", 0))
+        probabilities.append(model.evaluate(load_fold("uwcse", 1)).probabilities)
+
+    assert probabilities[0] != probabilities[1]
+
+
+@needs_java
+def test_source_weights_change_the_model(tmp_path):
+    target = load_fold("uwcse", 0)
+    source = load_mappings("imdb", "uwcse")[4].translate_fold(load_fold("imdb", 0), "advisedby")
+    n = len(source.pos) + len(source.neg)
+    probabilities = []
+    for weight in (1.0, 0.01):
+        model = RDNBoost(n_trees=3, seed=7, work_dir=tmp_path / str(weight))
+        model.fit(target, source=source, source_weights=[weight] * n)
+        probabilities.append(model.evaluate(load_fold("uwcse", 1)).probabilities)
+
+    assert probabilities[0] != probabilities[1]
+
+
+@needs_java
+def test_relative_work_dir_works(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    model = RDNBoost(n_trees=1, work_dir="runs/a")
+
+    model.fit(load_fold("uwcse", 0))
+
+    assert (tmp_path / "runs" / "a" / "train").is_dir()

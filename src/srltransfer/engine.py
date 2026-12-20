@@ -6,10 +6,9 @@ from both, each source example scaled by its weight, which is the building block
 the instance-based transfer methods.
 
 The jar is built from https://github.com/alexandrebatista/UtilityMultiDomainRDNBoost
-at the commit Silva (2026) pins (see ``jars/README.md``): BoostSRL with per-example
-domain and weight (Pereira, 2024) and an initial log-prior of -0.69 instead of
-BoostSRL's -1.8 (Silva, 2026). The engine is not deterministic: runs on the same input
-can differ slightly when candidate literals tie.
+(see ``jars/README.md``): BoostSRL with per-example domain and weight (Pereira, 2024)
+and options for the initial log-prior and the random seed. Without ``seed`` runs on the
+same input can differ, because the engine seeds itself from the clock.
 """
 
 from __future__ import annotations
@@ -48,6 +47,9 @@ class RDNBoost:
     utility of Pereira (2024): from tree ``alpha_from_tree`` on, each example's gradient
     is multiplied by ``z ** (1 - alpha)`` of its domain. With both alphas at 1 (the
     default) the gradient is RDN-B's, scaled by the example weight.
+
+    ``log_prior`` is every example's initial log-odds: -0.69 (the default) in Silva
+    (2026), -1.8 in Pereira (2024) and BoostSRL. ``seed`` makes runs repeat exactly.
     """
 
     def __init__(
@@ -62,6 +64,8 @@ class RDNBoost:
         source_alpha: float = 1.0,
         target_alpha: float = 1.0,
         alpha_from_tree: int = 1,
+        log_prior: float = -0.69,
+        seed: int | None = None,
         work_dir: Path | str | None = None,
     ):
         if n_trees < 1:
@@ -77,8 +81,10 @@ class RDNBoost:
         self.source_alpha = source_alpha
         self.target_alpha = target_alpha
         self.alpha_from_tree = alpha_from_tree
+        self.log_prior = log_prior
+        self.seed = seed
         # Without work_dir, fit creates a temporary directory; the caller removes it.
-        self.work_dir = Path(work_dir) if work_dir else None
+        self.work_dir = Path(work_dir).resolve() if work_dir else None
         self.trees: list[str] = []
         self._target: str | None = None
 
@@ -101,9 +107,13 @@ class RDNBoost:
         self._run(
             "-l", "-train", str(train), "-target", target.target,
             "-trees", str(self.n_trees), "-negPosRatio", str(self.neg_pos_ratio),
+            # Without utilRdn the engine ignores the alphas and the example weights.
+            "-rdnVersion", "utilRdn",
             "-sourceUtilityAlpha", str(self.source_alpha),
             "-targetUtilityAlpha", str(self.target_alpha),
             "-utilityAlphaSetIter", str(self.alpha_from_tree),
+            "-logPrior", str(self.log_prior),
+            *(["-seed", str(self.seed)] if self.seed is not None else []),
         )
         tree_dir = train / "models" / "bRDNs" / "Trees"
         self.trees = [
