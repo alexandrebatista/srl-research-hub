@@ -54,7 +54,7 @@ numbers cannot be compared directly: see
 The group's methods are being reimplemented in one Python package, `srltransfer`
 (`src/srltransfer/`), on one data format, so that they can be run and compared under the
 same setup. It holds the shared core, UTIL-BRDN, the multi-mapping GFL of Silva (2026),
-TreeBoostler and TransBoostler.
+TreeBoostler, TransBoostler and SMART-TL.
 
 | Module | What it does |
 | --- | --- |
@@ -65,6 +65,7 @@ TreeBoostler and TransBoostler.
 | `gfl` | `gfl_multi_mapping("yeast", load_mappings("twitter", "yeast"), gamma=0.2)` runs the multi-mapping transfer of Silva (2026): score each translated source example with a target scorer, keep the top-β over all mappings, train on the target fold plus the kept examples |
 | `treeboostler` | `treeboostler("imdb", "uwcse")` runs TreeBoostler (Santos et al., 2020): learn trees on the source, map and relearn them on each target fold, revise once, test on the other folds |
 | `transboostler` | `transboostler("imdb", "uwcse")` runs TransBoostler (Luca et al., 2021–2024): TreeBoostler's pipeline, with each source predicate mapped to the target predicate whose name is closest in fastText word vectors, stored in [embeddings/](embeddings/README.md); `map_predicates` gives the mapping alone |
+| `smarttl` | `smart_tl("uwcse", ["imdb", "cora"])` ranks candidate sources for a target by SMART-TL (Luca, 2026): KL divergence between each source's RDN-B probabilities and the target's Naive Bayes probabilities on propositionalized bottom clauses, lowest first |
 | `utilbrdn` | `util_brdn("cora", mapping, source_alpha=0.3, target_alpha=1, alpha_from_tree=3)` runs UTIL-BRDN (Pereira, 2024) under its protocol: train on each target fold, test on the others |
 
 ```python
