@@ -10,8 +10,11 @@ Code of the group's work, in the order the methods were developed. See
 | Pereira (2024), UTIL-BRDN | [cainafigueiredo/util-brdn](https://github.com/cainafigueiredo/util-brdn) | 2024-11 | |
 | Silva (2026) | [alexandrebatista/mestrado](https://github.com/alexandrebatista/mestrado) | 2026-11 | Known issues are listed in its README ("Known gaps and caveats"). |
 
-"Last push" is the month of the latest commit, checked on 2026-12-07. No public code was
-found for Luca (2026), SMART-TL.
+"Last push" is the month of the latest commit, checked on 2026-12-07. For Luca (2026),
+SMART-TL, the target side (propositionalization and Naive Bayes) is in
+[ThaisLuca/semi-propositionalization](https://github.com/ThaisLuca/semi-propositionalization)
+(last push 2026-01, no license, checked on 2026-12-20), exploratory code rather than a
+packaged method.
 
 ## Libraries
 
