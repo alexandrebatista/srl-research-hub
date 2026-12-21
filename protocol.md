@@ -130,7 +130,11 @@ with tests that pin down this rule; generated folds are an output, not a source.
   of the positives as facts, but the hub's methods differ on which datasets get it
   (TreeBoostler, TransBoostler and SMART-TL: `twitter` and `yeast`; UTIL-BRDN and Silva
   (2026): also the NELL datasets). **Open:** one choice for every method, and a check of
-  whether the copy made on a test fold lets a model read the test labels.
+  whether the copy made on a test fold lets a model read the test labels. The trees use
+  the copy through a neighbour of the scored example (the mode forbids reading the
+  example's own label), so on a test fold they read the true labels of other test
+  examples. The measurement is ready to run on the cluster:
+  [experiments/README.md](experiments/README.md#recursion-and-test-labels).
 
 ## Learning settings
 
