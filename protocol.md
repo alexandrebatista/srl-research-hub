@@ -22,48 +22,52 @@ datasets:
 | imdb → uwcse | ✓ | ✓ | ✓ | ✓ |
 | uwcse → imdb | | | | ✓ |
 | twitter → yeast | ✓ | ✓ | ✓ | ✓ |
-| yeast → twitter | ✓ | | ✓ | |
+| yeast → twitter | ✓ | ✓ | ✓ | |
 | nell_sports → nell_finances | ✓ | ✓ | ✓ | ✓ |
 | nell_finances → nell_sports | | ✓ | ✓ | ✓ |
 
-Sources: Santos (2019, Chapter 4); Silva (2026, Sections 5.2, 5.3 and 5.8), which lists
-the pairs it shares with UTIL-BRDN, TreeBoostler and TransBoostler; Pereira (2024) as
-summarized in [UTIL-BRDN](works/util-brdn.md).
+Sources: Santos (2019, Chapter 4); Luca et al. (2024, Section 5.2, Tables 3–6); Silva
+(2026, Sections 5.2, 5.3 and 5.8); Pereira (2024) as summarized in
+[UTIL-BRDN](works/util-brdn.md).
 
-- The TransBoostler column has the six pairs that Silva (2026) compares with it.
-  TransBoostler's code also configures uwcse → imdb, yeast → twitter, cora ↔ uwcse,
-  cora ↔ yeast and pairs with datasets the hub does not have. **Open:** confirm against
-  the tables of Luca et al. (2024) which of those were published, and add them if so.
+- TransBoostler's code also configures uwcse → imdb, cora ↔ uwcse, cora ↔ yeast and pairs
+  with datasets the hub does not have; they are not among the results of Luca et al.
+  (2024), so they are left out.
 - Luca (2026), SMART-TL, ranks every candidate source for a target, so it is evaluated on
   all ordered pairs of the seven datasets, not on this list.
 
 ## Folds
 
 Every method trains on one fold of the target and is tested on the union of the other
-folds, once per fold (as all the original works do). The source side is part of each
+n − 1 folds, once per fold, as all the original works do (for example Luca et al., 2024,
+Section 5.1: "training is performed on one fold and testing on the remaining n − 1
+folds"). This rule holds for every method in the shared comparison. The source side is part of each
 method and is not changed: TreeBoostler and TransBoostler learn trees on the source, while
 UTIL-BRDN and Silva (2026) translate source examples.
 
 - **Same test set for every method.** All methods are tested on the same folds for a
   given training fold, so their results pair up.
 - **Silva (2026) and its validation fold. Open.** The original method draws a validation
-  fold from the other folds and tests on the rest, so it tests on fewer examples than
-  the other methods, and `twitter` (2 folds) cannot be a target. A validation split inside
-  the training fold is ruled out: in relational data the two parts share objects and
-  facts, so the validation would be optimistic. Two options remain:
-  1. Keep the validation fold, as in Silva (2026), and test every method on the same
-     reduced set.
-  2. Measure the selector's confidence on the training fold itself. Every method then
-     tests on the same folds and `twitter` can be a target, but the confidence may be
-     optimistic (close to 1 for every mapping), which would leave the top-β selection
-     without a criterion. This is to be measured before it is adopted.
+  fold from the other folds and tests on the remaining n − 2, so it breaks the rule
+  above, and `twitter` (2 folds) cannot be a target. A validation split inside the
+  training fold is ruled out: in relational data the two parts share objects and facts,
+  so the validation would be optimistic. Two options are to be measured on the same
+  pairs:
+  1. The validation fold, as in Silva (2026). It does not follow the rule, so it stays
+     as the reproduction of the original method, outside the shared comparison.
+  2. The selector's confidence measured on the training fold itself. It follows the rule
+     and lets `twitter` be a target, but the confidence may be optimistic (close to 1 for
+     every mapping), which would leave the top-β selection without a criterion.
+  If option 2 loses the selection criterion, another source of confidence that follows
+  the rule is needed before Silva (2026) enters the shared comparison.
 - **NELL folds share their facts.** The NELL folds were built by shuffling the examples
   and cutting them in three; every fold received all the facts (see
   [datasets/raw/README.md](datasets/raw/README.md)). Training and test examples of NELL
   therefore share objects and relations, which is the same leakage that rules out a split
   inside a fold. This comes from the original datasets and affects every published NELL
-  result. **Open:** keep the folds and report the limitation, or rebuild them so that
-  folds share no objects.
+  result. **Decided:** the folds are kept as they are, for now, and every NELL result
+  reports this limitation. Rebuilding them so that folds share no objects is left for
+  later.
 
 ## Negative examples
 
@@ -119,8 +123,9 @@ with tests that pin down this rule; generated folds are an output, not a source.
 
 - **`nell_finances` facts contain the answer:** `economicsectorcompany(sector,company)` is
   the inverse of the target (see [datasets/README.md](datasets/README.md#known-caveats)).
-  It is removed from the facts and modes when `nell_finances` is the target. **Open:**
-  whether to remove it also when `nell_finances` is a source.
+  It is removed from the facts and modes whenever `nell_finances` is used, as target or
+  as source: as a source, a model learned from it rests on that predicate, and the
+  mapping carries the rule to a target where it does not hold.
 - **Recursion.** `twitter`, `yeast` and the NELL datasets use a `recursion_<target>` copy
   of the positives as facts, but the hub's methods differ on which datasets get it
   (TreeBoostler, TransBoostler and SMART-TL: `twitter` and `yeast`; UTIL-BRDN and Silva
