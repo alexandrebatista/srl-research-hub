@@ -1,0 +1,168 @@
+# Shared experiment protocol
+
+One protocol under which every transfer method of the hub is run, so that their results
+can be compared directly. The published results of the original works were obtained under
+different setups (see [Comparing results across works](works/README.md#comparing-results-across-works));
+this protocol replaces those setups for new runs, and does not reproduce the published
+numbers.
+
+**Status: draft.** The decisions below were agreed on 2026-12-20. Items marked **Open**
+are not decided yet; the library will implement the protocol (phase 4, a common
+`experiment()`) once they are.
+
+## Transfer pairs
+
+The pairs evaluated by the original transfer works, restricted to the hub's seven
+datasets:
+
+| Pair | Santos (2019) / Santos et al. (2020), TreeBoostler | Luca et al. (2021–2024), TransBoostler | Pereira (2024), UTIL-BRDN | Silva (2026) |
+| --- | :-: | :-: | :-: | :-: |
+| imdb → cora | ✓ | ✓ | ✓ | ✓ |
+| cora → imdb | ✓ | ✓ | ✓ | ✓ |
+| imdb → uwcse | ✓ | ✓ | ✓ | ✓ |
+| uwcse → imdb | | | | ✓ |
+| twitter → yeast | ✓ | ✓ | ✓ | ✓ |
+| yeast → twitter | ✓ | | ✓ | |
+| nell_sports → nell_finances | ✓ | ✓ | ✓ | ✓ |
+| nell_finances → nell_sports | | ✓ | ✓ | ✓ |
+
+Sources: Santos (2019, Chapter 4); Silva (2026, Sections 5.2, 5.3 and 5.8), which lists
+the pairs it shares with UTIL-BRDN, TreeBoostler and TransBoostler; Pereira (2024) as
+summarized in [UTIL-BRDN](works/util-brdn.md).
+
+- The TransBoostler column has the six pairs that Silva (2026) compares with it.
+  TransBoostler's code also configures uwcse → imdb, yeast → twitter, cora ↔ uwcse,
+  cora ↔ yeast and pairs with datasets the hub does not have. **Open:** confirm against
+  the tables of Luca et al. (2024) which of those were published, and add them if so.
+- Luca (2026), SMART-TL, ranks every candidate source for a target, so it is evaluated on
+  all ordered pairs of the seven datasets, not on this list.
+
+## Folds
+
+Every method trains on one fold of the target and is tested on the union of the other
+folds, once per fold (as all the original works do). The source side is part of each
+method and is not changed: TreeBoostler and TransBoostler learn trees on the source, while
+UTIL-BRDN and Silva (2026) translate source examples.
+
+- **Same test set for every method.** All methods are tested on the same folds for a
+  given training fold, so their results pair up.
+- **Silva (2026) and its validation fold. Open.** The original method draws a validation
+  fold from the other folds and tests on the rest, so it tests on fewer examples than
+  the other methods, and `twitter` (2 folds) cannot be a target. A validation split inside
+  the training fold is ruled out: in relational data the two parts share objects and
+  facts, so the validation would be optimistic. Two options remain:
+  1. Keep the validation fold, as in Silva (2026), and test every method on the same
+     reduced set.
+  2. Measure the selector's confidence on the training fold itself. Every method then
+     tests on the same folds and `twitter` can be a target, but the confidence may be
+     optimistic (close to 1 for every mapping), which would leave the top-β selection
+     without a criterion. This is to be measured before it is adopted.
+- **NELL folds share their facts.** The NELL folds were built by shuffling the examples
+  and cutting them in three; every fold received all the facts (see
+  [datasets/raw/README.md](datasets/raw/README.md)). Training and test examples of NELL
+  therefore share objects and relations, which is the same leakage that rules out a split
+  inside a fold. This comes from the original datasets and affects every published NELL
+  result. **Open:** keep the folds and report the limitation, or rebuild them so that
+  folds share no objects.
+
+## Negative examples
+
+Negatives are generated for all seven datasets by one rule, under the closed-world
+assumption: every combination of constants of the target predicate's argument types that
+is not a positive is a negative. The negatives shipped with `imdb`, `cora` and `uwcse`
+and the stored `neg.pl` files of the others are not used. The stored ones of
+`twitter`, `yeast` and the NELL datasets are mostly type-invalid (2–35% valid), while
+those of `imdb`, `cora` and `uwcse` are all type-valid.
+
+For each fold, with a ratio **R** (a parameter; 10 by default) and a seed:
+
+1. **Constants by type.** Every constant of the fold's facts and positives gets the types
+   of the arguments it appears in, as declared by the modes. A constant that appears
+   under two types counts in both. The modes were written by hand (see
+   [datasets/raw/README.md](datasets/raw/README.md)), so the types are those modes.
+2. **Candidates.** Every combination of constants of the target's argument types, within
+   the fold: constants of different folds are never combined.
+3. **Exclusions.**
+   - Positives of **every** fold of the dataset, not only of this fold: the NELL folds
+     share their facts, so a pair that is negative in one fold can be positive in another.
+     The rule is the same for all datasets.
+   - Reflexive combinations, with the same constant in two arguments (such as
+     `advisedby(x,x)` or `samevenue(x,x)`). In `cora`, `samevenue(x,x)` appears among the
+     positives, so the reflexive combinations that are not listed are probably true, not
+     negative.
+4. **Sampling.** R × (number of positives of the fold) candidates, uniformly without
+   replacement, with the seed. When there are fewer candidates, all are taken and the
+   actual ratio is recorded: `twitter` has about 2 type-valid negatives per positive.
+
+The same rule applies to the training fold and the test folds, and to the datasets used
+as sources. In training, the engine keeps 2 negatives per positive (the RDN-B settings
+below), so R matters mainly for the test sets.
+
+Closed-world negatives per positive, all type-valid combinations, counted on the hub's
+folds (2026-12-20), excluding each fold's own positives only (before the other exclusions
+of step 3):
+
+| Dataset | Positives | Closed-world negatives | Per positive |
+| --- | --: | --: | --: |
+| imdb | 382 | 14,236 | 37 |
+| uwcse | 113 | 16,601 | 147 |
+| cora | 2,775 | 39,702 | 14 |
+| twitter | 282 | 564 | 2 |
+| yeast | 369 | 92,034 | 249 |
+| nell_sports | 394 | 87,301 | 222 |
+| nell_finances | 774 | 528,864 | 683 |
+
+The generated negatives are produced by a deterministic function of (dataset, R, seed),
+with tests that pin down this rule; generated folds are an output, not a source.
+
+## Data corrections
+
+- **`nell_finances` facts contain the answer:** `economicsectorcompany(sector,company)` is
+  the inverse of the target (see [datasets/README.md](datasets/README.md#known-caveats)).
+  It is removed from the facts and modes when `nell_finances` is the target. **Open:**
+  whether to remove it also when `nell_finances` is a source.
+- **Recursion.** `twitter`, `yeast` and the NELL datasets use a `recursion_<target>` copy
+  of the positives as facts, but the hub's methods differ on which datasets get it
+  (TreeBoostler, TransBoostler and SMART-TL: `twitter` and `yeast`; UTIL-BRDN and Silva
+  (2026): also the NELL datasets). **Open:** one choice for every method, and a check of
+  whether the copy made on a test fold lets a model read the test labels.
+
+## Learning settings
+
+RDN-B as in all the original works: 10 trees, at most 8 leaves, 2 literals per node,
+depth 3, initial score −1.8, 2 negatives per positive in training. Each method keeps
+its own settings otherwise (mappings, revision, selection), as documented on its page.
+Every run is seeded, and the engine is deterministic for a given seed.
+
+The target-only baseline is RDN-B trained on the target fold alone, under the same
+protocol.
+
+## Metrics
+
+Per test set: AUC-ROC, AUC-PR, CLL, precision, recall and F1. AUC-PR depends on the
+proportion of positives, so every result records R and the actual ratio of its test set.
+AUC-ROC does not depend on it.
+
+## Seeds
+
+**Open.** The seed chooses the sampled negatives, the engine's sampling in training, the
+source negatives of UTIL-BRDN and Silva (2026) and, if kept, the validation fold of Silva
+(2026). The number of seeds will be set by a pilot: about 10 seeds on a few
+configurations, measuring the spread of AUC-PR across seeds against the differences
+between methods. It waits for the decisions on the folds and the negatives, which change
+what the seed draws.
+
+## Statistical comparison
+
+The unit of comparison is the pair: the mean over folds and seeds of each method on each
+pair. Results across folds are not independent (each fold is in the test set of the other
+iterations), so no test treats folds as independent samples. Methods are compared over
+the pairs with the Friedman test and the Nemenyi post-hoc test, or the Wilcoxon
+signed-rank test for two methods (Demšar, 2006). With 8 pairs these tests have little
+power, which the results must state.
+
+## Running it
+
+Each run is one job: method, pair, training fold and seed. Each job writes its results
+to its own file, so that a batch can be resumed and run on a cluster (see
+[cluster/README.md](cluster/README.md)).

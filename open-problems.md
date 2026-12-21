@@ -214,4 +214,5 @@ dissertation.
 
 - **Known:** in the multi-mapping code, one validation split is shared per training fold,
   while the dissertation describes a validation fold redrawn per run.
-- **Idea:** fix one protocol in code and document it here.
+- **Idea:** fix one protocol in code. The draft is [protocol.md](protocol.md), with its open
+  decisions marked.

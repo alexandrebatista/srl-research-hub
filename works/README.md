@@ -62,7 +62,8 @@ What this changes:
   different numbers of configurations.
 - **No work has re-run the others.** Every cross-work comparison so far uses the numbers
   reported in the original papers. Running all methods under one protocol is listed in
-  [open problems](../open-problems.md#shared-benchmarks-and-protocol).
+  [open problems](../open-problems.md#shared-benchmarks-and-protocol); the hub's
+  [shared experiment protocol](../protocol.md) (a draft) defines that setup.
 
 Source: Thais Luca's D.Sc. thesis (Section 6.2), Pereira (2024, Chapter 5) and Silva
 (2026, Sections 5.2, 5.3 and 5.8).
