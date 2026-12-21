@@ -32,7 +32,9 @@ source domain to transfer from (Luca 2026, SMART-TL). See [the group's work](wor
 
 The two families were evaluated under different experimental setups, so their published
 numbers cannot be compared directly: see
-[Comparing results across works](works/README.md#comparing-results-across-works).
+[Comparing results across works](works/README.md#comparing-results-across-works). The
+[shared experiment protocol](protocol.md) (a draft) defines how the hub runs them all under
+one setup.
 
 ## Where to start
 
@@ -44,6 +46,7 @@ numbers cannot be compared directly: see
 | see where the raw data comes from and how the folds were built | [datasets/raw/README.md](datasets/raw/README.md) |
 | find the vocabulary mappings between datasets | [mappings/README.md](mappings/README.md) |
 | run the methods from Python | [The srltransfer library](#the-srltransfer-library) |
+| compare methods under one setup | [protocol.md](protocol.md) |
 | find the code of each work | [repositories.md](repositories.md) |
 | find what to read | [literature/reading-list.md](literature/reading-list.md) |
 | pick a research question | [open-problems.md](open-problems.md) |

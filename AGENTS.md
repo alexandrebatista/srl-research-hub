@@ -18,6 +18,7 @@ This repository is documentation. Read only the file that answers the question.
 | The engine jars: source commits and how to rebuild them | `src/srltransfer/jars/README.md` |
 | The word vectors TransBoostler maps with, and how to rebuild them | `embeddings/README.md` |
 | Running the library on an HTCondor cluster | `cluster/README.md` |
+| The shared experiment protocol: pairs, folds, negatives, metrics, open decisions | `protocol.md` |
 | References (BibTeX) | `literature/references.bib` |
 | How to contribute or onboard | `CONTRIBUTING.md`, `ONBOARDING.md` |
 
