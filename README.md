@@ -88,6 +88,9 @@ python -m venv .venv && .venv/bin/pip install -e ".[test]"
 .venv/bin/pytest
 ```
 
+To run it on an HTCondor cluster, with no root access or a different Python, see
+[cluster/README.md](cluster/README.md).
+
 The engines are three BoostSRL builds kept in `src/srltransfer/jars/` (see its
 [README](src/srltransfer/jars/README.md)): one for the instance-based methods, one with
 the transfer and revision options of Santos (2019), for TreeBoostler, and Luca's port of

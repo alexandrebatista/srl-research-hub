@@ -1,0 +1,60 @@
+# Running the hub on an HTCondor cluster
+
+The library needs Python 3.10+ and Java 11+, nothing else. Clusters often have an older
+Python, no Java, and no root access, and their execute nodes may not see the submit
+machine's files. These scripts build a self-contained environment once and send it,
+with the hub's code and data, to every job.
+
+| File | What it does |
+| --- | --- |
+| `setup_env.sh` | Builds, without root, three archives: Python 3.10 (micromamba and conda-forge, packed with conda-pack), a Java 17 runtime with only the modules the engine jars use (`jdeps` and `jlink`), and the hub's code; checks them by running `check_node.py` through `run_job.sh` |
+| `run_job.sh` | The job's executable: unpacks the archives in the job's scratch directory, runs `python <arguments>` with the hub importable and that Java first on the PATH, caps Java's heap, removes what it unpacked and the job's temporary files |
+| `job.sub` | Submit file: one job per line of `jobs.txt` |
+| `jobs.txt` | One line per job, the arguments of `python`; starts with the node check |
+| `check_node.py` | Trains a small RDN-B on imdb and writes `check-<host>.json`: shows that a node has working Python, Java, data and engine |
+
+## Setting up
+
+On the submit machine, from a clone of the hub:
+
+```bash
+cluster/setup_env.sh ~/srltransfer-cluster
+```
+
+It downloads micromamba (checked against a pinned SHA-256) and the packages into the
+given directory, about 0.9 GB with the package cache. micromamba also leaves a few
+small files in the home directory (`~/.conda/environments.txt`, `~/.mamba/`,
+`~/.cache/conda/`). The three archives together were about 70 MB on macOS (Python
+33 MB, Java 29 MB, code 7 MB); the script prints their sizes at the end, to check
+against the cluster's limits on transferred files. The code archive is the clone's
+HEAD; uncommitted changes are left out, and `code-commit.txt` records the commit.
+Re-run it after pulling new code.
+
+## Running jobs
+
+```bash
+cd ~/srltransfer-cluster && condor_submit job.sub
+```
+
+Start with the node check alone (the `jobs.txt` that setup writes). Each job sends back
+`check-<host>.json`; `logs/` holds each job's output and errors. Then replace the lines
+of `jobs.txt` with real jobs, one per line: a script of the hub, by its path in the
+repository, and its arguments, such as `cluster/check_node.py`. Keep the arguments
+free of spaces and quotes, which HTCondor splits and passes in its own way. A job
+script should write its results as files in the current directory: HTCondor sends
+those back, while `run_job.sh` removes the unpacked environment and code. Scripts run
+from the code archive, so commit them and re-run the setup before submitting.
+
+## Memory
+
+Set `memory_mb` in `job.sub` to the peak memory of one job, measured on a few jobs
+first. HTCondor reserves that much, and `run_job.sh` caps Java's heap at three quarters
+of it, so a job that needs more fails with an out-of-memory error instead of making the
+node swap. Without the cap, Java sizes its heap from the whole machine's memory.
+
+## To confirm on a new cluster
+
+- Whether the nodes share a file system with the submit machine: if they do, jobs could
+  read the environment in place instead of receiving it.
+- The limits on transferred files, per file and per job.
+- Whether the nodes reach the internet: the setup downloads, the jobs never do.

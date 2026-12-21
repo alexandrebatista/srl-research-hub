@@ -17,6 +17,7 @@ This repository is documentation. Read only the file that answers the question.
 | The `srltransfer` Python library: modules and usage | `README.md` (section The srltransfer library), then `src/srltransfer/*.py` |
 | The engine jars: source commits and how to rebuild them | `src/srltransfer/jars/README.md` |
 | The word vectors TransBoostler maps with, and how to rebuild them | `embeddings/README.md` |
+| Running the library on an HTCondor cluster | `cluster/README.md` |
 | References (BibTeX) | `literature/references.bib` |
 | How to contribute or onboard | `CONTRIBUTING.md`, `ONBOARDING.md` |
 
