@@ -18,6 +18,7 @@ JOBS = ROOT / "experiments" / "recursion_leak.jobs"
 
 needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
 
+sys.path.insert(0, str(SCRIPT.parent))  # as when the script runs: it imports records.py
 spec = importlib.util.spec_from_file_location("recursion_leak", SCRIPT)
 recursion_leak = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(recursion_leak)

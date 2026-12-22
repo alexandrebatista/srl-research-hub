@@ -32,17 +32,12 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
-import os
-import platform
 import re
-import resource
-import signal
-import sys
 import tempfile
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
+from records import engine_peak_mb, environment, failure, save, size, time_limit
 from srltransfer import RDNBoost, list_folds, load_fold, with_recursion
 from srltransfer.data import Fold, _predicate, merge_folds
 
@@ -103,14 +98,6 @@ def variants(train: Fold, test: Fold) -> dict[str, tuple[Fold, Fold]]:
     }
 
 
-def save(result: dict, path: Path) -> None:
-    """Write ``result`` to ``path`` in one step, so the file is never half written."""
-    result["updated"] = _now()
-    partial = path.with_suffix(".part")
-    partial.write_text(json.dumps(result, indent=1) + "\n")
-    os.replace(partial, path)
-
-
 def measure(dataset: str, train_fold: int, seed: int, n_trees: int, work_dir: Path, path: Path) -> dict:
     """Run the job, writing to ``path`` after each model and each variant."""
     folds = list_folds(dataset)
@@ -125,13 +112,9 @@ def measure(dataset: str, train_fold: int, seed: int, n_trees: int, work_dir: Pa
         "train_fold": train_fold,
         "test_folds": test_folds,
         "seed": seed,
-        "train_size": _size(train),
-        "test_size": _size(test),
-        "commit": os.environ.get("SRLTRANSFER_COMMIT"),  # set by cluster/run_job.sh
-        "host": platform.node(),
-        "python": platform.python_version(),
-        "memory_limit_mb": os.environ.get("SRLTRANSFER_MEMORY_MB"),
-        "started": _now(),
+        "train_size": size(train),
+        "test_size": size(test),
+        **environment(),
         "models": {},
         "variants": {},
     }
@@ -152,7 +135,7 @@ def measure(dataset: str, train_fold: int, seed: int, n_trees: int, work_dir: Pa
                     "trees": model.trees,
                 }
                 models[key] = model
-                result["engine_peak_mb"] = _engine_peak_mb()
+                result["engine_peak_mb"] = engine_peak_mb()
                 save(result, path)
             start = time.monotonic()
             evaluation = models[key].evaluate(test_set)
@@ -164,36 +147,15 @@ def measure(dataset: str, train_fold: int, seed: int, n_trees: int, work_dir: Pa
                 "predictions": [[e, 1, scores[e]] for e in test_set.pos]
                 + [[e, 0, scores[e]] for e in test_set.neg],
             }
-            result["engine_peak_mb"] = _engine_peak_mb()
+            result["engine_peak_mb"] = engine_peak_mb()
             save(result, path)
     except Exception as error:
-        result["status"] = "failed"
-        result["error"] = f"{type(error).__name__}: {error}"
-        logs = sorted(work_dir.glob("*/*.log"), key=lambda log: log.stat().st_mtime)
-        result["engine_log_tail"] = logs[-1].read_text()[-4000:] if logs else ""
+        result |= failure(error, work_dir)
         save(result, path)
         raise
     result["status"] = "done"
     save(result, path)
     return result
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
-def _size(fold: Fold) -> dict[str, int]:
-    return {"pos": len(fold.pos), "neg": len(fold.neg), "facts": len(fold.facts)}
-
-
-def _engine_peak_mb() -> float:
-    """Peak resident memory of the largest engine process so far."""
-    peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
-    return round(peak / (1024**2 if sys.platform == "darwin" else 1024), 1)  # bytes on macOS, else KB
-
-
-def _time_is_up(signum, frame):
-    raise TimeoutError("the job reached its time limit (--max-hours)")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -205,13 +167,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-hours", type=float, default=12, help="stop, keeping what was measured (default: 12)")
     args = parser.parse_args(argv)
     path = Path(f"recursion-leak-{args.dataset}-fold{args.train_fold:02d}-seed{args.seed}.json")
-    signal.signal(signal.SIGALRM, _time_is_up)
-    signal.setitimer(signal.ITIMER_REAL, args.max_hours * 3600)
-    try:
-        with tempfile.TemporaryDirectory(prefix="recursion-leak-") as work_dir:
-            result = measure(args.dataset, args.train_fold, args.seed, args.trees, Path(work_dir), path)
-    finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
+    with time_limit(args.max_hours), tempfile.TemporaryDirectory(prefix="recursion-leak-") as work_dir:
+        result = measure(args.dataset, args.train_fold, args.seed, args.trees, Path(work_dir), path)
     print(json.dumps({name: record["metrics"] for name, record in result["variants"].items()}))
 
 
