@@ -60,6 +60,23 @@ class GflFoldResult:
     evaluation: Evaluation
 
 
+@dataclass(frozen=True)
+class Selection:
+    """What the selector did on one target fold.
+
+    ``confidence`` is the scorer's AUC-PR (``None`` when no scorer ran), ``pool_pos`` and
+    ``pool_neg`` count the translated source examples, and ``kept`` how many were kept of
+    each mapping, in the order given. ``kept_by_order`` counts those that tie in score with
+    an example left out: the order of the mappings chose them, not the scorer.
+    """
+
+    confidence: float | None
+    pool_pos: int
+    pool_neg: int
+    kept: list[int]
+    kept_by_order: int
+
+
 def gfl_weight(c: float, confidence: float, gamma: float) -> float:
     """GFL weight of an example whose label the scorer predicts with probability ``c``.
 
@@ -168,43 +185,13 @@ def gfl_multi_mapping(
         ))
 
     rng = random.Random(seed)
-    use_scorer = weighted or (beta < 1 and len(mappings) > 1)
     results = []
     for i, train in folds.items():
         validation = rng.choice([j for j in folds if j != i])
-        fold_dir = Path(work_dir) / f"fold{i:02d}" if work_dir else None
-
-        scored = [s for s in sources if s.pos and s.neg]
-        scorer_auc_pr = None
-        if use_scorer:
-            scorer = RDNBoost(
-                n_trees=n_trees, log_prior=log_prior, seed=seed,
-                work_dir=fold_dir / "scorer" if fold_dir else None,
-            )
-            scorer.fit(_without_target_facts(train))
-            scorer_auc_pr = min(max(scorer.evaluate(folds[validation]).auc_pr, 0.0), 1.0)
-            scores = [_label_probabilities(s, scorer.evaluate(s).probabilities) for s in scored]
-        else:
-            scores = [{lit: (True, 0.5) for lit in s.pos} | {lit: (False, 0.5) for lit in s.neg}
-                      for s in scored]
-        chosen = select_source(
-            scores,
-            confidence=scorer_auc_pr if scorer_auc_pr is not None else 0.0,
-            gamma=gamma,
-            beta=beta,
-            target_counts=(len(train.pos), len(train.neg)),
-        )
-
-        source = _transfer_fold(scored, chosen, recursion) if chosen else None
-        model_train = with_recursion(train) if recursion else train
-        model = RDNBoost(
-            n_trees=n_trees, log_prior=log_prior, seed=seed,
-            work_dir=fold_dir / "model" if fold_dir else None,
-        )
-        model.fit(
-            model_train,
-            source,
-            example_weights={lit: w for lit, (_, w) in chosen.items()} if weighted else None,
+        model, selection = fit_with_selection(
+            train, sources, folds[validation], beta=beta, gamma=gamma, weighted=weighted,
+            recursion=recursion, n_trees=n_trees, log_prior=log_prior, seed=seed,
+            work_dir=Path(work_dir) / f"fold{i:02d}" if work_dir else None,
         )
         test = merge_folds([f for j, f in folds.items() if j not in (i, validation)])
         if recursion:
@@ -212,13 +199,81 @@ def gfl_multi_mapping(
         results.append(GflFoldResult(
             train_fold=i,
             validation_fold=validation,
-            scorer_auc_pr=scorer_auc_pr,
-            pool_pos=len({lit for s in scored for lit in s.pos}),
-            pool_neg=len({lit for s in scored for lit in s.neg}),
-            selected=len(chosen),
+            scorer_auc_pr=selection.confidence,
+            pool_pos=selection.pool_pos,
+            pool_neg=selection.pool_neg,
+            selected=sum(selection.kept),
             evaluation=model.evaluate(test),
         ))
     return results
+
+
+def fit_with_selection(
+    train: Fold,
+    sources: list[Fold],
+    confidence_fold: Fold,
+    *,
+    beta: float,
+    gamma: float,
+    weighted: bool,
+    recursion: bool,
+    n_trees: int,
+    log_prior: float,
+    seed: int | None,
+    work_dir: Path | None,
+) -> tuple[RDNBoost, Selection]:
+    """Steps 1 to 4 of the method (see the module docstring) on one target fold.
+
+    ``sources`` has one translated source fold per mapping, without recursion, and the
+    scorer's confidence is its AUC-PR on ``confidence_fold``.
+    """
+    scored = [k for k, s in enumerate(sources) if s.pos and s.neg]
+    folds = [sources[k] for k in scored]
+    confidence = None
+    if weighted or (beta < 1 and len(sources) > 1):
+        scorer = RDNBoost(
+            n_trees=n_trees, log_prior=log_prior, seed=seed,
+            work_dir=work_dir / "scorer" if work_dir else None,
+        )
+        scorer.fit(_without_target_facts(train))
+        confidence = min(max(scorer.evaluate(confidence_fold).auc_pr, 0.0), 1.0)
+        scores = [_label_probabilities(s, scorer.evaluate(s).probabilities) for s in folds]
+    else:
+        scores = [{lit: (True, 0.5) for lit in s.pos} | {lit: (False, 0.5) for lit in s.neg}
+                  for s in folds]
+    chosen = select_source(
+        scores,
+        confidence=confidence if confidence is not None else 0.0,
+        gamma=gamma,
+        beta=beta,
+        target_counts=(len(train.pos), len(train.neg)),
+    )
+    model = RDNBoost(
+        n_trees=n_trees, log_prior=log_prior, seed=seed,
+        work_dir=work_dir / "model" if work_dir else None,
+    )
+    model.fit(
+        with_recursion(train) if recursion else train,
+        _transfer_fold(folds, chosen, recursion) if chosen else None,
+        example_weights={lit: w for lit, (_, w) in chosen.items()} if weighted else None,
+    )
+    kept = [0] * len(sources)
+    for index, _ in chosen.values():
+        kept[scored[index]] += 1
+    return model, Selection(
+        confidence=confidence,
+        pool_pos=len({lit for s in folds for lit in s.pos}),
+        pool_neg=len({lit for s in folds for lit in s.neg}),
+        kept=kept,
+        kept_by_order=_kept_by_order(scores, chosen),
+    )
+
+
+def _kept_by_order(scores: list[dict[str, tuple[bool, float]]], chosen: dict) -> int:
+    """How many of the ``chosen`` have the same class and score as an example left out."""
+    pool = {lit: score for mapping_scores in scores for lit, score in mapping_scores.items()}
+    left_out = {score for lit, score in pool.items() if lit not in chosen}
+    return sum(pool[lit] in left_out for lit in chosen)
 
 
 def _without_target_facts(fold: Fold) -> Fold:

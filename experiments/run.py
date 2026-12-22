@@ -92,6 +92,7 @@ def main(argv: list[str] | None = None) -> None:
                 "test_ratio": len(run.test.neg) / len(run.test.pos),
                 "metrics": metrics(run.evaluation),
                 "before_revision": metrics(run.before_revision) if run.before_revision else None,
+                "selection": dataclasses.asdict(run.selection) if run.selection else None,
                 "trees": run.trees,
                 "predictions": [[e, 1, scores[e]] for e in run.test.pos]
                 + [[e, 0, scores[e]] for e in run.test.neg],

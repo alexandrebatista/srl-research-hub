@@ -86,6 +86,31 @@ The same check with `gfl_multi_mapping` (Twitter → Yeast, mappings 10–14, se
 0.801 / 0.873. Runs with the same seed repeat exactly; to compare methods, run several
 seeds and pair the results by seed.
 
+**Ties in the selector's score decide much of the selection.** The boosted trees give few
+distinct probabilities, and `select_source`, like the dissertation's code, breaks ties by
+the order of the mappings. With the dissertation's settings (training fold 0, five
+mappings, one seed), of the examples that `gfl_multi_mapping`'s selector kept:
+
+| Scenario | Distinct scores (positives / negatives) | Kept | Kept by the order, not the score |
+| --- | --: | --: | --: |
+| IMDB → UW-CSE | 1 / 1 | 1,217 | 100% |
+| UW-CSE → IMDB | 1 / 1 | 380 | 100% |
+| Cora → IMDB | 1 / 1 | 4,857 | 100% |
+| IMDB → Cora | 1 / 2 | 786 | 99% |
+| NELL Sports → NELL Finances | 1 / 1 | 4,059 | 100% |
+| NELL Finances → NELL Sports | 5 / 6 | 1,914 | 93% |
+| Twitter → Yeast | 28 / 27 | 2,158 | 96% |
+
+- **Why:** the selector's trees test relations together, such as `student(A), professor(B)`
+  at the root for UW-CSE. When a translated source satisfies none of the tests, all its
+  examples end in the same leaf and get the same score.
+- **Consequence:** in the 100% rows the cut keeps the first mappings of the list, not the
+  hardest examples.
+- **Effect on AUC-PR:** breaking the ties at random instead (three draws, five runs over
+  three scenarios) gave higher values in some runs and lower in others, so no tie rule is
+  better on this evidence.
+- This was measured with this library; the dissertation's own pipeline was not rerun.
+
 ## Future work
 
 From Sections 6.3 (future work) and 5.9 (limitations) of the dissertation. Each item is also

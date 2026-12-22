@@ -3,7 +3,9 @@ import shutil
 
 import pytest
 
-from srltransfer import gfl_multi_mapping, gfl_weight, list_folds, load_fold, load_mappings, select_source
+from srltransfer import Evaluation, Fold, RDNBoost, gfl_multi_mapping, gfl_weight, list_folds, load_fold, load_mappings, select_source
+
+from srltransfer.gfl import fit_with_selection
 
 needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
 
@@ -139,3 +141,41 @@ def test_each_mapping_gets_its_own_constants(tmp_path):
     for m in mappings:
         assert f"({m.id}_" in pos
     assert "advisedby(source" not in pos
+
+
+@pytest.mark.parametrize("gamma", [0.2, 0.5, 1.0, 5.0])
+@pytest.mark.parametrize("confidence", [0.1, 0.9])
+def test_neither_the_confidence_nor_gamma_changes_what_is_kept(gamma, confidence):
+    # The weight only falls as c grows, so the ranking is the ranking of c, unless the
+    # confidence is so close to 1 that weights reach the floor.
+    scores = [_scores("a", [0.95, 0.4, 0.7, 0.2], [0.1, 0.8]), _scores("b", [0.3, 0.6, 0.9, 0.5], [0.5, 0.9])]
+
+    chosen = select_source(scores, confidence=confidence, gamma=gamma, beta=0.25, target_counts=(10, 20))
+
+    assert set(chosen) == {"p(a3).", "p(b0).", "p(an0)."}
+
+
+def test_counts_what_the_order_chose_instead_of_the_score(monkeypatch):
+    fold = load_fold("uwcse", 0)
+
+    def mapping(name):
+        literals = [f"advisedby({name}{i},x)." for i in range(8)]
+        return Fold("imdb", "advisedby", literals[:4], literals[4:], [], fold.modes)
+
+    a, b = mapping("a"), mapping("b")
+    # One positive of b is the worst predicted (kept by its score); all else ties.
+    p_true = {b.pos[3]: 0.1}
+    monkeypatch.setattr(RDNBoost, "fit", lambda self, *args, **kwargs: self)
+    monkeypatch.setattr(RDNBoost, "evaluate", lambda self, test: Evaluation(
+        0.7, 0.5, -1.0, 0.5, 0.5, 0.5, 0.5, {lit: p_true.get(lit, 0.5) for lit in test.pos + test.neg}
+    ))
+
+    _, selection = fit_with_selection(
+        fold, [a, b], fold, beta=0.25, gamma=0.5, weighted=False, recursion=False, n_trees=1,
+        log_prior=-1.8, seed=1, work_dir=None,
+    )
+
+    assert selection.confidence == 0.7
+    assert (selection.pool_pos, selection.pool_neg) == (8, 8)
+    assert selection.kept == [3, 1]
+    assert selection.kept_by_order == 3

@@ -1,9 +1,10 @@
 import itertools
+import math
 import shutil
 
 import pytest
 
-from srltransfer import closed_world_folds, experiment, list_folds, load_fold, load_mappings
+from srltransfer import RDNBoost, closed_world_folds, experiment, list_folds, load_fold, load_mappings
 from srltransfer.data import merge_folds
 
 needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
@@ -91,6 +92,7 @@ def test_a_ratio_must_be_positive():
 @needs_java
 @pytest.mark.parametrize("method, source", [
     ("rdnb", None), ("treeboostler", "imdb"), ("transboostler", "imdb"), ("utilbrdn", "imdb"),
+    ("gfl", "imdb"),
 ])
 def test_every_method_trains_on_one_fold_and_is_tested_on_the_same_examples(tmp_path, method, source):
     result = experiment(method, "uwcse", source, train_fold=2, seed=1, ratio=3, n_trees=1, work_dir=tmp_path)
@@ -103,11 +105,13 @@ def test_every_method_trains_on_one_fold_and_is_tested_on_the_same_examples(tmp_
     assert 0 <= result.evaluation.auc_pr <= 1
     assert len(result.trees) == 1 and "advisedby(" in result.trees[0]
     assert (result.before_revision is not None) == (method in ("treeboostler", "transboostler"))
+    assert (result.selection is not None) == (method == "gfl")
 
 
 @needs_java
 @pytest.mark.parametrize("method, source", [
     ("rdnb", None), ("treeboostler", "yeast"), ("transboostler", "yeast"), ("utilbrdn", "yeast"),
+    ("gfl", "yeast"),
 ])
 @pytest.mark.parametrize("recursion", [False, True])
 def test_recursion_is_the_same_choice_for_every_method(tmp_path, method, source, recursion):
@@ -134,6 +138,22 @@ def test_utilbrdn_learns_from_the_source_by_the_same_negatives_rule(tmp_path):
     assert lines["pos"]
     assert len(lines["neg"]) == 3 * len(lines["pos"])
     assert not {x for x in lines["pos"]} & {x for x in lines["neg"]}
+
+
+@needs_java
+def test_gfl_measures_its_confidence_on_the_training_fold_and_keeps_a_quarter(tmp_path):
+    result = experiment("gfl", "uwcse", "imdb", train_fold=0, seed=1, ratio=3, n_trees=1, work_dir=tmp_path)
+
+    # The scorer's three tests use the same directory: the log keeps the last, so ask it again.
+    trees = [p.read_text() for p in (tmp_path / "scorer").rglob("advisedbyTree0.tree")]
+    scorer = RDNBoost(n_trees=1, log_prior=-1.8, seed=1).fit(result.train)
+    assert scorer.trees == trees
+    assert result.selection.confidence == scorer.evaluate(result.train).auc_pr
+    pool = result.selection.pool_pos, result.selection.pool_neg
+    assert sum(result.selection.kept) == sum(math.ceil(n / 4) for n in pool)
+    assert len(result.selection.kept) == len(load_mappings("imdb", "uwcse"))
+    source = (tmp_path / "model" / "train" / "train_pos.txt").read_text()
+    assert "sourceDomain" in source and "(20_" in source
 
 
 @needs_java

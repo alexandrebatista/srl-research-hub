@@ -183,7 +183,9 @@ dissertation.
 - **Idea:** evaluate the selector without holding out a target fold.
 - **Known:** the method needs one target fold for validation, so it tests on F−2 folds
   instead of F−1 and needs targets with at least three folds. This excluded yeast → twitter,
-  since twitter has two folds.
+  since twitter has two folds. Without the weights the validation is not needed: the
+  confidence does not change which examples are kept (see
+  [protocol.md](protocol.md#folds)). With the weights applied the question stays open.
 
 ### When the baseline is already strong
 
