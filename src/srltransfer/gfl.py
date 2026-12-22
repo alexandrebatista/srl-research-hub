@@ -66,15 +66,15 @@ class Selection:
 
     ``confidence`` is the scorer's AUC-PR (``None`` when no scorer ran), ``pool_pos`` and
     ``pool_neg`` count the translated source examples, and ``kept`` how many were kept of
-    each mapping, in the order given. ``kept_by_order`` counts those that tie in score with
-    an example left out: the order of the mappings chose them, not the scorer.
+    each mapping, in the order given. ``kept_by_tie`` counts those that tie in score with
+    an example left out: the tie rule chose them, not the scorer.
     """
 
     confidence: float | None
     pool_pos: int
     pool_neg: int
     kept: list[int]
-    kept_by_order: int
+    kept_by_tie: int
 
 
 def gfl_weight(c: float, confidence: float, gamma: float) -> float:
@@ -97,13 +97,14 @@ def select_source(
     gamma: float,
     beta: float,
     target_counts: tuple[int, int],
+    tie_seed: int | None = None,
 ) -> dict[str, tuple[int, float]]:
     """Pick the source examples to transfer and give each its final weight.
 
     ``scores`` has one entry per mapping, mapping each translated example to (is
     positive, probability the scorer gives its label). With more than one mapping only
     the ``ceil(beta * n)`` heaviest positives and negatives are kept; ties keep the
-    order the examples came in. An example that two mappings produce is counted once,
+    order the examples came in, or are drawn at random with ``tie_seed`` if it is given. An example that two mappings produce is counted once,
     with the last mapping's score. Each kept weight is then scaled so that one mapping's
     weights of one class sum to ``(1 - confidence / 2)`` times the target's count of that
     class (``target_counts`` = positives, negatives), with a floor of 0.001.
@@ -116,10 +117,13 @@ def select_source(
             pools[positive][literal] = (index, gfl_weight(c, confidence, gamma))
 
     kept = []
+    rng = random.Random(tie_seed)
     for positive in (True, False):
         pool = pools[positive]
         chosen = list(pool)
         if len(scores) > 1:
+            if tie_seed is not None:
+                rng.shuffle(chosen)  # the sort below keeps this order among equal weights
             k = math.ceil(len(pool) * beta)
             chosen = sorted(chosen, key=lambda lit: pool[lit][1], reverse=True)[:k]
         kept.append((positive, chosen))
@@ -221,11 +225,13 @@ def fit_with_selection(
     log_prior: float,
     seed: int | None,
     work_dir: Path | None,
+    tie_seed: int | None = None,
 ) -> tuple[RDNBoost, Selection]:
     """Steps 1 to 4 of the method (see the module docstring) on one target fold.
 
     ``sources`` has one translated source fold per mapping, without recursion, and the
-    scorer's confidence is its AUC-PR on ``confidence_fold``.
+    scorer's confidence is its AUC-PR on ``confidence_fold``. ``tie_seed`` is
+    ``select_source``'s.
     """
     scored = [k for k, s in enumerate(sources) if s.pos and s.neg]
     folds = [sources[k] for k in scored]
@@ -247,6 +253,7 @@ def fit_with_selection(
         gamma=gamma,
         beta=beta,
         target_counts=(len(train.pos), len(train.neg)),
+        tie_seed=tie_seed,
     )
     model = RDNBoost(
         n_trees=n_trees, log_prior=log_prior, seed=seed,
@@ -265,11 +272,11 @@ def fit_with_selection(
         pool_pos=len({lit for s in folds for lit in s.pos}),
         pool_neg=len({lit for s in folds for lit in s.neg}),
         kept=kept,
-        kept_by_order=_kept_by_order(scores, chosen),
+        kept_by_tie=_kept_by_tie(scores, chosen),
     )
 
 
-def _kept_by_order(scores: list[dict[str, tuple[bool, float]]], chosen: dict) -> int:
+def _kept_by_tie(scores: list[dict[str, tuple[bool, float]]], chosen: dict) -> int:
     """How many of the ``chosen`` have the same class and score as an example left out."""
     pool = {lit: score for mapping_scores in scores for lit, score in mapping_scores.items()}
     left_out = {score for lit, score in pool.items() if lit not in chosen}

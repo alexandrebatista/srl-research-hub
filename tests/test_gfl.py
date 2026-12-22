@@ -5,6 +5,7 @@ import pytest
 
 from srltransfer import Evaluation, Fold, RDNBoost, gfl_multi_mapping, gfl_weight, list_folds, load_fold, load_mappings, select_source
 
+from srltransfer import gfl
 from srltransfer.gfl import fit_with_selection
 
 needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
@@ -143,6 +144,16 @@ def test_each_mapping_gets_its_own_constants(tmp_path):
     assert "advisedby(source" not in pos
 
 
+@needs_java
+def test_the_original_setup_breaks_ties_by_the_order_of_the_mappings(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(gfl, "select_source", lambda *args, **kwargs: seen.append(kwargs) or select_source(*args, **kwargs))
+
+    gfl_multi_mapping("uwcse", load_mappings("imdb", "uwcse")[:2], n_trees=1, seed=1, work_dir=tmp_path)
+
+    assert seen and all(call["tie_seed"] is None for call in seen)
+
+
 @pytest.mark.parametrize("gamma", [0.2, 0.5, 1.0, 5.0])
 @pytest.mark.parametrize("confidence", [0.1, 0.9])
 def test_neither_the_confidence_nor_gamma_changes_what_is_kept(gamma, confidence):
@@ -155,7 +166,7 @@ def test_neither_the_confidence_nor_gamma_changes_what_is_kept(gamma, confidence
     assert set(chosen) == {"p(a3).", "p(b0).", "p(an0)."}
 
 
-def test_counts_what_the_order_chose_instead_of_the_score(monkeypatch):
+def test_counts_what_the_tie_rule_chose_instead_of_the_score(monkeypatch):
     fold = load_fold("uwcse", 0)
 
     def mapping(name):
@@ -178,4 +189,19 @@ def test_counts_what_the_order_chose_instead_of_the_score(monkeypatch):
     assert selection.confidence == 0.7
     assert (selection.pool_pos, selection.pool_neg) == (8, 8)
     assert selection.kept == [3, 1]
-    assert selection.kept_by_order == 3
+    assert selection.kept_by_tie == 3
+
+
+def test_a_tie_seed_draws_only_among_ties():
+    # Per class: one clear winner, then 20 ties for the 4 places left.
+    scores = [_scores("a", [0.1] + [0.5] * 9, [0.9] * 10), _scores("b", [0.5] * 10, [0.2] + [0.9] * 9)]
+
+    def kept(tie_seed):
+        return set(select_source(scores, confidence=0.8, gamma=0.5, beta=0.25, target_counts=(10, 20), tie_seed=tie_seed))
+
+    draws = [kept(seed) for seed in range(20)]
+    assert all({"p(a0).", "p(bn0)."} <= draw and len(draw) == 10 for draw in draws)
+    assert kept(3) == draws[3]
+    assert len({frozenset(draw) for draw in draws}) > 10
+    positives = [lit for draw in draws for lit in draw - {"p(a0)."} if "n" not in lit]
+    assert 20 < sum("(b" in lit for lit in positives) < 60  # 80 places, half of the pool in each mapping

@@ -80,9 +80,10 @@ def experiment(
     NELL datasets get their ``recursion_<target>`` facts, on the test folds too: the
     neighbours' test labels are then known to the model. ``mapping`` (by default the
     first stored one for the pair) and the alphas belong to ``utilbrdn``. ``gfl`` uses all
-    the stored mappings of the pair and the settings Silva (2026) ran, except that the
-    selector's confidence is measured on the training fold (``protocol.md``, Folds).
-    ``seed`` fixes the negatives and the engine. Files go to ``work_dir``, a temporary directory by default.
+    the stored mappings of the pair and the settings Silva (2026) ran, with two
+    differences (``protocol.md``): the selector's confidence is measured on the training
+    fold, and ties in its score are drawn at random. ``seed`` fixes the negatives, those
+    ties and the engine. Files go to ``work_dir``, a temporary directory by default.
     """
     if method not in METHODS:
         raise ValueError(f"unknown method {method!r}; known: {', '.join(METHODS)}")
@@ -128,7 +129,7 @@ def experiment(
         model, selection = fit_with_selection(
             train, sources, train, beta=GFL_BETA, gamma=GFL_GAMMA, weighted=False,
             recursion=recursion and target in RECURSIVE, n_trees=n_trees, log_prior=LOG_PRIOR,
-            seed=seed, work_dir=work_dir,
+            seed=seed, work_dir=work_dir, tie_seed=seed,
         )
         return ExperimentResult(train, test, model.evaluate(test), model.trees, selection=selection)
 

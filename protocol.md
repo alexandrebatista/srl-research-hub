@@ -199,8 +199,11 @@ setup of the original work instead.
 
 - **Silva (2026)**, `gfl`, uses all the stored mappings of the pair, keeps 25% of the
   translated examples and does not apply the weights, as it ran. The result's `selection`
-  says how many examples each mapping kept and how many were chosen by the order of the
-  mappings instead of the score (see [its page](works/multi-mapping-gfl.md#running-it)).
+  says how many examples each mapping kept and how many the tie rule chose instead of the
+  score. **Ties are drawn at random with the seed (decided 2026-12-22)**, unlike the
+  original, which keeps the first mappings of the list: that order is arbitrary, and ties
+  decide much of the selection (see [its page](works/multi-mapping-gfl.md#running-it)).
+  When every score ties, the selection is a random 25% sample of the translated examples.
 - **SMART-TL** chooses a source and trains no model, so it is not in `experiment()`.
 - **UTIL-BRDN** needs a mapping and three alphas. The defaults are the pair's first stored
   mapping and 1 / 1 / 1. **Open:** how to choose them without looking at the test folds.

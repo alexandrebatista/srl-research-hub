@@ -168,7 +168,9 @@ def test_gfl_measures_its_confidence_on_the_training_fold_and_keeps_a_quarter(tm
     assert result.selection.confidence == scorer.evaluate(result.train).auc_pr
     pool = result.selection.pool_pos, result.selection.pool_neg
     assert sum(result.selection.kept) == sum(math.ceil(n / 4) for n in pool)
+    # Its scorer gives almost every example the same score: every mapping gets a share.
     assert len(result.selection.kept) == len(load_mappings("imdb", "uwcse"))
+    assert result.selection.kept_by_tie > 0 and min(result.selection.kept) > 0
     source = (tmp_path / "model" / "train" / "train_pos.txt").read_text()
     assert "sourceDomain" in source and "(20_" in source
 

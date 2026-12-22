@@ -187,6 +187,14 @@ dissertation.
   γ = 0.5 the confidence did not change which examples were kept (see
   [protocol.md](protocol.md#folds)). With the weights applied the question stays open.
 
+### A selector that tells the translated examples apart
+
+- **Known:** the selector often gives the same score to most translated examples, since
+  its trees test relations that the translated source does not satisfy, so the tie rule
+  makes much of the selection ([measurement](works/multi-mapping-gfl.md#running-it)).
+- **Open:** a score that separates the examples, for example one learned from relations
+  that the mapping does translate.
+
 ### When the baseline is already strong
 
 - **Known:** when the Default baseline is already strong, as in imdb → cora and
