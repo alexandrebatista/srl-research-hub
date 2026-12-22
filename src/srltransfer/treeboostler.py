@@ -111,7 +111,8 @@ def map_and_revise(
     """TreeBoostler's pipeline with a given engine ``jar`` and ``-transfer`` file.
 
     Learns from ``source`` once, then trains on each of the target's ``folds`` in
-    ``train_folds`` (all by default) and tests on the others. ``transfer_file(source_fold, target_fold, source_trees)`` writes the engine's
+    ``train_folds`` (all by default) and tests on the others.
+    ``transfer_file(source_fold, target_fold, source_trees)`` writes the engine's
     ``-transfer`` lines; TransBoostler (Luca et al., 2021–2024) reuses the pipeline with
     its own mapping and engine.
     """
@@ -281,7 +282,8 @@ def _background(modes: list[str]) -> list[str]:
 
 
 def search_transfer_file(source: Fold, target: Fold, _trees: "_Trees") -> list[str]:
-    """TreeBoostler's mapping, searched by the engine. The engine's ``-transfer`` file: both signatures and the target mapping."""
+    """The ``-transfer`` file that lets the engine search the mapping, as TreeBoostler does:
+    both signatures and the target mapping."""
     def signatures(modes):
         return list(dict.fromkeys(re.sub(r"[+\-`#@\s]", "", m) for m in modes))
 

@@ -72,7 +72,8 @@ def transboostler(
 
 
 def embedding_transfer_file(source_fold: Fold, target_fold: Fold, trees: _Trees) -> list[str]:
-    """TransBoostler's mapping, by word vectors. The engine's ``-transfer`` file: each source predicate's target, then the settings."""
+    """The ``-transfer`` file with TransBoostler's mapping, by word vectors: each source
+    predicate's target, then the settings."""
     # The original keeps only each node's first predicate.
     firsts = [literals.split("(")[0].strip() for nodes in trees for literals in nodes.values()]
     sources = [_signature(source_fold.modes, name) for name in firsts if "recursion" not in name]
