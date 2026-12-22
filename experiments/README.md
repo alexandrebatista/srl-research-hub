@@ -42,7 +42,22 @@ cp experiments/recursion_leak.jobs ~/srltransfer-cluster/jobs.txt
 cd ~/srltransfer-cluster && condor_submit job.sub
 ```
 
-Each job writes `recursion-leak-<dataset>-fold<NN>-seed<S>.json`.
+Each job writes `recursion-leak-<dataset>-fold<NN>-seed<S>.json`, updated after each
+model and each variant:
+
+| Field | Content |
+| --- | --- |
+| `status`, `error`, `engine_log_tail` | `running`, `done` or `failed`; if it failed, why |
+| `variants.<name>.metrics` | AUC-PR, AUC-ROC, CLL, precision, recall, F1 and its threshold |
+| `variants.<name>.predictions` | `[example, label, P(true)]` for every test example, so other metrics can be computed later |
+| `models.<name>` | the trees, the learner's settings, and the `recursion_<target>` literal counts |
+| `fit_seconds`, `evaluate_seconds`, `engine_peak_mb` | time per step, and the largest engine process's memory |
+| `train_size`, `test_size` | positives, negatives and facts |
+| `commit`, `host`, `python`, `memory_limit_mb`, `started`, `updated` | where, when and with which code it ran |
+
+A job that fails, or reaches its time limit (`--max-hours`, 12 by default), keeps what it
+measured before, with `status` `failed`. A job removed with `condor_rm` sends nothing
+back.
 
 **Reading the results.** If `test_labels` is clearly above `no_test_labels`, the test
 labels are being read, and recursion on the test folds must change in the protocol. The

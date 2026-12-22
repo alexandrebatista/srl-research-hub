@@ -44,6 +44,11 @@ tar -xzf "$scratch/srltransfer-code.tar.gz" -C "$code_dir"
 "$env_dir/bin/python" "$env_dir/bin/conda-unpack"
 
 export SRLTRANSFER_ENV=$env_dir
+# The commit of the code, which git archive writes in the archive's header, for the job's
+# results to record.
+SRLTRANSFER_COMMIT=$("$env_dir/bin/python" -c 'import sys, tarfile
+print(tarfile.open(sys.argv[1]).pax_headers.get("comment", ""))' "$scratch/srltransfer-code.tar.gz")
+export SRLTRANSFER_COMMIT
 # The engines' temporary directories (when a job gives no work_dir) go here and are
 # removed with the rest, instead of piling up in the node's /tmp.
 export TMPDIR=$tmp_dir

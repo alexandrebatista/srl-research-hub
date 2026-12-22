@@ -19,9 +19,12 @@ exactly the head's, which would read the scored example's own label.
 protocol says. Negatives are those of the hub's folds (about 2 per positive), since the
 protocol's generated negatives are not implemented yet.
 
-Usage: python experiments/recursion_leak.py DATASET TRAIN_FOLD SEED [--trees N]
-Writes recursion-leak-<dataset>-fold<NN>-seed<S>.json in the current directory. Meant to
-run as an HTCondor job (cluster/README.md; the job list is recursion_leak.jobs).
+Usage: python experiments/recursion_leak.py DATASET TRAIN_FOLD SEED [--trees N] [--max-hours H]
+Writes recursion-leak-<dataset>-fold<NN>-seed<S>.json in the current directory, updated
+after each model and each variant: metrics, every test example's score, trees, times,
+memory, settings and code commit. If the job fails or reaches its time limit, the file
+keeps what was measured, with the error. Meant to run as an HTCondor job
+(cluster/README.md; the job list is recursion_leak.jobs).
 """
 
 from __future__ import annotations
@@ -29,8 +32,15 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
+import platform
 import re
+import resource
+import signal
+import sys
 import tempfile
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from srltransfer import RDNBoost, list_folds, load_fold, with_recursion
@@ -38,6 +48,11 @@ from srltransfer.data import Fold, _predicate, merge_folds
 
 # The initial score of the shared protocol (and of the original works).
 LOG_PRIOR = -1.8
+# The learner's settings to record with each model.
+PARAMETERS = (
+    "n_trees", "node_size", "max_tree_depth", "neg_pos_ratio", "n_clauses", "n_cycles",
+    "source_alpha", "target_alpha", "alpha_from_tree", "log_prior", "seed",
+)
 # Relations that repeat or invert a dataset's target, removed as the protocol says.
 INVERSES = {"nell_finances": "economicsectorcompany"}
 
@@ -88,49 +103,116 @@ def variants(train: Fold, test: Fold) -> dict[str, tuple[Fold, Fold]]:
     }
 
 
-def measure(dataset: str, train_fold: int, seed: int, n_trees: int, work_dir: Path) -> dict:
+def save(result: dict, path: Path) -> None:
+    """Write ``result`` to ``path`` in one step, so the file is never half written."""
+    result["updated"] = _now()
+    partial = path.with_suffix(".part")
+    partial.write_text(json.dumps(result, indent=1) + "\n")
+    os.replace(partial, path)
+
+
+def measure(dataset: str, train_fold: int, seed: int, n_trees: int, work_dir: Path, path: Path) -> dict:
+    """Run the job, writing to ``path`` after each model and each variant."""
     folds = list_folds(dataset)
     if train_fold not in folds:
         raise ValueError(f"{dataset} has no fold {train_fold}; available: {folds}")
     test_folds = [f for f in folds if f != train_fold]
     train = prepare(dataset, train_fold)
     test = merge_folds([prepare(dataset, f) for f in test_folds])
-
-    def metrics(evaluation) -> dict:
-        return {k: getattr(evaluation, k) for k in ("auc_pr", "auc_roc", "cll", "precision", "recall", "f1")}
-
-    results, models = {}, {}
-    for name, (train_set, test_set) in variants(train, test).items():
-        key = "recursion" if train_set is not train else "plain"
-        if key not in models:  # test_labels and no_test_labels share one model
-            models[key] = RDNBoost(n_trees=n_trees, log_prior=LOG_PRIOR, seed=seed, work_dir=work_dir / key)
-            models[key].fit(train_set)
-        results[name] = metrics(models[key].evaluate(test_set))
-    return {
+    result = {
+        "status": "running",
         "dataset": dataset,
         "train_fold": train_fold,
         "test_folds": test_folds,
         "seed": seed,
-        "n_trees": n_trees,
-        "test_positives": len(test.pos),
-        "test_negatives": len(test.neg),
-        **results,
-        "recursion_literals": recursion_literals(models["recursion"].trees, train.target),
+        "train_size": _size(train),
+        "test_size": _size(test),
+        "commit": os.environ.get("SRLTRANSFER_COMMIT"),  # set by cluster/run_job.sh
+        "host": platform.node(),
+        "python": platform.python_version(),
+        "memory_limit_mb": os.environ.get("SRLTRANSFER_MEMORY_MB"),
+        "started": _now(),
+        "models": {},
+        "variants": {},
     }
+    save(result, path)
+    models = {}
+    try:
+        for name, (train_set, test_set) in variants(train, test).items():
+            key = "recursion" if train_set is not train else "plain"
+            if key not in models:  # test_labels and no_test_labels share one model
+                model = RDNBoost(n_trees=n_trees, log_prior=LOG_PRIOR, seed=seed, work_dir=work_dir / key)
+                parameters = {k: v for k, v in vars(model).items() if k in PARAMETERS}
+                start = time.monotonic()
+                model.fit(train_set)
+                result["models"][key] = {
+                    "parameters": parameters,
+                    "fit_seconds": round(time.monotonic() - start, 2),
+                    "recursion_literals": recursion_literals(model.trees, train.target),
+                    "trees": model.trees,
+                }
+                models[key] = model
+                result["engine_peak_mb"] = _engine_peak_mb()
+                save(result, path)
+            start = time.monotonic()
+            evaluation = models[key].evaluate(test_set)
+            metrics = dataclasses.asdict(evaluation)
+            scores = metrics.pop("probabilities")
+            result["variants"][name] = {
+                "metrics": metrics,
+                "evaluate_seconds": round(time.monotonic() - start, 2),
+                "predictions": [[e, 1, scores[e]] for e in test_set.pos]
+                + [[e, 0, scores[e]] for e in test_set.neg],
+            }
+            result["engine_peak_mb"] = _engine_peak_mb()
+            save(result, path)
+    except Exception as error:
+        result["status"] = "failed"
+        result["error"] = f"{type(error).__name__}: {error}"
+        logs = sorted(work_dir.glob("*/*.log"), key=lambda log: log.stat().st_mtime)
+        result["engine_log_tail"] = logs[-1].read_text()[-4000:] if logs else ""
+        save(result, path)
+        raise
+    result["status"] = "done"
+    save(result, path)
+    return result
 
 
-def main() -> None:
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _size(fold: Fold) -> dict[str, int]:
+    return {"pos": len(fold.pos), "neg": len(fold.neg), "facts": len(fold.facts)}
+
+
+def _engine_peak_mb() -> float:
+    """Peak resident memory of the largest engine process so far."""
+    peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    return round(peak / (1024**2 if sys.platform == "darwin" else 1024), 1)  # bytes on macOS, else KB
+
+
+def _time_is_up(signum, frame):
+    raise TimeoutError("the job reached its time limit (--max-hours)")
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("dataset")
     parser.add_argument("train_fold", type=int)
     parser.add_argument("seed", type=int)
     parser.add_argument("--trees", type=int, default=10)
-    args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="recursion-leak-") as work_dir:
-        result = measure(args.dataset, args.train_fold, args.seed, args.trees, Path(work_dir))
-    out = Path(f"recursion-leak-{args.dataset}-fold{args.train_fold:02d}-seed{args.seed}.json")
-    out.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps({k: result[k] for k in ("test_labels", "no_test_labels", "no_recursion")}))
+    parser.add_argument("--max-hours", type=float, default=12, help="stop, keeping what was measured (default: 12)")
+    args = parser.parse_args(argv)
+    path = Path(f"recursion-leak-{args.dataset}-fold{args.train_fold:02d}-seed{args.seed}.json")
+    signal.signal(signal.SIGALRM, _time_is_up)
+    signal.setitimer(signal.ITIMER_REAL, args.max_hours * 3600)
+    try:
+        with tempfile.TemporaryDirectory(prefix="recursion-leak-") as work_dir:
+            result = measure(args.dataset, args.train_fold, args.seed, args.trees, Path(work_dir), path)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+    print(json.dumps({name: record["metrics"] for name, record in result["variants"].items()}))
 
 
 if __name__ == "__main__":
