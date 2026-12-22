@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, without root, what srltransfer jobs need on an HTCondor cluster (see README.md).
 #
-# Usage: cluster/setup_env.sh [DIR]      (default: ~/srltransfer-cluster)
+# Usage: cluster/setup_env.sh [--no-check] [DIR]      (default: ~/srltransfer-cluster)
 #
 # Run it from a clone of the hub, on the cluster's submit machine (or any machine of
 # the same platform as the execute nodes). It writes to DIR:
@@ -15,13 +15,24 @@
 #   srltransfer-code.tar.gz    the hub at the clone's HEAD (git archive)
 #   code-commit.txt            that commit
 #   run_job.sh, job.sub, jobs.txt, logs/   ready for condor_submit job.sub
-# It ends by running cluster/check_node.py through run_job.sh with those archives.
+# It ends by running cluster/check_node.py through run_job.sh with those archives, which
+# trains a small model on this machine; --no-check leaves that to the first job.
 # Re-running rebuilds everything but the package cache, DIR/mamba, and jobs.txt.
 set -euo pipefail
 
 MICROMAMBA_VERSION=2.10.0-0
 PYTHON=python=3.10
 JDK=openjdk=17
+
+check_archives=true
+if [[ ${1:-} == --no-check ]]; then
+    check_archives=false
+    shift
+fi
+if [[ ${1:-} == -* || $# -gt 1 ]]; then
+    echo "usage: setup_env.sh [--no-check] [DIR]" >&2
+    exit 2
+fi
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 dir=${1:-$HOME/srltransfer-cluster}
@@ -91,11 +102,13 @@ cp "$repo/cluster/run_job.sh" "$repo/cluster/job.sub" "$dir/"
 [[ -f $dir/jobs.txt ]] || cp "$repo/cluster/jobs.txt" "$dir/jobs.txt"
 mkdir -p "$dir/logs"
 
-echo "Checking the archives with run_job.sh"
-check=$(mktemp -d "$dir/check.XXXXXX")
-trap 'rm -rf "$check"' EXIT
-cp "$dir/srltransfer-env.tar.gz" "$dir/srltransfer-java.tar.gz" "$dir/srltransfer-code.tar.gz" "$check/"
-(cd "$check" && env -u PYTHONPATH bash "$dir/run_job.sh" cluster/check_node.py)
+if $check_archives; then
+    echo "Checking the archives with run_job.sh"
+    check=$(mktemp -d "$dir/check.XXXXXX")
+    trap 'rm -rf "$check"' EXIT
+    cp "$dir/srltransfer-env.tar.gz" "$dir/srltransfer-java.tar.gz" "$dir/srltransfer-code.tar.gz" "$check/"
+    (cd "$check" && env -u PYTHONPATH bash "$dir/run_job.sh" cluster/check_node.py)
+fi
 
 du -h "$dir/srltransfer-env.tar.gz" "$dir/srltransfer-java.tar.gz" "$dir/srltransfer-code.tar.gz"
 echo "Done. Next: edit $dir/jobs.txt and job.sub, then: cd $dir && condor_submit job.sub"

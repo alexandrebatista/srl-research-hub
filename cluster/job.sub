@@ -12,11 +12,23 @@ transfer_input_files    = srltransfer-env.tar.gz, srltransfer-java.tar.gz, srltr
 
 # Peak memory of one job, in MB: measure a job before sending many. Java gets three
 # quarters of it (run_job.sh), so a job that needs more fails instead of swapping.
-memory_mb               = 2048
+# It must fit the slots: a job that asks for more than any slot has never runs
+# (condor_status -af Name Memory Disk shows what they have).
+memory_mb               = 1200
 request_memory          = $(memory_mb)
 request_cpus            = 1
-request_disk            = 3GB
-environment             = "SRLTRANSFER_MEMORY_MB=$(memory_mb)"
+request_disk            = 1GB
+# ActiveProcessorCount: without it Java starts threads for every core of the node, more
+# than the one the job asked for.
+environment             = "SRLTRANSFER_MEMORY_MB=$(memory_mb) JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=1"
+
+# The cluster is shared. All jobs wait in the queue, but at most max_materialize of them
+# are handed to it at a time, after those of other users (nice_user). A running job is
+# not interrupted for others, so keep max_materialize below the number of slots. A job
+# that passes its memory, or 13 hours, is held (condor_hold), to look at it.
+max_materialize         = 20
+nice_user               = True
+periodic_hold           = (JobStatus == 2) && ((MemoryUsage =!= undefined && MemoryUsage > RequestMemory) || (time() - EnteredCurrentStatus > 13 * 3600))
 
 # To choose nodes, for example by memory: requirements = (Memory >= $(memory_mb))
 

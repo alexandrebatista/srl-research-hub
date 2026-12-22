@@ -180,3 +180,15 @@ def test_check_node_trains_and_writes_its_report(tmp_path):
     assert result["python"].startswith("3.")
     assert result["java"].startswith(("openjdk version", "java version"))
     assert sorted(p.name for p in tmp_path.iterdir()) == [report.name]
+
+
+@pytest.mark.parametrize("arguments", [["--nocheck"], ["--no-check", "one", "two"]])
+def test_setup_rejects_what_it_does_not_understand(tmp_path, arguments):
+    # Taken as the directory, a mistyped option would start a download into it.
+    done = subprocess.run(["bash", str(ROOT / "cluster" / "setup_env.sh"), *arguments], cwd=tmp_path,
+                          env=dict(os.environ, HOME=str(tmp_path), PATH="/usr/bin:/bin"),
+                          capture_output=True, text=True, timeout=20)
+
+    assert done.returncode == 2
+    assert "usage" in done.stderr
+    assert not list(tmp_path.iterdir())
