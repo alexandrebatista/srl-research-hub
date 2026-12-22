@@ -47,19 +47,24 @@ UTIL-BRDN and Silva (2026) translate source examples.
 
 - **Same test set for every method.** All methods are tested on the same folds for a
   given training fold, so their results pair up.
-- **Silva (2026) and its validation fold. Open.** The original method draws a validation
-  fold from the other folds and tests on the remaining n − 2, so it breaks the rule
-  above, and `twitter` (2 folds) cannot be a target. A validation split inside the
-  training fold is ruled out: in relational data the two parts share objects and facts,
-  so the validation would be optimistic. Two options are to be measured on the same
-  pairs:
-  1. The validation fold, as in Silva (2026). It does not follow the rule, so it stays
-     as the reproduction of the original method, outside the shared comparison.
-  2. The selector's confidence measured on the training fold itself. It follows the rule
-     and lets `twitter` be a target, but the confidence may be optimistic (close to 1 for
-     every mapping), which would leave the top-β selection without a criterion.
-  If option 2 loses the selection criterion, another source of confidence that follows
-  the rule is needed before Silva (2026) enters the shared comparison.
+- **Silva (2026) and its validation fold.** The original method draws a validation fold
+  from the other folds, only to measure the selector's confidence, and tests on the
+  remaining n − 2: it breaks the rule above, and `twitter` (2 folds) cannot be a target.
+  **Decided (2026-12-22):** in the shared comparison the confidence is measured on the
+  training fold itself, and the test is on the n − 1 other folds. The confidence comes out
+  optimistic (on imdb → uwcse, 0.83 and 0.93, against 0.37 to 0.77 on the other folds),
+  but it does not change what is kept: an example's weight only falls as the probability
+  of its label rises, so the ranking is the same. Measured on all 8 pairs with γ = 0.5,
+  the value used here, one or two training folds each and one seed: the examples kept
+  were identical with the confidence of the training fold, of every other fold, and fixed
+  at 0.5 and 1. The confidence can matter in two other cases: with a larger γ and a
+  confidence close to 1, when many weights reach their floor of 0.01 and tie, and when the
+  weights are applied (`weighted=True`), since it then sets how much the source weighs. On
+  imdb → uwcse, with the weights, the training fold's confidence gave a mean AUC-PR of
+  0.659 and a validation fold's 0.629, with a wide spread between seeds
+  ([measurement](works/multi-mapping-gfl.md#against-the-single-mappings)); no other pair
+  was measured. `gfl_multi_mapping` keeps the validation fold, as the reproduction of the
+  original.
 - **NELL folds share their facts.** The NELL folds were built by shuffling the examples
   and cutting them in three; every fold received all the facts (see
   [datasets/raw/README.md](datasets/raw/README.md)). Training and test examples of NELL
@@ -181,10 +186,21 @@ the pairs with the Friedman test and the Nemenyi post-hoc test, or the Wilcoxon
 signed-rank test for two methods (Demšar, 2006). With 8 pairs these tests have little
 power, which the results must state.
 
+**Methods with several mappings (decided 2026-12-22).** The purpose of using several
+mappings is to be a safety barrier, against a bad choice of mapping and against too many
+source examples: nobody knows beforehand which mapping is good. So GFL is compared with
+UTIL-BRDN run on each of the pair's mappings alone:
+
+- **Main criterion:** the mean AUC-PR of the single mappings, for the same pair, training
+  fold and seed. This is what an arbitrary choice of mapping gives on average.
+- **Barrier:** the worst single mapping of each run, also reported.
+- The best single mapping is not a criterion, since choosing it needs the test folds. The
+  target-only baseline is the reference without transfer.
+
 ## Running it
 
 `srltransfer.experiment` runs one method (`rdnb`, the target-only baseline,
-`treeboostler`, `transboostler` or `utilbrdn`) on one training fold with one seed:
+`treeboostler`, `transboostler`, `utilbrdn` or `gfl`) on one training fold with one seed:
 
 ```python
 from srltransfer import experiment
@@ -197,8 +213,15 @@ With the same target, training fold, R and seed, every method gets the same trai
 test examples. Each method's own function (`treeboostler`, `util_brdn`, ...) keeps the
 setup of the original work instead.
 
-- **Silva (2026)** is not in `experiment()` until its confidence is measured (see
-  [Folds](#folds)). SMART-TL chooses a source and trains no model, so it is not either.
+- **Silva (2026)**, `gfl`, uses all the stored mappings of the pair, keeps 25% of the
+  translated examples and by default does not apply the weights, as it ran;
+  `weighted=True` applies them, as the dissertation describes. The result's `selection`
+  says how many examples each mapping kept and how many the tie rule chose instead of the
+  score. **Ties are drawn at random with the seed (decided 2026-12-22)**, unlike the
+  original, which keeps the first mappings of the list: that order is arbitrary, and ties
+  decide much of the selection (see [its page](works/multi-mapping-gfl.md#running-it)).
+  When every score ties, the selection is a random 25% sample of the translated examples.
+- **SMART-TL** chooses a source and trains no model, so it is not in `experiment()`.
 - **UTIL-BRDN** needs a mapping and three alphas. The defaults are the pair's first stored
   mapping and 1 / 1 / 1. **Open:** how to choose them without looking at the test folds.
 

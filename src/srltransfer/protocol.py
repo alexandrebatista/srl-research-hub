@@ -21,12 +21,13 @@ from pathlib import Path
 
 from srltransfer.data import Fold, _predicate, list_folds, load_fold, merge_folds, with_recursion
 from srltransfer.engine import Evaluation, RDNBoost
+from srltransfer.gfl import Selection, fit_with_selection
 from srltransfer.mapping import Mapping, _schema, _split, load_mappings
 from srltransfer.transboostler import TRANSBOOSTLER_JAR, embedding_transfer_file
 from srltransfer.treeboostler import TRANSFER_JAR, map_and_revise, search_transfer_file
 from srltransfer.utilbrdn import RECURSIVE
 
-METHODS = ("rdnb", "treeboostler", "transboostler", "utilbrdn")
+METHODS = ("rdnb", "treeboostler", "transboostler", "utilbrdn", "gfl")
 
 # Relations that invert a dataset's target, and so contain the answer.
 INVERSES = {"nell_finances": "economicsectorcompany"}
@@ -34,13 +35,18 @@ INVERSES = {"nell_finances": "economicsectorcompany"}
 # Initial log-odds of every method.
 LOG_PRIOR = -1.8
 
+# Silva (2026)'s share of source examples kept, and its gamma, which changes the weights
+# but, unless they are applied, not the model.
+GFL_BETA, GFL_GAMMA = 0.25, 0.5
+
 
 @dataclass(frozen=True)
 class ExperimentResult:
     """One run: the data it used, the final model's trees and its results on ``test``.
 
     ``before_revision`` is the mapped model's evaluation (TreeBoostler* and
-    TransBoostler* in the papers), ``None`` for the other methods.
+    TransBoostler* in the papers) and ``selection`` what GFL's selector kept; each is
+    ``None`` for the other methods.
     """
 
     train: Fold
@@ -48,6 +54,7 @@ class ExperimentResult:
     evaluation: Evaluation
     trees: list[str]
     before_revision: Evaluation | None = None
+    selection: Selection | None = None
 
 
 def experiment(
@@ -64,6 +71,7 @@ def experiment(
     source_alpha: float = 1.0,
     target_alpha: float = 1.0,
     alpha_from_tree: int = 1,
+    weighted: bool = False,
     work_dir: Path | str | None = None,
 ) -> ExperimentResult:
     """Run ``method`` (one of ``METHODS``) from ``source`` to ``target`` under the protocol.
@@ -72,8 +80,12 @@ def experiment(
     negatives per positive, in the source too. With ``recursion``, twitter, yeast and the
     NELL datasets get their ``recursion_<target>`` facts, on the test folds too: the
     neighbours' test labels are then known to the model. ``mapping`` (by default the
-    first stored one for the pair) and the alphas belong to ``utilbrdn``. ``seed`` fixes the
-    negatives and the engine. Files go to ``work_dir``, a temporary directory by default.
+    first stored one for the pair) and the alphas belong to ``utilbrdn``. ``gfl`` uses all
+    the stored mappings of the pair and the settings Silva (2026) ran, with two
+    differences (``protocol.md``): the selector's confidence is measured on the training
+    fold, and ties in its score are drawn at random. ``weighted`` also applies its weights,
+    which the original describes but did not apply. ``seed`` fixes the negatives, those
+    ties and the engine. Files go to ``work_dir``, a temporary directory by default.
     """
     if method not in METHODS:
         raise ValueError(f"unknown method {method!r}; known: {', '.join(METHODS)}")
@@ -85,6 +97,8 @@ def experiment(
         raise ValueError("source and target datasets must differ")
     if method != "utilbrdn" and (mapping, source_alpha, target_alpha, alpha_from_tree) != (None, 1.0, 1.0, 1):
         raise ValueError("mapping and the alphas are only for utilbrdn")
+    if method != "gfl" and weighted:
+        raise ValueError("weighted is only for gfl")
     if train_fold not in list_folds(target):
         raise ValueError(f"{target} has no fold {train_fold}; available: {list_folds(target)}")
     work_dir = Path(work_dir).resolve() if work_dir else Path(tempfile.mkdtemp(prefix="srltransfer-"))
@@ -109,6 +123,19 @@ def experiment(
             jar=jar, n_trees=n_trees, seed=seed, work_dir=work_dir, train_folds=[train_fold],
         )
         return ExperimentResult(train, test, result.evaluation, result.trees, result.parameter_learning)
+
+    if method == "gfl":
+        # Each mapping has its own constants, as in ``gfl_multi_mapping``.
+        sources = [
+            _translate(m, train.target, ratio, seed, False, prefix=f"{m.id}_")
+            for m in load_mappings(source, target)
+        ]
+        model, selection = fit_with_selection(
+            train, sources, train, beta=GFL_BETA, gamma=GFL_GAMMA, weighted=weighted,
+            recursion=recursion and target in RECURSIVE, n_trees=n_trees, log_prior=LOG_PRIOR,
+            seed=seed, work_dir=work_dir, tie_seed=seed,
+        )
+        return ExperimentResult(train, test, model.evaluate(test), model.trees, selection=selection)
 
     translated = None
     if method == "utilbrdn":
@@ -148,7 +175,9 @@ def closed_world_folds(dataset: str, *, ratio: float = 10, seed: int = 0) -> dic
     return out
 
 
-def _translate(mapping: Mapping, target_predicate: str, ratio: float, seed: int, recursion: bool) -> Fold:
+def _translate(
+    mapping: Mapping, target_predicate: str, ratio: float, seed: int, recursion: bool, prefix: str = "source"
+) -> Fold:
     """The source folds in the target's vocabulary, with the protocol's negatives.
 
     The mapping may turn another relation of the source into the examples. When that
@@ -173,7 +202,7 @@ def _translate(mapping: Mapping, target_predicate: str, ratio: float, seed: int,
             return drawn
 
         translated.append(mapping.translate_fold(
-            fold, target_predicate, recursion=recursion, sample_negatives=negatives,
+            fold, target_predicate, recursion=recursion, sample_negatives=negatives, prefix=prefix,
         ))
     return merge_folds(translated)
 

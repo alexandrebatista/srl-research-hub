@@ -1,9 +1,11 @@
 import itertools
+import math
 import shutil
 
 import pytest
 
-from srltransfer import closed_world_folds, experiment, list_folds, load_fold, load_mappings
+from srltransfer import RDNBoost, closed_world_folds, experiment, list_folds, load_fold, load_mappings
+from srltransfer import protocol
 from srltransfer.data import merge_folds
 
 needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
@@ -91,6 +93,7 @@ def test_a_ratio_must_be_positive():
 @needs_java
 @pytest.mark.parametrize("method, source", [
     ("rdnb", None), ("treeboostler", "imdb"), ("transboostler", "imdb"), ("utilbrdn", "imdb"),
+    ("gfl", "imdb"),
 ])
 def test_every_method_trains_on_one_fold_and_is_tested_on_the_same_examples(tmp_path, method, source):
     result = experiment(method, "uwcse", source, train_fold=2, seed=1, ratio=3, n_trees=1, work_dir=tmp_path)
@@ -103,6 +106,7 @@ def test_every_method_trains_on_one_fold_and_is_tested_on_the_same_examples(tmp_
     assert 0 <= result.evaluation.auc_pr <= 1
     assert len(result.trees) == 1 and "advisedby(" in result.trees[0]
     assert (result.before_revision is not None) == (method in ("treeboostler", "transboostler"))
+    assert (result.selection is not None) == (method == "gfl")
 
 
 @needs_java
@@ -117,6 +121,23 @@ def test_recursion_is_the_same_choice_for_every_method(tmp_path, method, source,
     for fold in (result.train, result.test):
         assert any(x.startswith("recursion_accounttype(") for x in fold.facts) == recursion
     written = [p.read_text() for p in tmp_path.rglob("*_bk.txt")] + [p.read_text() for p in tmp_path.rglob("*_facts.txt")]
+    assert written and any("recursion_" in text for text in written) == recursion
+
+
+@needs_java
+@pytest.mark.parametrize("recursion", [False, True])
+def test_recursion_is_the_same_choice_for_gfl(tmp_path, monkeypatch, recursion):
+    # Two small mappings: all five take ten minutes.
+    small = [m for m in load_mappings("twitter", "yeast") if m.id in (10, 13)]
+    monkeypatch.setattr(protocol, "load_mappings", lambda source, target: small)
+
+    result = experiment("gfl", "yeast", "twitter", train_fold=0, seed=1, ratio=1, n_trees=1,
+                        recursion=recursion, work_dir=tmp_path)
+
+    for fold in (result.train, result.test):
+        assert any(x.startswith("recursion_proteinclass(") for x in fold.facts) == recursion
+    model = tmp_path / "model"
+    written = [p.read_text() for p in [*model.rglob("*_bk.txt"), *model.rglob("*_facts.txt")]]
     assert written and any("recursion_" in text for text in written) == recursion
 
 
@@ -137,6 +158,43 @@ def test_utilbrdn_learns_from_the_source_by_the_same_negatives_rule(tmp_path):
 
 
 @needs_java
+def test_gfl_measures_its_confidence_on_the_training_fold_and_keeps_a_quarter(tmp_path):
+    result = experiment("gfl", "uwcse", "imdb", train_fold=0, seed=1, ratio=3, n_trees=1, work_dir=tmp_path)
+
+    # The scorer's three tests use the same directory: the log keeps the last, so ask it again.
+    trees = [p.read_text() for p in (tmp_path / "scorer").rglob("advisedbyTree0.tree")]
+    scorer = RDNBoost(n_trees=1, log_prior=-1.8, seed=1).fit(result.train)
+    assert scorer.trees == trees
+    assert result.selection.confidence == scorer.evaluate(result.train).auc_pr
+    pool = result.selection.pool_pos, result.selection.pool_neg
+    assert sum(result.selection.kept) == sum(math.ceil(n / 4) for n in pool)
+    # Its scorer gives almost every example the same score: every mapping gets a share.
+    assert len(result.selection.kept) == len(load_mappings("imdb", "uwcse"))
+    assert result.selection.kept_by_tie > 0 and min(result.selection.kept) > 0
+    source = (tmp_path / "model" / "train" / "train_pos.txt").read_text()
+    assert "sourceDomain" in source and "(20_" in source
+
+
+@needs_java
+def test_gfl_applies_its_weights_only_when_asked(tmp_path):
+    plain, weighted = (
+        experiment("gfl", "uwcse", "imdb", train_fold=0, seed=1, ratio=3, n_trees=1, weighted=w,
+                   work_dir=tmp_path / str(w))
+        for w in (False, True)
+    )
+
+    assert weighted.selection == plain.selection
+    assert not (tmp_path / "False" / "model" / "train" / "example_weights.txt").exists()
+    lines = (tmp_path / "True" / "model" / "train" / "example_weights.txt").read_text().splitlines()
+    assert len(lines) == sum(weighted.selection.kept)
+    # Each mapping weighs a share of the training fold set by the confidence.
+    total = sum(float(line.rsplit(" ", 1)[1]) for line in lines)
+    mappings = sum(kept > 0 for kept in weighted.selection.kept)
+    examples = len(weighted.train.pos) + len(weighted.train.neg)
+    assert total == pytest.approx(mappings * (1 - weighted.selection.confidence / 2) * examples)
+
+
+@needs_java
 def test_the_same_seed_repeats_the_whole_experiment(tmp_path):
     runs = [
         experiment("treeboostler", "uwcse", "imdb", train_fold=0, seed=3, ratio=2, n_trees=1, work_dir=tmp_path / str(i))
@@ -154,6 +212,7 @@ def test_the_same_seed_repeats_the_whole_experiment(tmp_path):
     (dict(method="treeboostler", target="uwcse", source="uwcse"), "must differ"),
     (dict(method="rdnb", target="uwcse", source=None, train_fold=9), "no fold 9"),
     (dict(method="treeboostler", target="uwcse", source="imdb", source_alpha=0.0), "utilbrdn"),
+    (dict(method="utilbrdn", target="uwcse", source="imdb", weighted=True), "only for gfl"),
 ])
 def test_rejects_what_it_cannot_run(arguments, message):
     with pytest.raises(ValueError, match=message):

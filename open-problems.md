@@ -183,7 +183,19 @@ dissertation.
 - **Idea:** evaluate the selector without holding out a target fold.
 - **Known:** the method needs one target fold for validation, so it tests on F−2 folds
   instead of F−1 and needs targets with at least three folds. This excluded yeast → twitter,
-  since twitter has two folds.
+  since twitter has two folds. Without the weights the validation is not needed: with
+  γ = 0.5 the confidence did not change which examples were kept (see
+  [protocol.md](protocol.md#folds)). With the weights applied, measuring the confidence on
+  the training fold did not hurt on imdb → uwcse, the only pair measured
+  ([table](works/multi-mapping-gfl.md#against-the-single-mappings)); the other pairs stay open.
+
+### A selector that tells the translated examples apart
+
+- **Known:** the selector often gives the same score to most translated examples, since
+  its trees test relations that the translated source does not satisfy, so the tie rule
+  makes much of the selection ([measurement](works/multi-mapping-gfl.md#running-it)).
+- **Open:** a score that separates the examples, for example one learned from relations
+  that the mapping does translate.
 
 ### When the baseline is already strong
 
