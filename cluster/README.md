@@ -28,7 +28,9 @@ small files in the home directory (`~/.conda/environments.txt`, `~/.mamba/`,
 33 MB, Java 29 MB, code 7 MB); the script prints their sizes at the end, to check
 against the cluster's limits on transferred files. The code archive is the clone's
 HEAD; uncommitted changes are left out, and `code-commit.txt` records the commit.
-Re-run it after pulling new code.
+Re-run it after pulling new code. Its last step trains a small model on the submit
+machine; where that is not welcome, `cluster/setup_env.sh --no-check ~/srltransfer-cluster`
+leaves the check to the first job.
 
 ## Running jobs
 
@@ -51,10 +53,20 @@ files back when the job exits, even with an error, but not when the job is remov
 [`recursion_leak.py`](../experiments/recursion_leak.py) does. Scripts run
 from the code archive, so commit them and re-run the setup before submitting.
 
+## Sharing the cluster
+
+`job.sub` queues every job of `jobs.txt` but gives the cluster at most 20 at a time
+(`max_materialize`), after other users' jobs (`nice_user`). HTCondor may have no limit
+per user and may not interrupt a running job for someone else's, so that number is what
+leaves slots free for others: keep it below the number of slots. Each job uses one core.
+Before submitting, look at the queue (`condor_q -allusers -totals`) and the free slots
+(`condor_status -avail`); stop jobs by their exact number (`condor_rm <number>`).
+
 ## Memory
 
-Set `memory_mb` in `job.sub` to the peak memory of one job, measured on a few jobs
-first. HTCondor reserves that much, and `run_job.sh` caps Java's heap at three quarters
+A job only runs on a slot with the memory and disk it asks for. Set `memory_mb` in
+`job.sub` to the peak memory of one job, measured on a few jobs first (the recursion
+measurement used up to 502 MB and 0.42 GB of disk). HTCondor reserves that much, and `run_job.sh` caps Java's heap at three quarters
 of it, so a job that needs more fails with an out-of-memory error instead of making the
 node swap. Without the cap, Java sizes its heap from the whole machine's memory.
 
