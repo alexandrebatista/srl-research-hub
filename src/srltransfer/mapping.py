@@ -15,6 +15,7 @@ import math
 import random
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 from srltransfer.data import Fold, _predicate, recursion_parts
 
@@ -38,6 +39,7 @@ class Mapping:
         recursion: bool = False,
         seed: int = 0,
         prefix: str = "source",
+        sample_negatives: Callable[[str, dict, list[str], list[str]], list[str]] | None = None,
     ) -> Fold:
         """Turn a source fold into training data in the target's vocabulary.
 
@@ -47,7 +49,9 @@ class Mapping:
            as facts, with its modes.
         3. Negatives are sampled, ``ceil(neg_pos_ratio * positives)`` of them, from the
            constants of the right types (closed world), seeded by ``seed``. Fewer are
-           returned if 50 draws in a row hit an existing example.
+           returned if 50 draws in a row hit an existing example. ``sample_negatives``
+           replaces this step: it gets the relation, the argument types of every
+           relation, the positives and the facts, and returns the negatives.
         4. Every literal is renamed by the mapping (unmapped ones are dropped), every
            constant gets ``prefix`` so it cannot clash with a target constant, and the
            modes get the target types.
@@ -68,7 +72,10 @@ class Mapping:
             extra_modes, extra_facts = recursion_parts(relation, modes, pos)
             modes += extra_modes
             facts += extra_facts
-        neg = _sample_negatives(relation, schema, pos, facts, neg_pos_ratio, seed)
+        if sample_negatives is not None:
+            neg = sample_negatives(relation, schema, pos, facts)
+        else:
+            neg = _sample_negatives(relation, schema, pos, facts, neg_pos_ratio, seed)
 
         return Fold(
             dataset=self.source,

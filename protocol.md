@@ -7,8 +7,8 @@ this protocol replaces those setups for new runs, and does not reproduce the pub
 numbers.
 
 **Status: draft.** The decisions below were agreed on 2026-12-20. Items marked **Open**
-are not decided yet; the library will implement the protocol (phase 4, a common
-`experiment()`) once they are.
+are not decided yet. The library implements the protocol in `experiment()` (see
+[Running it](#running-it)), with the open recursion rule as a parameter.
 
 ## Transfer pairs
 
@@ -117,7 +117,14 @@ of step 3):
 | nell_finances | 774 | 528,864 | 683 |
 
 The generated negatives are produced by a deterministic function of (dataset, R, seed),
-with tests that pin down this rule; generated folds are an output, not a source.
+`srltransfer.closed_world_folds`, with tests that pin down this rule; generated folds are
+an output, not a source. Two details of it:
+
+- Repeated positives are kept once, and R counts the distinct ones: `cora` has 2,775
+  distinct positives in 3,017 lines, and the NELL folds repeat a few.
+- UTIL-BRDN's source examples follow the same rule, applied to the source relation that
+  the mapping turns into the target. In the NELL datasets that relation can be a fact,
+  which every fold repeats: its literals count once, in the first fold.
 
 ## Data corrections
 
@@ -172,6 +179,26 @@ power, which the results must state.
 
 ## Running it
 
-Each run is one job: method, pair, training fold and seed. Each job writes its results
-to its own file, so that a batch can be resumed and run on a cluster (see
+`srltransfer.experiment` runs one method (`rdnb`, the target-only baseline,
+`treeboostler`, `transboostler` or `utilbrdn`) on one training fold with one seed:
+
+```python
+from srltransfer import experiment
+
+result = experiment("treeboostler", "uwcse", "imdb", train_fold=0, seed=1)
+print(result.evaluation.auc_pr, result.before_revision.auc_pr)
+```
+
+With the same target, training fold, R and seed, every method gets the same training and
+test examples. Each method's own function (`treeboostler`, `util_brdn`, ...) keeps the
+setup of the original work instead.
+
+- **Silva (2026)** is not in `experiment()` until its confidence is measured (see
+  [Folds](#folds)). SMART-TL chooses a source and trains no model, so it is not either.
+- **UTIL-BRDN** needs a mapping and three alphas. The defaults are the pair's first stored
+  mapping and 1 / 1 / 1. **Open:** how to choose them without looking at the test folds.
+
+Each run is one job: method, pair, training fold and seed.
+[`experiments/run.py`](experiments/run.py) runs it and writes everything about it to its
+own file, so that a batch can be resumed and run on a cluster (see
 [cluster/README.md](cluster/README.md)).

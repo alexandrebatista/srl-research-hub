@@ -29,7 +29,7 @@ from pathlib import Path
 
 from srltransfer.data import Fold, _predicate
 from srltransfer.engine import JARS
-from srltransfer.treeboostler import TreeBoostlerFoldResult, _Trees, map_and_revise
+from srltransfer.treeboostler import TreeBoostlerFoldResult, _Trees, load_pair, map_and_revise
 
 TRANSBOOSTLER_JAR = JARS / "boostsrl-transboostler.jar"
 EMBEDDINGS_FILE = Path(__file__).resolve().parents[2] / "embeddings" / "fasttext-wiki-en.json"
@@ -65,21 +65,14 @@ def transboostler(
     Results are as in ``treeboostler``. The engine's ``-transfer`` file goes to
     ``foldNN/mapped/``.
     """
-    embeddings = load_embeddings()
-
-    def transfer_file(source_fold: Fold, target_fold: Fold, trees: _Trees) -> list[str]:
-        return _transfer_file(source_fold, target_fold, trees, embeddings)
-
     return map_and_revise(
-        source, target, transfer_file, jar=TRANSBOOSTLER_JAR, n_trees=n_trees, seed=seed,
-        work_dir=work_dir, recursive=RECURSIVE,
+        *load_pair(source, target, RECURSIVE), embedding_transfer_file,
+        jar=TRANSBOOSTLER_JAR, n_trees=n_trees, seed=seed, work_dir=work_dir,
     )
 
 
-def _transfer_file(
-    source_fold: Fold, target_fold: Fold, trees: _Trees, embeddings: Embeddings
-) -> list[str]:
-    """The engine's ``-transfer`` file: each source predicate's target, then the settings."""
+def embedding_transfer_file(source_fold: Fold, target_fold: Fold, trees: _Trees) -> list[str]:
+    """TransBoostler's mapping, by word vectors. The engine's ``-transfer`` file: each source predicate's target, then the settings."""
     # The original keeps only each node's first predicate.
     firsts = [literals.split("(")[0].strip() for nodes in trees for literals in nodes.values()]
     sources = [_signature(source_fold.modes, name) for name in firsts if "recursion" not in name]
@@ -87,11 +80,11 @@ def _transfer_file(
         _signature(target_fold.modes, _predicate(m)) for m in target_fold.modes
         if _predicate(m) != target_fold.target and "recursion_" not in m
     ))
-    mapping = map_predicates(sources, targets, embeddings=embeddings)
+    mapping = map_predicates(sources, targets)
     arity = _signature(source_fold.modes, source_fold.target).count(",") + 1
     variables = ",".join(chr(ord("A") + k) for k in range(arity))
     lines = [f"{s}: {t}" if t else f"{s}:" for s, t in mapping.items()]
-    if target_fold.dataset in RECURSIVE:
+    if any(_predicate(m) == f"recursion_{target_fold.target}" for m in target_fold.modes):
         lines.append(f"recursion_{source_fold.target}(A,B): recursion_{target_fold.target}(A,B)")
     return lines + [
         f"setMap:{source_fold.target}({variables}),{target_fold.target}({variables})",

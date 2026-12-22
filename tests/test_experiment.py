@@ -1,0 +1,160 @@
+import itertools
+import shutil
+
+import pytest
+
+from srltransfer import closed_world_folds, experiment, list_folds, load_fold, load_mappings
+from srltransfer.data import merge_folds
+
+needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
+
+# Argument types of each target, and where the constants of each type appear.
+UWCSE_PEOPLE = {  # predicate -> positions holding a person
+    "professor": [0], "student": [0], "advisedby": [0, 1], "tempadvisedby": [0, 1], "ta": [1],
+    "hasposition": [0], "publication": [1], "inphase": [0], "yearsinprogram": [0],
+    "projectmember": [1], "sameperson": [0, 1],
+}
+
+
+def _parts(literal):
+    name, _, rest = literal.rstrip(".").partition("(")
+    return name, rest.rstrip(")").split(",")
+
+
+def _people(fold):
+    return {
+        _parts(lit)[1][k]
+        for lit in fold.facts + fold.pos for k in UWCSE_PEOPLE.get(_parts(lit)[0], [])
+    }
+
+
+def test_negatives_are_every_type_valid_pair_that_is_not_positive_in_any_fold():
+    positives = {p for i in list_folds("uwcse") for p in load_fold("uwcse", i).pos}
+
+    folds = closed_world_folds("uwcse", ratio=10_000)
+
+    for i, fold in folds.items():
+        expected = {
+            f"advisedby({a},{b})." for a, b in itertools.product(_people(load_fold("uwcse", i)), repeat=2)
+            if a != b
+        } - positives
+        assert set(fold.neg) == expected
+        assert len(fold.neg) == len(expected)
+        assert (fold.pos, fold.facts) == (load_fold("uwcse", i).pos, load_fold("uwcse", i).facts)
+
+
+def test_a_positive_of_another_fold_is_never_a_negative():
+    # NELL folds share their facts, so another fold's positive is a candidate in this one.
+    positives = {p for i in list_folds("nell_sports") for p in load_fold("nell_sports", i).pos}
+
+    folds = closed_world_folds("nell_sports", ratio=10_000)
+
+    assert all(not positives & set(f.neg) for f in folds.values())
+    assert [len(f.neg) for f in folds.values()] == [28822, 27282, 30515]
+
+
+def test_the_ratio_sets_how_many_negatives_are_sampled():
+    folds = closed_world_folds("yeast", ratio=3, seed=1)
+
+    assert [len(f.neg) for f in folds.values()] == [3 * len(f.pos) for f in folds.values()]
+    assert all(len(set(f.neg)) == len(f.neg) for f in folds.values())
+
+
+def test_all_candidates_are_taken_when_the_ratio_asks_for_more():
+    assert [len(f.neg) for f in closed_world_folds("twitter", ratio=10).values()] == [252, 312]
+
+
+def test_the_sample_depends_only_on_dataset_ratio_and_seed():
+    first = closed_world_folds("imdb", ratio=2, seed=1)
+
+    assert closed_world_folds("imdb", ratio=2, seed=1) == first
+    assert closed_world_folds("imdb", ratio=2, seed=2)[0].neg != first[0].neg
+
+
+def test_repeated_positives_count_once():
+    fold = closed_world_folds("cora", ratio=1)[0]
+
+    assert len(load_fold("cora", 0).pos) == 368
+    assert len(fold.pos) == len(set(fold.pos)) == len(fold.neg) == 359
+
+
+def test_nell_finances_loses_the_inverse_of_its_target():
+    for fold in closed_world_folds("nell_finances", ratio=1).values():
+        assert not any(x.startswith("economicsectorcompany(") for x in fold.facts + fold.modes)
+
+
+def test_a_ratio_must_be_positive():
+    with pytest.raises(ValueError, match="ratio"):
+        closed_world_folds("imdb", ratio=0)
+
+
+@needs_java
+@pytest.mark.parametrize("method, source", [
+    ("rdnb", None), ("treeboostler", "imdb"), ("transboostler", "imdb"), ("utilbrdn", "imdb"),
+])
+def test_every_method_trains_on_one_fold_and_is_tested_on_the_same_examples(tmp_path, method, source):
+    result = experiment(method, "uwcse", source, train_fold=2, seed=1, ratio=3, n_trees=1, work_dir=tmp_path)
+
+    folds = closed_world_folds("uwcse", ratio=3, seed=1)
+    others = merge_folds([f for i, f in folds.items() if i != 2])
+    assert result.train == folds[2]
+    assert result.test == others
+    assert set(result.evaluation.probabilities) == {*others.pos, *others.neg}
+    assert 0 <= result.evaluation.auc_pr <= 1
+    assert len(result.trees) == 1 and "advisedby(" in result.trees[0]
+    assert (result.before_revision is not None) == (method in ("treeboostler", "transboostler"))
+
+
+@needs_java
+@pytest.mark.parametrize("method, source", [
+    ("rdnb", None), ("treeboostler", "yeast"), ("transboostler", "yeast"), ("utilbrdn", "yeast"),
+])
+@pytest.mark.parametrize("recursion", [False, True])
+def test_recursion_is_the_same_choice_for_every_method(tmp_path, method, source, recursion):
+    result = experiment(method, "twitter", source, train_fold=0, seed=1, ratio=1, n_trees=1,
+                        recursion=recursion, work_dir=tmp_path)
+
+    for fold in (result.train, result.test):
+        assert any(x.startswith("recursion_accounttype(") for x in fold.facts) == recursion
+    written = [p.read_text() for p in tmp_path.rglob("*_bk.txt")] + [p.read_text() for p in tmp_path.rglob("*_facts.txt")]
+    assert written and any("recursion_" in text for text in written) == recursion
+
+
+@needs_java
+def test_utilbrdn_learns_from_the_source_by_the_same_negatives_rule(tmp_path):
+    mapping = load_mappings("nell_finances", "nell_sports")[0]
+
+    experiment("utilbrdn", "nell_sports", "nell_finances", train_fold=0, seed=1, ratio=3, n_trees=1,
+               mapping=mapping, work_dir=tmp_path)
+
+    lines = {
+        kind: [x for x in (tmp_path / "train" / f"train_{kind}.txt").read_text().splitlines() if "sourceDomain" in x]
+        for kind in ("pos", "neg")
+    }
+    assert lines["pos"]
+    assert len(lines["neg"]) == 3 * len(lines["pos"])
+    assert not {x for x in lines["pos"]} & {x for x in lines["neg"]}
+
+
+@needs_java
+def test_the_same_seed_repeats_the_whole_experiment(tmp_path):
+    runs = [
+        experiment("treeboostler", "uwcse", "imdb", train_fold=0, seed=3, ratio=2, n_trees=1, work_dir=tmp_path / str(i))
+        for i in range(2)
+    ]
+
+    assert runs[0].evaluation.probabilities == runs[1].evaluation.probabilities
+    assert runs[0].trees == runs[1].trees
+
+
+@pytest.mark.parametrize("arguments, message", [
+    (dict(method="smart_tl", target="uwcse", source="imdb"), "unknown method"),
+    (dict(method="rdnb", target="uwcse", source="imdb"), "no source"),
+    (dict(method="treeboostler", target="uwcse", source=None), "needs a source"),
+    (dict(method="treeboostler", target="uwcse", source="uwcse"), "must differ"),
+    (dict(method="rdnb", target="uwcse", source=None, train_fold=9), "no fold 9"),
+    (dict(method="treeboostler", target="uwcse", source="imdb", source_alpha=0.0), "utilbrdn"),
+])
+def test_rejects_what_it_cannot_run(arguments, message):
+    with pytest.raises(ValueError, match=message):
+        experiment(**{"train_fold": 0, "seed": 1, **arguments})

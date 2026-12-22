@@ -74,48 +74,58 @@ def treeboostler(
     ``foldNN/revised/``.
     """
     return map_and_revise(
-        source, target,
-        lambda source_fold, target_fold, _trees: _transfer_file(source_fold, target_fold),
+        *load_pair(source, target), search_transfer_file,
         jar=TRANSFER_JAR, n_trees=n_trees, seed=seed, work_dir=work_dir,
     )
 
 
+def load_pair(
+    source: str, target: str, recursive: frozenset[str] = frozenset()
+) -> tuple[Fold, dict[int, Fold]]:
+    """The whole source dataset as one fold, and the target's folds by number.
+
+    Datasets in ``recursive`` get their ``recursion_<target>`` facts and modes
+    (``with_recursion``), as a source and as a target.
+    """
+    if source == target:
+        raise ValueError("source and target datasets must differ")
+
+    def folds(dataset):
+        loaded = {i: load_fold(dataset, i) for i in list_folds(dataset)}
+        return {i: with_recursion(f) for i, f in loaded.items()} if dataset in recursive else loaded
+
+    return merge_folds(list(folds(source).values())), folds(target)
+
+
 def map_and_revise(
-    source: str,
-    target: str,
+    source: Fold,
+    folds: dict[int, Fold],
     transfer_file: Callable[[Fold, Fold, "_Trees"], list[str]],
     *,
     jar: Path,
     n_trees: int,
     seed: int | None,
     work_dir: Path | str | None,
-    recursive: frozenset[str] = frozenset(),
+    train_folds: list[int] | None = None,
 ) -> list[TreeBoostlerFoldResult]:
     """TreeBoostler's pipeline with a given engine ``jar`` and ``-transfer`` file.
 
-    ``transfer_file(source_fold, target_fold, source_trees)`` writes the engine's
+    Learns from ``source`` once, then trains on each of the target's ``folds`` in
+    ``train_folds`` (all by default) and tests on the others. ``transfer_file(source_fold, target_fold, source_trees)`` writes the engine's
     ``-transfer`` lines; TransBoostler (Luca et al., 2021–2024) reuses the pipeline with
-    its own mapping and engine. Datasets in ``recursive`` get their ``recursion_<target>``
-    facts and modes (``with_recursion``), as a source and as a target.
+    its own mapping and engine.
     """
-    if source == target:
-        raise ValueError("source and target datasets must differ")
     if n_trees < 1:
         raise ValueError("n_trees must be at least 1")
     root = Path(work_dir).resolve() if work_dir else Path(tempfile.mkdtemp(prefix="srltransfer-"))
     engine = _Engine(jar, n_trees, seed)
 
-    def fold(dataset, i):
-        loaded = load_fold(dataset, i)
-        return with_recursion(loaded) if dataset in recursive else loaded
-
-    source_fold = merge_folds([fold(source, i) for i in list_folds(source)])
-    source_model = engine.train(root / "source", source_fold)
-    folds = {i: fold(target, i) for i in list_folds(target)}
-    transfer = transfer_file(source_fold, next(iter(folds.values())), source_model.trees)
+    source_model = engine.train(root / "source", source)
+    transfer = transfer_file(source, next(iter(folds.values())), source_model.trees)
 
     results = []
-    for i, train in folds.items():
+    for i in folds if train_folds is None else train_folds:
+        train = folds[i]
         test = merge_folds([f for j, f in folds.items() if j != i])
         mapped = engine.train(
             root / f"fold{i:02d}" / "mapped", train,
@@ -270,8 +280,8 @@ def _background(modes: list[str]) -> list[str]:
     ]
 
 
-def _transfer_file(source: Fold, target: Fold) -> list[str]:
-    """The engine's ``-transfer`` file: both signatures and the target mapping."""
+def search_transfer_file(source: Fold, target: Fold, _trees: "_Trees") -> list[str]:
+    """TreeBoostler's mapping, searched by the engine. The engine's ``-transfer`` file: both signatures and the target mapping."""
     def signatures(modes):
         return list(dict.fromkeys(re.sub(r"[+\-`#@\s]", "", m) for m in modes))
 
