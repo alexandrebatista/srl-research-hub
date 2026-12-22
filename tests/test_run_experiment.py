@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from srltransfer import closed_world_folds, list_folds
+from srltransfer import closed_world_folds, list_folds, load_mappings
 from srltransfer.protocol import METHODS
 
 SCRIPT = Path(__file__).resolve().parents[1] / "experiments" / "run.py"
@@ -64,6 +64,16 @@ def test_the_target_only_baseline_takes_no_source(tmp_path):
     assert result["test_ratio"] == 2
 
 
+@needs_java
+def test_the_weights_of_gfl_are_an_option_of_the_job(tmp_path):
+    done = _run(tmp_path, "gfl", "uwcse", "imdb", "0", "1", "--trees", "1", "--weighted")
+
+    assert done.returncode == 0, done.stderr
+    result = _strict(tmp_path / "run-gfl-imdb-uwcse-fold00-seed1-trees1-weighted.json")
+    assert result["settings"]["weighted"] is True
+    assert sum(result["selection"]["kept"]) > 0
+
+
 def test_a_failure_is_recorded(tmp_path):
     done = _run(tmp_path, "utilbrdn", "uwcse", "imdb", "0", "1", "--mapping", "0")
 
@@ -96,10 +106,15 @@ def test_a_metric_the_engine_could_not_compute_is_null():
 def test_the_seeds_pilot_covers_every_fold_with_ten_seeds():
     lines = (SCRIPT.parent / "seeds_pilot.jobs").read_text().splitlines()
 
+    def variants(method, target):
+        if method == "utilbrdn":  # each mapping alone: gfl is compared with their mean
+            return [("--mapping", str(m.id)) for m in load_mappings("imdb", target)]
+        return [(), ("--weighted",)] if method == "gfl" else [()]
+
     jobs = {tuple(line.split()) for line in lines}
-    assert len(jobs) == len(lines) == 500
+    assert len(jobs) == len(lines) == 1000
     assert jobs == {
-        ("experiments/run.py", method, target, "-" if method == "rdnb" else "imdb", str(fold), str(seed))
-        for method in METHODS for target in ("uwcse", "cora")
+        ("experiments/run.py", method, target, "-" if method == "rdnb" else "imdb", str(fold), str(seed), *options)
+        for method in METHODS for target in ("uwcse", "cora") for options in variants(method, target)
         for fold in list_folds(target) for seed in range(1, 11)
     }

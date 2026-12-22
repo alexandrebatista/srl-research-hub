@@ -35,8 +35,8 @@ INVERSES = {"nell_finances": "economicsectorcompany"}
 # Initial log-odds of every method.
 LOG_PRIOR = -1.8
 
-# Silva (2026)'s share of source examples kept, and its gamma, which without the weights
-# does not change the selection.
+# Silva (2026)'s share of source examples kept, and its gamma, which changes the weights
+# but, unless they are applied, not the model.
 GFL_BETA, GFL_GAMMA = 0.25, 0.5
 
 
@@ -71,6 +71,7 @@ def experiment(
     source_alpha: float = 1.0,
     target_alpha: float = 1.0,
     alpha_from_tree: int = 1,
+    weighted: bool = False,
     work_dir: Path | str | None = None,
 ) -> ExperimentResult:
     """Run ``method`` (one of ``METHODS``) from ``source`` to ``target`` under the protocol.
@@ -82,7 +83,8 @@ def experiment(
     first stored one for the pair) and the alphas belong to ``utilbrdn``. ``gfl`` uses all
     the stored mappings of the pair and the settings Silva (2026) ran, with two
     differences (``protocol.md``): the selector's confidence is measured on the training
-    fold, and ties in its score are drawn at random. ``seed`` fixes the negatives, those
+    fold, and ties in its score are drawn at random. ``weighted`` also applies its weights,
+    which the original describes but did not apply. ``seed`` fixes the negatives, those
     ties and the engine. Files go to ``work_dir``, a temporary directory by default.
     """
     if method not in METHODS:
@@ -95,6 +97,8 @@ def experiment(
         raise ValueError("source and target datasets must differ")
     if method != "utilbrdn" and (mapping, source_alpha, target_alpha, alpha_from_tree) != (None, 1.0, 1.0, 1):
         raise ValueError("mapping and the alphas are only for utilbrdn")
+    if method != "gfl" and weighted:
+        raise ValueError("weighted is only for gfl")
     if train_fold not in list_folds(target):
         raise ValueError(f"{target} has no fold {train_fold}; available: {list_folds(target)}")
     work_dir = Path(work_dir).resolve() if work_dir else Path(tempfile.mkdtemp(prefix="srltransfer-"))
@@ -127,7 +131,7 @@ def experiment(
             for m in load_mappings(source, target)
         ]
         model, selection = fit_with_selection(
-            train, sources, train, beta=GFL_BETA, gamma=GFL_GAMMA, weighted=False,
+            train, sources, train, beta=GFL_BETA, gamma=GFL_GAMMA, weighted=weighted,
             recursion=recursion and target in RECURSIVE, n_trees=n_trees, log_prior=LOG_PRIOR,
             seed=seed, work_dir=work_dir, tie_seed=seed,
         )
