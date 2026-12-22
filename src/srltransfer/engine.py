@@ -281,6 +281,8 @@ def _read_probabilities(path: Path) -> dict[str, float]:
     """Map each test literal, written as in the fold, to P(true).
 
     The engine writes ``lit P(true)`` for positives and ``!lit P(false)`` for negatives.
+    ``1 - P(false)`` differs from ``P(true)`` in the last digits, which would break the
+    ties between examples that end in the same leaves, so both are rounded.
     """
     out = {}
     for line in path.read_text().splitlines():
@@ -290,5 +292,5 @@ def _read_probabilities(path: Path) -> dict[str, float]:
         p = float(value)
         negative = literal.startswith("!")
         key = literal.lstrip("!").replace(" ", "") + "."
-        out[key] = 1.0 - p if negative else p
+        out[key] = round(1.0 - p if negative else p, 12)
     return out
