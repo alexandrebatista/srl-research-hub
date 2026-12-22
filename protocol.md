@@ -59,7 +59,12 @@ UTIL-BRDN and Silva (2026) translate source examples.
   were identical with the confidence of the training fold, of every other fold, and fixed
   at 0.5 and 1. The confidence can matter in two other cases: with a larger γ and a
   confidence close to 1, when many weights reach their floor of 0.01 and tie, and when the
-  weights are applied, which the method as run does not do. `gfl_multi_mapping` keeps the validation fold, as the reproduction of the original.
+  weights are applied (`weighted=True`), since it then sets how much the source weighs. On
+  imdb → uwcse, with the weights, the training fold's confidence gave a mean AUC-PR of
+  0.659 and a validation fold's 0.629, with a wide spread between seeds
+  ([measurement](works/multi-mapping-gfl.md#against-the-single-mappings)); no other pair
+  was measured. `gfl_multi_mapping` keeps the validation fold, as the reproduction of the
+  original.
 - **NELL folds share their facts.** The NELL folds were built by shuffling the examples
   and cutting them in three; every fold received all the facts (see
   [datasets/raw/README.md](datasets/raw/README.md)). Training and test examples of NELL
@@ -181,6 +186,17 @@ the pairs with the Friedman test and the Nemenyi post-hoc test, or the Wilcoxon
 signed-rank test for two methods (Demšar, 2006). With 8 pairs these tests have little
 power, which the results must state.
 
+**Methods with several mappings (decided 2026-12-22).** The purpose of using several
+mappings is to be a safety barrier, against a bad choice of mapping and against too many
+source examples: nobody knows beforehand which mapping is good. So GFL is compared with
+UTIL-BRDN run on each of the pair's mappings alone:
+
+- **Main criterion:** the mean AUC-PR of the single mappings, for the same pair, training
+  fold and seed. This is what an arbitrary choice of mapping gives on average.
+- **Barrier:** the worst single mapping of each run, also reported.
+- The best single mapping is not a criterion, since choosing it needs the test folds. The
+  target-only baseline is the reference without transfer.
+
 ## Running it
 
 `srltransfer.experiment` runs one method (`rdnb`, the target-only baseline,
@@ -198,7 +214,8 @@ test examples. Each method's own function (`treeboostler`, `util_brdn`, ...) kee
 setup of the original work instead.
 
 - **Silva (2026)**, `gfl`, uses all the stored mappings of the pair, keeps 25% of the
-  translated examples and does not apply the weights, as it ran. The result's `selection`
+  translated examples and by default does not apply the weights, as it ran;
+  `weighted=True` applies them, as the dissertation describes. The result's `selection`
   says how many examples each mapping kept and how many the tie rule chose instead of the
   score. **Ties are drawn at random with the seed (decided 2026-12-22)**, unlike the
   original, which keeps the first mappings of the list: that order is arbitrary, and ties

@@ -127,6 +127,32 @@ folds, seeds 1 to 5, 25 runs per pair, mean AUC-PR):
   on UW-CSE and from almost 100% to 59% on Cora.
 - The rule was chosen because the order of the list is arbitrary, not for these results.
 
+### Against the single mappings
+
+The method is meant as a safety barrier against a bad choice of mapping, so it is compared
+with the mean of the pair's mappings used alone (see
+[protocol.md](../protocol.md#statistical-comparison)). First measurement, under the
+protocol: IMDB → UW-CSE, all 5 training folds, seeds 1 to 5 (25 runs). The five mappings
+alone have a mean AUC-PR of 0.658; the worst of each run averages 0.566 and the best 0.725.
+
+| Model | Mean AUC-PR | Runs above / below the mapping mean | Runs above the worst mapping |
+| --- | --: | --: | --: |
+| Weights applied, confidence from the training fold | 0.659 | 16 / 9 | 25 of 25 |
+| Weights applied, confidence from a validation fold | 0.629 | 13 / 12 | 20 of 25 |
+| Weights not applied (as run) | 0.625 | 12 / 13 | 21 of 25 |
+| Random 25% of the translated examples | 0.650 | 11 / 14 | 22 of 25 |
+| RDN-B alone | 0.646 | 13 / 12 | 20 of 25 |
+
+- **With the weights, the method matches the mean and was never below the worst mapping.**
+  Its CLL is slightly worse than the mapping mean (−0.223 against −0.211).
+- **The gain of the weights depends on the confidence:** fixed at 0.2, 0.5 and 0.8 it gave
+  0.653, 0.652 and 0.624.
+- **A random 25% is close,** so part of the protection may come from mixing mappings and
+  not from the selector.
+- **Limits:** one pair, no statistical test. The validation fold was also in the test set.
+  Using all the mappings without selection, the direct test of the barrier against too many
+  examples, was not measured under the protocol.
+
 ## Future work
 
 From Sections 6.3 (future work) and 5.9 (limitations) of the dissertation. Each item is also

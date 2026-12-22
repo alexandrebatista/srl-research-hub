@@ -185,7 +185,9 @@ dissertation.
   instead of F−1 and needs targets with at least three folds. This excluded yeast → twitter,
   since twitter has two folds. Without the weights the validation is not needed: with
   γ = 0.5 the confidence did not change which examples were kept (see
-  [protocol.md](protocol.md#folds)). With the weights applied the question stays open.
+  [protocol.md](protocol.md#folds)). With the weights applied, measuring the confidence on
+  the training fold did not hurt on imdb → uwcse, the only pair measured
+  ([table](works/multi-mapping-gfl.md#against-the-single-mappings)); the other pairs stay open.
 
 ### A selector that tells the translated examples apart
 

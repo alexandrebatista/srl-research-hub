@@ -23,13 +23,15 @@ engine's log instead.
 **Question.** How much does AUC-PR change with the seed alone, compared with the
 differences between methods? The answer sets how many seeds the full comparison needs.
 
-**Jobs.** [`seeds_pilot.jobs`](seeds_pilot.jobs) lists 500 jobs: the target-only baseline,
-TreeBoostler, TransBoostler, UTIL-BRDN and GFL (Silva, 2026) on imdb → uwcse and imdb → cora, all 5 training
-folds, seeds 1 to 10, with the protocol's defaults (10 negatives per positive, no
-recursion). They are in seed order, so stopping early still leaves complete seeds.
-UTIL-BRDN uses the pair's first mapping and alphas 1 / 1 / 1, so the pilot measures its
-spread, not its best result. The NELL pairs are left out because their jobs take much
-longer.
+**Jobs.** [`seeds_pilot.jobs`](seeds_pilot.jobs) lists 1,000 jobs: the target-only
+baseline, TreeBoostler, TransBoostler, UTIL-BRDN with each of the pair's five mappings
+alone, and GFL (Silva, 2026) without and with its weights, on imdb → uwcse and
+imdb → cora, all 5 training folds, seeds 1 to 10, with the protocol's defaults (10
+negatives per positive, no recursion). They are in seed order, so stopping early still
+leaves complete seeds. The five mappings alone give the mean that GFL is compared with
+(see [protocol.md](../protocol.md#statistical-comparison)). UTIL-BRDN's alphas are
+1 / 1 / 1, so the pilot measures its spread, not its best result. The NELL pairs are left
+out because their jobs take much longer.
 
 **Status.** Not run yet.
 
