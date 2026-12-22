@@ -5,6 +5,7 @@ import shutil
 import pytest
 
 from srltransfer import RDNBoost, closed_world_folds, experiment, list_folds, load_fold, load_mappings
+from srltransfer import protocol
 from srltransfer.data import merge_folds
 
 needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
@@ -111,7 +112,6 @@ def test_every_method_trains_on_one_fold_and_is_tested_on_the_same_examples(tmp_
 @needs_java
 @pytest.mark.parametrize("method, source", [
     ("rdnb", None), ("treeboostler", "yeast"), ("transboostler", "yeast"), ("utilbrdn", "yeast"),
-    ("gfl", "yeast"),
 ])
 @pytest.mark.parametrize("recursion", [False, True])
 def test_recursion_is_the_same_choice_for_every_method(tmp_path, method, source, recursion):
@@ -121,6 +121,23 @@ def test_recursion_is_the_same_choice_for_every_method(tmp_path, method, source,
     for fold in (result.train, result.test):
         assert any(x.startswith("recursion_accounttype(") for x in fold.facts) == recursion
     written = [p.read_text() for p in tmp_path.rglob("*_bk.txt")] + [p.read_text() for p in tmp_path.rglob("*_facts.txt")]
+    assert written and any("recursion_" in text for text in written) == recursion
+
+
+@needs_java
+@pytest.mark.parametrize("recursion", [False, True])
+def test_recursion_is_the_same_choice_for_gfl(tmp_path, monkeypatch, recursion):
+    # Two small mappings: all five take ten minutes.
+    small = [m for m in load_mappings("twitter", "yeast") if m.id in (10, 13)]
+    monkeypatch.setattr(protocol, "load_mappings", lambda source, target: small)
+
+    result = experiment("gfl", "yeast", "twitter", train_fold=0, seed=1, ratio=1, n_trees=1,
+                        recursion=recursion, work_dir=tmp_path)
+
+    for fold in (result.train, result.test):
+        assert any(x.startswith("recursion_proteinclass(") for x in fold.facts) == recursion
+    model = tmp_path / "model"
+    written = [p.read_text() for p in [*model.rglob("*_bk.txt"), *model.rglob("*_facts.txt")]]
     assert written and any("recursion_" in text for text in written) == recursion
 
 
