@@ -101,6 +101,7 @@ mappings, one seed), of the examples that `gfl_multi_mapping`'s selector kept:
 | NELL Finances → NELL Sports | 5 / 6 | 1,914 | 93% |
 | Twitter → Yeast | 28 / 27 | 2,158 | 96% |
 
+- **It varies with the training fold:** for Twitter → Yeast on fold 1 it was 45%, not 96%.
 - **Why:** the selector's trees test relations together, such as `student(A), professor(B)`
   at the root for UW-CSE. When a translated source satisfies none of the tests, all its
   examples end in the same leaf and get the same score.

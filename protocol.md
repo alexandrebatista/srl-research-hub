@@ -54,11 +54,12 @@ UTIL-BRDN and Silva (2026) translate source examples.
   training fold itself, and the test is on the n − 1 other folds. The confidence comes out
   optimistic (on imdb → uwcse, 0.83 and 0.93, against 0.37 to 0.77 on the other folds),
   but it does not change what is kept: an example's weight only falls as the probability
-  of its label rises, whatever the confidence, so the ranking is the same. Measured on all
-  8 pairs, with one or two training folds each and one seed: the examples kept were
-  identical with the confidence of the training fold, of every other fold, and fixed at
-  0.5 and 1. It would matter if the weights were applied, which the method as run does not
-  do. `gfl_multi_mapping` keeps the validation fold, as the reproduction of the original.
+  of its label rises, so the ranking is the same. Measured on all 8 pairs with γ = 0.5,
+  the value used here, one or two training folds each and one seed: the examples kept
+  were identical with the confidence of the training fold, of every other fold, and fixed
+  at 0.5 and 1. The confidence can matter in two other cases: with a larger γ and a
+  confidence close to 1, when many weights reach their floor of 0.01 and tie, and when the
+  weights are applied, which the method as run does not do. `gfl_multi_mapping` keeps the validation fold, as the reproduction of the original.
 - **NELL folds share their facts.** The NELL folds were built by shuffling the examples
   and cutting them in three; every fold received all the facts (see
   [datasets/raw/README.md](datasets/raw/README.md)). Training and test examples of NELL
