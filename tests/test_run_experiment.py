@@ -97,7 +97,7 @@ def test_the_seeds_pilot_covers_every_fold_with_ten_seeds():
     lines = (SCRIPT.parent / "seeds_pilot.jobs").read_text().splitlines()
 
     jobs = {tuple(line.split()) for line in lines}
-    assert len(jobs) == len(lines) == 400
+    assert len(jobs) == len(lines) == 500
     assert jobs == {
         ("experiments/run.py", method, target, "-" if method == "rdnb" else "imdb", str(fold), str(seed))
         for method in METHODS for target in ("uwcse", "cora")

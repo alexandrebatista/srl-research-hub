@@ -23,8 +23,8 @@ engine's log instead.
 **Question.** How much does AUC-PR change with the seed alone, compared with the
 differences between methods? The answer sets how many seeds the full comparison needs.
 
-**Jobs.** [`seeds_pilot.jobs`](seeds_pilot.jobs) lists 400 jobs: the target-only baseline,
-TreeBoostler, TransBoostler and UTIL-BRDN on imdb → uwcse and imdb → cora, all 5 training
+**Jobs.** [`seeds_pilot.jobs`](seeds_pilot.jobs) lists 500 jobs: the target-only baseline,
+TreeBoostler, TransBoostler, UTIL-BRDN and GFL (Silva, 2026) on imdb → uwcse and imdb → cora, all 5 training
 folds, seeds 1 to 10, with the protocol's defaults (10 negatives per positive, no
 recursion). They are in seed order, so stopping early still leaves complete seeds.
 UTIL-BRDN uses the pair's first mapping and alphas 1 / 1 / 1, so the pilot measures its
