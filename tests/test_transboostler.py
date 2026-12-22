@@ -3,7 +3,9 @@ import shutil
 
 import pytest
 
-from srltransfer import Embeddings, list_folds, load_embeddings, map_predicates, transboostler
+from srltransfer import Embeddings, list_folds, load_embeddings, load_fold, map_predicates, transboostler
+from srltransfer.engine import JARS
+from srltransfer.treeboostler import _Engine, _refine_file, _Trees
 
 needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
 
@@ -133,3 +135,17 @@ def test_same_seed_gives_the_same_results(tmp_path):
     ]
 
     assert runs[0] == runs[1]
+
+
+@needs_java
+@pytest.mark.parametrize("jar", ["boostsrl-transfer.jar", "boostsrl-transboostler.jar"])
+def test_a_tree_pruned_to_a_leaf_is_learned_from_scratch(tmp_path, jar):
+    # TransBoostler's engine crashed on a tree missing from the refine file.
+    trees = _Trees("advisedby(A, B)", [{}, {"": "professor(B)"}])
+
+    model = _Engine(JARS / jar, 2, seed=1).train(
+        tmp_path, load_fold("uwcse", 0), refine=_refine_file(trees, expand_all=True)
+    )
+
+    assert model.trees.nodes[0]
+    assert model.trees.nodes[1][""] == "professor(B)"

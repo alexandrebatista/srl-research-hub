@@ -295,10 +295,15 @@ def _refine_file(trees: _Trees, *, expand_all: bool = False) -> list[str]:
 
     The engine keeps each listed node and relearns the leaf values; it learns a new
     subtree under a branch marked ``true`` that has no listed node. A tree with no node
-    is left out, and the engine learns it from scratch.
+    gets an empty root, and the engine learns it from scratch (TransBoostler's engine
+    fails if the tree is missing). Without any node the list is empty.
     """
+    if not any(trees):
+        return []
     lines = []
     for t, nodes in enumerate(trees):
+        if not nodes:
+            lines.append(f"{t};;;true;true")
         for path, literals in nodes.items():
             node = f"{trees.head} :- {literals}." if path == "" else f"{literals}."
             expand = [
