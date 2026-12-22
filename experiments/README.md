@@ -64,5 +64,30 @@ labels are being read, and recursion on the test folds must change in the protoc
 gap between `no_test_labels` and `no_recursion` shows whether a model that learned with
 recursion loses when those facts are missing.
 
-**Status.** Not run yet: it waits for the cluster. The tests run it once with 1 tree on
-`twitter` to check that it works, not to measure.
+**Results.** Run on 2026-12-22 with the code of commit `e435eed`; the 36 jobs ended without
+errors. Mean AUC-PR over training folds and seeds, with the lowest and highest run:
+
+| Dataset | Runs | `test_labels` | `no_test_labels` | `no_recursion` |
+| --- | --: | --- | --- | --- |
+| `twitter` | 6 | 0.981 (0.971–0.992) | 0.338 (0.317–0.364) | 0.322 (0.313–0.327) |
+| `yeast` | 12 | 0.865 (0.680–0.949) | 0.336 (0.327–0.346) | 0.340 (0.331–0.351) |
+| `nell_finances` | 9 | 0.598 (0.474–0.676) | 0.318 (0.310–0.327) | 0.302 (0.291–0.311) |
+| `nell_sports` | 9 | 0.967 (0.938–0.994) | 0.953 (0.913–0.988) | 0.966 (0.937–0.992) |
+
+With about 2 negatives per positive, a model that guesses gets about 0.33.
+
+- On `twitter`, `yeast` and `nell_finances`, in every fold and seed, the gain of recursion
+  disappears without the test labels, and RDN-B is at chance level with or without
+  recursion. On `nell_sports` recursion makes no difference.
+- Almost every `recursion_` literal has the form `recursion_<target>(new variable, B)`,
+  with `B` the head's second argument: the label of another example. None is on exactly
+  the head's arguments. Facts that relate an object to itself, through which an example
+  could read its own label, do not explain the gain: leaving those examples out changes
+  the AUC-ROC from 0.907 to 0.894 on `yeast` and from 0.697 to 0.695 on `nell_finances`.
+- Using the known labels of neighbours is a valid setting if it is stated; it is not
+  prediction without test labels.
+- Only RDN-B without transfer was measured, with the hub's negatives and one training fold.
+
+The JSON files are not in the repository. Their predictions were written before a fix to
+ties (`fix: keep ties between positive and negative test probabilities`): round them to 12
+digits before computing a metric from them.

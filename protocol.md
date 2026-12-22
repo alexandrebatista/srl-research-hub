@@ -128,13 +128,17 @@ with tests that pin down this rule; generated folds are an output, not a source.
   mapping carries the rule to a target where it does not hold.
 - **Recursion.** `twitter`, `yeast` and the NELL datasets use a `recursion_<target>` copy
   of the positives as facts, but the hub's methods differ on which datasets get it
-  (TreeBoostler, TransBoostler and SMART-TL: `twitter` and `yeast`; UTIL-BRDN and Silva
-  (2026): also the NELL datasets). **Open:** one choice for every method, and a check of
-  whether the copy made on a test fold lets a model read the test labels. The trees use
-  the copy through a neighbour of the scored example (the mode forbids reading the
-  example's own label), so on a test fold they read the true labels of other test
-  examples. The measurement is ready to run on the cluster:
-  [experiments/README.md](experiments/README.md#recursion-and-test-labels).
+  (TreeBoostler: none; TransBoostler and SMART-TL: `twitter` and `yeast`; UTIL-BRDN and
+  Silva (2026): also the NELL datasets). The trees use the copy through a neighbour of the
+  scored example, so on a test fold they read the true labels of other test examples.
+  Measured on 2026-12-22 with RDN-B (see
+  [experiments/README.md](experiments/README.md#recursion-and-test-labels)): on `twitter`,
+  `yeast` and `nell_finances` the whole gain of recursion comes from those labels, and
+  without them RDN-B is at chance level; on `nell_sports` recursion makes no difference.
+  **Open:** one choice for every method, between
+  1. reporting two settings: without recursion as the main one, and with the test
+     neighbours' labels known, stated as such, to compare with the published results;
+  2. only the setting without recursion.
 
 ## Learning settings
 
@@ -158,8 +162,8 @@ AUC-ROC does not depend on it.
 source negatives of UTIL-BRDN and Silva (2026) and, if kept, the validation fold of Silva
 (2026). The number of seeds will be set by a pilot: about 10 seeds on a few
 configurations, measuring the spread of AUC-PR across seeds against the differences
-between methods. It waits for the decisions on the folds and the negatives, which change
-what the seed draws.
+between methods. One seed is not enough: in the recursion measurement, AUC-PR on `yeast`
+went from 0.775 to 0.949 on the same training fold with only the seed changed.
 
 ## Statistical comparison
 
