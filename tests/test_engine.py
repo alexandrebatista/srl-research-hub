@@ -68,6 +68,24 @@ def test_fit_and_evaluate_plain_rdnb(tmp_path):
     assert test.neg[0] in result.probabilities
 
 
+def _auc_roc(positives, negatives):
+    """Chance that a positive scores above a negative, a tie counting half."""
+    wins = sum((p > n) + (p == n) / 2 for p in positives for n in negatives)
+    return wins / (len(positives) * len(negatives))
+
+
+@needs_java
+def test_positives_and_negatives_in_the_same_leaf_have_the_same_probability(tmp_path):
+    # Most twitter examples end in the same leaves, so AUC-ROC depends on their ties.
+    test = load_fold("twitter", 1)
+    result = RDNBoost(n_trees=2, seed=1, work_dir=tmp_path).fit(load_fold("twitter", 0)).evaluate(test)
+
+    scores = result.probabilities
+    positives, negatives = [scores[e] for e in test.pos], [scores[e] for e in test.neg]
+    assert set(positives) & set(negatives)
+    assert _auc_roc(positives, negatives) == pytest.approx(result.auc_roc, abs=1e-3)
+
+
 @needs_java
 def test_fit_with_weighted_source(tmp_path):
     target = load_fold("cora", 0)
