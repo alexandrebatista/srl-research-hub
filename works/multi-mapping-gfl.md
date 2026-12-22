@@ -112,6 +112,21 @@ mappings, one seed), of the examples that `gfl_multi_mapping`'s selector kept:
   better on this evidence.
 - This was measured with this library; the dissertation's own pipeline was not rerun.
 
+**`experiment()` draws the ties at random with the seed** (see
+[protocol.md](../protocol.md#running-it)); `gfl_multi_mapping` keeps the order, as the
+original. The two rules compared under the protocol, on the same data (all 5 training
+folds, seeds 1 to 5, 25 runs per pair, mean AUC-PR):
+
+| Pair | By order | At random | RDN-B alone | Random higher / lower | Range of the difference |
+| --- | --: | --: | --: | --: | --: |
+| IMDB → UW-CSE | 0.645 | 0.625 | 0.646 | 11 / 14 | −0.157 to +0.187 |
+| IMDB → Cora | 0.751 | 0.750 | 0.339 | 10 / 15 | −0.047 to +0.062 |
+
+- The means are close, but a single run can change a lot, more on UW-CSE.
+- The share of the kept examples that comes from the first mapping falls from 68% to 37%
+  on UW-CSE and from almost 100% to 59% on Cora.
+- The rule was chosen because the order of the list is arbitrary, not for these results.
+
 ## Future work
 
 From Sections 6.3 (future work) and 5.9 (limitations) of the dissertation. Each item is also
