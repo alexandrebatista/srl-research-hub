@@ -42,7 +42,13 @@ of `jobs.txt` with real jobs, one per line: a script of the hub, by its path in 
 repository, and its arguments, such as `cluster/check_node.py`. Keep the arguments
 free of spaces and quotes, which HTCondor splits and passes in its own way. A job
 script should write its results as files in the current directory: HTCondor sends
-those back, while `run_job.sh` removes the unpacked environment and code. Scripts run
+those back, while `run_job.sh` removes the unpacked environment and code. It should
+write them as it advances and record all that a later analysis may need (each example's
+score, the model, times, memory, settings), since repeating a slow job costs hours.
+`SRLTRANSFER_COMMIT` holds the commit of the code, to record too. HTCondor sends the
+files back when the job exits, even with an error, but not when the job is removed
+(`condor_rm`): a script should stop itself at a time limit, as
+[`recursion_leak.py`](../experiments/recursion_leak.py) does. Scripts run
 from the code archive, so commit them and re-run the setup before submitting.
 
 ## Memory

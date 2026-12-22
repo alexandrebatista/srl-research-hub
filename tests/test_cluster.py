@@ -127,6 +127,21 @@ def test_gives_java_three_quarters_of_the_job_memory(scratch):
     assert (scratch / "opts.txt").read_text() == "-Xmx1536m"
 
 
+def test_tells_the_job_which_commit_its_code_is(scratch):
+    # git archive writes the commit in the archive's header, as setup_env.sh makes it.
+    with tarfile.open(scratch / "srltransfer-code.tar.gz") as archive:
+        archive.extractall(scratch.parent / "code")
+    with tarfile.open(scratch / "srltransfer-code.tar.gz", "w:gz", format=tarfile.PAX_FORMAT,
+                      pax_headers={"comment": "abc123"}) as archive:
+        for item in (scratch.parent / "code").iterdir():
+            archive.add(item, arcname=item.name)
+
+    done = _run(scratch, "-c", "import os; open('commit.txt', 'w').write(os.environ['SRLTRANSFER_COMMIT'])")
+
+    assert done.returncode == 0, done.stderr
+    assert (scratch / "commit.txt").read_text() == "abc123"
+
+
 def test_leaves_java_options_alone_without_a_memory_size(scratch):
     done = _run(scratch, "-c", "import os; open('opts.txt', 'w').write(os.environ.get('JAVA_TOOL_OPTIONS', 'unset'))")
 
