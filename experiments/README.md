@@ -4,6 +4,35 @@ Scripts that measure open questions of the [shared protocol](../protocol.md). Ea
 as one HTCondor job per line of its `.jobs` file (see [cluster/README.md](../cluster/README.md))
 and writes its result as a JSON file in the job's directory.
 
+## One experiment of the protocol
+
+[`run.py`](run.py) runs one method on one pair, training fold and seed under the shared
+protocol, and is what every comparison job runs:
+
+```bash
+python experiments/run.py treeboostler uwcse imdb 0 1   # method, target, source, fold, seed
+```
+
+The JSON file has the settings, the metrics (`null` for one that the engine could not
+compute), the score of every test example, the trees, the actual ratio of negatives,
+time, memory and the code's commit. If the job fails, it has the error and the end of the
+engine's log instead.
+
+## How many seeds
+
+**Question.** How much does AUC-PR change with the seed alone, compared with the
+differences between methods? The answer sets how many seeds the full comparison needs.
+
+**Jobs.** [`seeds_pilot.jobs`](seeds_pilot.jobs) lists 400 jobs: the target-only baseline,
+TreeBoostler, TransBoostler and UTIL-BRDN on imdb → uwcse and imdb → cora, all 5 training
+folds, seeds 1 to 10, with the protocol's defaults (10 negatives per positive, no
+recursion). They are in seed order, so stopping early still leaves complete seeds.
+UTIL-BRDN uses the pair's first mapping and alphas 1 / 1 / 1, so the pilot measures its
+spread, not its best result. The NELL pairs are left out because their jobs take much
+longer.
+
+**Status.** Not run yet.
+
 ## Recursion and test labels
 
 **Question.** With recursion, a fold gets a `recursion_<target>` copy of its positives as
