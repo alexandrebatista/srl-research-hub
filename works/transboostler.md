@@ -122,8 +122,10 @@ nell_sports ↔ nell_finances. The stored words match those of its `Preprocessin
 for all 58 predicate names. The steps after the mapping (relearning, revision, testing)
 are TreeBoostler's: the revision code of the two repositories differs only in variable
 names, and the hub's TreeBoostler was checked against the original
-([TreeBoostler](treeboostler.md#running-it)). TransBoostler's whole pipeline was not
-rerun end to end.
+([TreeBoostler](treeboostler.md#running-it)). On imdb → cora, the hub's whole pipeline
+repeats the published AUC-ROC (0.587 and 0.589, 2026-12-23) when it uses the original
+negatives; the ones stored in the hub give 0.553, because one fold was cut
+([Transfer to cora](../experiments/README.md#transfer-to-cora)).
 
 **Differences from the published setup.** The hub runs on its own folds, whose test sets
 have about two negatives per positive, while TransBoostler's code tests on all negatives
