@@ -39,8 +39,9 @@ questions, and seeds 6 to 10 can be added later. The jobs ended without errors.
 from the pilot's jobs (commit `2bec130`, `run` = `pilot`) and 250 from measurements made
 earlier the same day with the same protocol and seeds (`earlier`). Nine of the earlier runs
 were repeated with the merged experiment code, and their AUC-PR, AUC-ROC, CLL and trees were
-identical. Up to that commit `gfl` ran without the weights by default and `--weighted`
-applied them; now it applies them, and `--unweighted` leaves them out. The JSON files, with every prediction, are not in the repository.
+identical. In the CSV, `gfl` is GFL without the weights and `gfl_weighted` with them: when
+the pilot ran, `gfl` did not apply them by default. Now it does, and `--unweighted` leaves
+them out. The JSON files, with every prediction, are not in the repository.
 
 Mean over the 5 training folds and 5 seeds (25 runs per cell). "Spread" is the standard
 deviation between seeds on the same training fold:
