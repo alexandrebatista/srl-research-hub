@@ -25,7 +25,7 @@ differences between methods? The answer sets how many seeds the full comparison 
 
 **Jobs.** [`seeds_pilot.jobs`](seeds_pilot.jobs) lists 1,000 jobs: the target-only
 baseline, TreeBoostler, TransBoostler, UTIL-BRDN with each of the pair's five mappings
-alone, and GFL (Silva, 2026) without and with its weights, on imdb → uwcse and
+alone, and GFL (Silva, 2026) with and without its weights, on imdb → uwcse and
 imdb → cora, all 5 training folds, seeds 1 to 10, with the protocol's defaults (10
 negatives per positive, no recursion). They are in seed order, so stopping early still
 leaves complete seeds. The five mappings alone give the mean that GFL is compared with
@@ -39,7 +39,8 @@ questions, and seeds 6 to 10 can be added later. The jobs ended without errors.
 from the pilot's jobs (commit `2bec130`, `run` = `pilot`) and 250 from measurements made
 earlier the same day with the same protocol and seeds (`earlier`). Nine of the earlier runs
 were repeated with the merged experiment code, and their AUC-PR, AUC-ROC, CLL and trees were
-identical. The JSON files, with every prediction, are not in the repository.
+identical. Up to that commit `gfl` ran without the weights by default and `--weighted`
+applied them; now it applies them, and `--unweighted` leaves them out. The JSON files, with every prediction, are not in the repository.
 
 Mean over the 5 training folds and 5 seeds (25 runs per cell). "Spread" is the standard
 deviation between seeds on the same training fold:

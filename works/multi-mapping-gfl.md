@@ -112,10 +112,11 @@ mappings, one seed), of the examples that `gfl_multi_mapping`'s selector kept:
   better on this evidence.
 - This was measured with this library; the dissertation's own pipeline was not rerun.
 
-**`experiment()` draws the ties at random with the seed** (see
-[protocol.md](../protocol.md#running-it)); `gfl_multi_mapping` keeps the order, as the
-original. The two rules compared under the protocol, on the same data (all 5 training
-folds, seeds 1 to 5, 25 runs per pair, mean AUC-PR):
+**`experiment()` applies the weights by default and draws the ties at random with the
+seed** (see [protocol.md](../protocol.md#running-it)); `gfl_multi_mapping` leaves the
+weights out and keeps the order, as the original. The two tie rules compared under the
+protocol, without the weights, on the same data (all 5 training folds, seeds 1 to 5, 25
+runs per pair, mean AUC-PR):
 
 | Pair | By order | At random | RDN-B alone | Random higher / lower | Range of the difference |
 | --- | --: | --: | --: | --: | --: |
