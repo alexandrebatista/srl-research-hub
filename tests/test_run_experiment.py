@@ -74,6 +74,17 @@ def test_leaving_out_the_weights_of_gfl_is_an_option_of_the_job(tmp_path):
     assert sum(result["selection"]["kept"]) > 0
 
 
+@needs_java
+def test_gfl_without_selection_is_an_option_of_the_job(tmp_path):
+    done = _run(tmp_path, "gfl", "uwcse", "imdb", "0", "1", "--trees", "1", "--beta", "1", "--unweighted")
+
+    assert done.returncode == 0, done.stderr
+    result = _strict(tmp_path / "run-gfl-imdb-uwcse-fold00-seed1-trees1-beta1.0-unweighted.json")
+    selection = result["selection"]
+    assert result["settings"]["beta"] == 1
+    assert sum(selection["kept"]) == selection["pool_pos"] + selection["pool_neg"]
+
+
 def test_a_failure_is_recorded(tmp_path):
     done = _run(tmp_path, "utilbrdn", "uwcse", "imdb", "0", "1", "--mapping", "0")
 

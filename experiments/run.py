@@ -2,8 +2,8 @@
 
 Usage: python experiments/run.py METHOD TARGET SOURCE TRAIN_FOLD SEED
            [--ratio R] [--recursion] [--trees N] [--mapping ID]
-           [--source-alpha A] [--target-alpha A] [--alpha-from-tree K] [--unweighted]
-           [--max-hours H]
+           [--source-alpha A] [--target-alpha A] [--alpha-from-tree K] [--beta B]
+           [--unweighted] [--max-hours H]
 
 SOURCE is ``-`` for ``rdnb``, the target-only baseline. Writes, in the current directory,
 run-<method>-<source>-<target>-fold<NN>-seed<S>.json: metrics, every test example's score,
@@ -29,7 +29,7 @@ from srltransfer import Evaluation, experiment, load_mappings
 SETTINGS = {
     "ratio": "ratio", "recursion": "recursion", "trees": "n_trees", "mapping": "mapping",
     "source_alpha": "source_alpha", "target_alpha": "target_alpha", "alpha_from_tree": "alpha_from_tree",
-    "unweighted": "unweighted",
+    "beta": "beta", "unweighted": "unweighted",
 }
 
 
@@ -54,6 +54,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--source-alpha", type=float, default=1.0)
     parser.add_argument("--target-alpha", type=float, default=1.0)
     parser.add_argument("--alpha-from-tree", type=int, default=1)
+    parser.add_argument("--beta", type=float, default=0.25,
+                        help="share of the source examples gfl keeps (default: 0.25)")
     parser.add_argument("--unweighted", action="store_true", help="gfl without its weights")
     parser.add_argument("--max-hours", type=float, default=12, help="stop after this long (default: 12)")
     args = parser.parse_args(argv)

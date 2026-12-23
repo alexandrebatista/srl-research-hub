@@ -195,6 +195,18 @@ def test_gfl_applies_its_weights_unless_told_not_to(tmp_path):
 
 
 @needs_java
+def test_gfl_without_selection_keeps_every_translated_example(tmp_path):
+    result = experiment("gfl", "uwcse", "imdb", train_fold=0, seed=1, ratio=3, n_trees=1,
+                        beta=1, unweighted=True, work_dir=tmp_path)
+
+    selection = result.selection
+    assert sum(selection.kept) == selection.pool_pos + selection.pool_neg
+    assert min(selection.kept) > 0
+    assert selection.confidence is None and not (tmp_path / "scorer").exists()
+    assert not (tmp_path / "model" / "train" / "example_weights.txt").exists()
+
+
+@needs_java
 def test_the_same_seed_repeats_the_whole_experiment(tmp_path):
     runs = [
         experiment("treeboostler", "uwcse", "imdb", train_fold=0, seed=3, ratio=2, n_trees=1, work_dir=tmp_path / str(i))
@@ -213,6 +225,9 @@ def test_the_same_seed_repeats_the_whole_experiment(tmp_path):
     (dict(method="rdnb", target="uwcse", source=None, train_fold=9), "no fold 9"),
     (dict(method="treeboostler", target="uwcse", source="imdb", source_alpha=0.0), "utilbrdn"),
     (dict(method="utilbrdn", target="uwcse", source="imdb", unweighted=True), "only for gfl"),
+    (dict(method="utilbrdn", target="uwcse", source="imdb", beta=1.0), "beta is only for gfl"),
+    (dict(method="gfl", target="uwcse", source="imdb", beta=0.0), "beta must be"),
+    (dict(method="gfl", target="uwcse", source="imdb", beta=1.5), "beta must be"),
 ])
 def test_rejects_what_it_cannot_run(arguments, message):
     with pytest.raises(ValueError, match=message):

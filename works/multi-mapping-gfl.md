@@ -46,6 +46,8 @@ drawn at random; the final model trains on the fold plus the kept source example
 tested on the remaining folds. Each mapping prefixes its constants with its id
 (`0_david`), so mappings share no constants. With `beta=1` and `weighted=False` every
 translated example is kept unweighted and no selector runs: the Default baseline.
+Under the [shared protocol](../protocol.md), it is
+`experiment("gfl", ..., beta=1, unweighted=True)`.
 
 ```python
 from srltransfer import gfl_multi_mapping, load_mappings
