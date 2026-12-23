@@ -13,7 +13,9 @@ same input can differ, because the engine seeds itself from the clock.
 
 from __future__ import annotations
 
+import math
 import re
+import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -176,7 +178,8 @@ def evaluate_model(
     """Run inference with the model in ``model_dir`` on ``test``; return the metrics.
 
     The test files go to ``work_dir/<name>/<name>_*.txt`` (the engine names them after
-    their folder), and the log to ``work_dir/i.log``.
+    their folder), and the log to ``work_dir/i.log``. Raises ``RuntimeError`` if the
+    engine reports no AUC, which it does when its AUC calculator fails.
     """
     directory = work_dir / name
     directory.mkdir(parents=True, exist_ok=True)
@@ -184,13 +187,19 @@ def evaluate_model(
     _write(directory / f"{name}_neg.txt", test.neg)
     _write(directory / f"{name}_facts.txt", test.facts)
     _write(directory / f"{name}_bk.txt", background)
+    # The engine calls the AUC calculator with a command line that is split at spaces, so
+    # the test folder and the calculator, copied here, are given relative to work_dir.
+    shutil.copy(JARS / "auc.jar", work_dir)
     log = run_engine(
-        jar, work_dir, "-i", "-test", str(directory), "-model", str(model_dir),
-        "-target", test.target, "-trees", str(n_trees), "-aucJarPath", str(JARS),
+        jar, work_dir, "-i", "-test", name, "-model", str(model_dir),
+        "-target", test.target, "-trees", str(n_trees), "-aucJarPath", ".",
     )
+    auc_pr, auc_roc = _metric(log, "AUC PR"), _metric(log, "AUC ROC")
+    if math.isnan(auc_pr) or math.isnan(auc_roc):
+        raise RuntimeError(f"BoostSRL could not compute the AUC; see {work_dir / 'i.log'}")
     return Evaluation(
-        auc_pr=_metric(log, "AUC PR"),
-        auc_roc=_metric(log, "AUC ROC"),
+        auc_pr=auc_pr,
+        auc_roc=auc_roc,
         cll=_metric(log, "CLL"),
         precision=_metric(log, "Precision"),
         recall=_metric(log, "Recall"),

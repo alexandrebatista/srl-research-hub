@@ -2,7 +2,7 @@ import shutil
 
 import pytest
 
-from srltransfer import RDNBoost, load_fold, load_mappings
+from srltransfer import RDNBoost, engine, load_fold, load_mappings
 from srltransfer.engine import write_training_files
 
 needs_java = pytest.mark.skipif(shutil.which("java") is None, reason="java not installed")
@@ -178,6 +178,30 @@ def test_relative_work_dir_works(tmp_path, monkeypatch):
     model.fit(load_fold("uwcse", 0))
 
     assert (tmp_path / "runs" / "a" / "train").is_dir()
+
+
+@needs_java
+def test_spaces_in_the_paths_do_not_change_the_results(tmp_path, monkeypatch):
+    plain = RDNBoost(n_trees=1, seed=1, work_dir=tmp_path / "plain").fit(load_fold("uwcse", 0))
+    expected = plain.evaluate(load_fold("uwcse", 1))
+    installed = tmp_path / "my packages"
+    installed.mkdir()
+    shutil.copy(engine.JARS / "auc.jar", installed)
+    monkeypatch.setattr(engine, "JARS", installed)
+
+    model = RDNBoost(n_trees=1, seed=1, work_dir=tmp_path / "my runs" / "a b").fit(load_fold("uwcse", 0))
+
+    assert model.evaluate(load_fold("uwcse", 1)) == expected
+
+
+@needs_java
+def test_an_auc_that_the_engine_cannot_compute_is_an_error(tmp_path, monkeypatch):
+    (tmp_path / "auc.jar").write_text("not a jar")
+    monkeypatch.setattr(engine, "JARS", tmp_path)
+    model = RDNBoost(n_trees=1, seed=1, work_dir=tmp_path / "run").fit(load_fold("uwcse", 0))
+
+    with pytest.raises(RuntimeError, match="could not compute the AUC"):
+        model.evaluate(load_fold("uwcse", 1))
 
 
 @needs_java
