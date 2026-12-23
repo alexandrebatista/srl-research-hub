@@ -131,9 +131,29 @@ folds, seeds 1 to 5, 25 runs per pair, mean AUC-PR):
 
 The method is meant as a safety barrier against a bad choice of mapping, so it is compared
 with the mean of the pair's mappings used alone (see
-[protocol.md](../protocol.md#statistical-comparison)). First measurement, under the
-protocol: IMDB → UW-CSE, all 5 training folds, seeds 1 to 5 (25 runs). The five mappings
-alone have a mean AUC-PR of 0.658; the worst of each run averages 0.566 and the best 0.725.
+[protocol.md](../protocol.md#statistical-comparison)). Measured under the protocol, with
+all 5 training folds and seeds 1 to 5 (25 runs per pair), mean AUC-PR:
+
+| | IMDB → UW-CSE | IMDB → Cora |
+| --- | --: | --: |
+| **Mean of the five mappings alone** | 0.658 | 0.590 |
+| **GFL, weights applied** | 0.659 | 0.765 |
+| GFL, weights not applied | 0.625 | 0.750 |
+| Worst mapping of each run | 0.566 | 0.308 |
+| Best mapping of each run | 0.725 | 0.793 |
+| GFL with weights minus the mean (95%, over seeds) | +0.002 ± 0.020 | +0.175 ± 0.024 |
+| GFL with weights: runs above the mean / above the worst | 16 / 25 of 25 | 20 / 22 of 25 |
+
+- **On Cora the barrier worked:** two of the five mappings are poor (0.317) and three good
+  (0.764 to 0.783). GFL uses all five and stays close to the good ones, with or
+  without the weights.
+- **On UW-CSE, with the weights, GFL matches the mean;** without them it is below.
+- **On Cora's training fold 0** GFL is slightly below the mean: there all five mappings give
+  nearly the same result, so there is no bad choice to avoid.
+- **Limits:** two pairs with the same source. The interval covers the seed only. The results
+  of every method and run are in [experiments/README.md](../experiments/README.md#how-many-seeds).
+
+More variants, on IMDB → UW-CSE only:
 
 | Model | Mean AUC-PR | Runs above / below the mapping mean | Runs above the worst mapping |
 | --- | --: | --: | --: |
@@ -149,7 +169,7 @@ alone have a mean AUC-PR of 0.658; the worst of each run averages 0.566 and the 
   0.653, 0.652 and 0.624.
 - **A random 25% is close,** so part of the protection may come from mixing mappings and
   not from the selector.
-- **Limits:** one pair, no statistical test. The validation fold was also in the test set.
+- **Limits of these variants:** one pair. The validation fold was also in the test set.
   Using all the mappings without selection, the direct test of the barrier against too many
   examples, was not measured under the protocol.
 

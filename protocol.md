@@ -172,9 +172,11 @@ AUC-ROC does not depend on it.
 
 **Open.** The seed chooses the sampled negatives, the engine's sampling in training, the
 source negatives of UTIL-BRDN and Silva (2026) and, if kept, the validation fold of Silva
-(2026). The number of seeds will be set by a pilot: about 10 seeds on a few
-configurations, measuring the spread of AUC-PR across seeds against the differences
-between methods. One seed is not enough: in the recursion measurement, AUC-PR on `yeast`
+(2026). A pilot measured the spread of AUC-PR across seeds on two pairs
+([results](experiments/README.md#how-many-seeds)): it is small for GFL and most single
+mappings, and up to 0.2 on the same training fold for RDN-B, TreeBoostler and TransBoostler.
+**Proposed, not decided:** 5 seeds for GFL and the single mappings, and 10 for the other
+three. One seed is not enough: in the recursion measurement, AUC-PR on `yeast`
 went from 0.775 to 0.949 on the same training fold with only the seed changed.
 
 ## Statistical comparison
