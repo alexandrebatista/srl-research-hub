@@ -148,7 +148,7 @@ an output, not a source. Two details of it:
   `yeast` and `nell_finances` the whole gain of recursion comes from those labels, and
   without them RDN-B is at chance level; on `nell_sports` recursion makes no difference.
   **Decided (2026-12-23):** no method uses recursion, on any dataset. So results on these
-  targets are not comparable with the published ones, which had it. `experiment()` keeps it
+  targets are not comparable with the published ones that had it. `experiment()` keeps it
   as an option (`recursion=True`), off by default.
 
 ## Learning settings
