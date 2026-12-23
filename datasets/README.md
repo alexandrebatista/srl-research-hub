@@ -68,7 +68,12 @@ Read these before comparing absolute numbers across works.
   TransBoostler test with all negatives, so their absolute AUC-PR is not directly
   comparable; compare gains over each work's own baseline.
 - **Cora test negatives are about 1.3:1**, not 2:1: the stored negatives are fewer than
-  twice the positives in 4 of 5 folds.
+  twice the positives in 4 of 5 folds. The other, `fold02`, was cut to 2 per positive: it has
+  1,162 of the 2,222 negatives in TransBoostler's repository. The cut changes results:
+  training on that fold, TransBoostler's AUC-ROC is 0.55 with the stored negatives and mostly
+  about 0.84 with all of them ([check](../experiments/README.md#transfer-to-cora)). The facts
+  and the positives of `cora`, `imdb` and `uwcse` are the same in both repositories; the
+  negatives of every `imdb` and `uwcse` fold were also cut to 2 per positive.
 - **Type-invalid negatives:** in `twitter`, `yeast`, `nell_finances` and `nell_sports`,
   65–98% of target `neg.pl` negatives violate the predicate's argument types (for example
   `accounttype(account, account)`). They come from the `generateAllNeg` step inherited

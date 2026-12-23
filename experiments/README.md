@@ -76,11 +76,54 @@ deviation between seeds on the same training fold:
   | TransBoostler | 0.093 | 0.054 | 0.097 | 0.056 |
 
   These intervals cover the seed only, not the choice of pair or of folds.
-- **To check:** on cora, TreeBoostler and TransBoostler are below the target-only baseline.
-  All their trees start at the test transferred from the source, which may be the cause;
-  this was not tested, and an error in the hub's reimplementation was not ruled out. Do not
-  use these two results in a comparison before that check.
+- **On cora, TreeBoostler and TransBoostler are below the target-only baseline.** This is not
+  an error in the hub's code, which repeats the published results on the published data
+  (see [Transfer to cora](#transfer-to-cora)).
 - **Limits:** two pairs with the same source, one setting of each method.
+
+## Transfer to cora
+
+**Question.** In the pilot, TreeBoostler and TransBoostler are below RDN-B on imdb → cora. Is
+that the methods, or an error in the hub's reimplementation?
+
+**Results.** Run on 2026-12-23 at commit `a2bdbba`, 5 seeds, all 5 training folds. AUC-ROC,
+which does not depend on the ratio of negatives, next to Luca (2021), Table 4.4 (Euclidean
+distance). "Stored" are the hub's folds as they are; "original" have fold 2's negatives as in
+TransBoostler's repository:
+
+| Model | Luca (2021) | Hub, stored negatives | Hub, original negatives |
+| --- | --: | --: | --: |
+| RDN-B | 0.558 | 0.556 | |
+| TreeBoostler, before revision | 0.574 | 0.569 | |
+| TreeBoostler | 0.606 | 0.600 | |
+| TransBoostler, before revision | 0.500 | 0.500 | 0.500 |
+| TransBoostler | 0.589 | 0.553 | 0.587 |
+
+- **The code agrees; the data did not.** The gap in TransBoostler is all in training fold 2,
+  where the hub stores 1,162 negatives and the original has 2,222
+  ([datasets](../datasets/README.md#known-caveats)). The original results, published in the
+  repository with their logs, are near 0.85 on that fold in 30 of 37 runs and 0.55 in the
+  others. Crossing code and data on it, 5 runs each:
+
+  | AUC-ROC on fold 2 | Hub's negatives | Original negatives |
+  | --- | --: | --: |
+  | Original code | 0.55 in 5 of 5 | 0.84 to 0.86 in 4, 0.55 in 1 |
+  | Hub's code | 0.55 in 5 of 5 | 0.84 in 3, 0.55 in 2 |
+
+- **What is transferred says little about cora.** `movie(C, A), movie(C, B)` becomes
+  `venue(C, A), venue(C, B)` in TreeBoostler (4 of 5 stored folds; in the other the engine
+  chose a test on `haswordvenue`). It is true only when both venues are the same constant: it
+  covers the 495 positives of the form `samevenue(x, x)` and no other example. In
+  TransBoostler it becomes `author(C, A), author(C, B)`, which no pair of venues satisfies, so
+  the model before revision gives every example the same score.
+- **The order of the methods depends on the negatives.** TreeBoostler is above RDN-B with the
+  stored negatives (0.600 and 0.556) and below it with the protocol's 10 per positive (0.647
+  and 0.716). Why the protocol's negatives favour RDN-B was not tested.
+- **AUC-PR is not directly comparable** with the original's even on the same data: its test
+  sets keep repeated examples, and the hub's count each once. On cora this lowers the share of
+  positives from 0.379 to 0.359 in the first fold.
+
+The protocol draws its own negatives, so the cut in fold 2 does not affect its results.
 
 ## Recursion and test labels
 

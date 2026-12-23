@@ -86,7 +86,9 @@ dataset's, as in the dissertation (Section 4.2).
 **Checked against the original code.** On the hub's folds, with the same engine and seed,
 the original Python code and the hub's give the same AUC-PR, AUC-ROC and CLL, before and
 after revision, in all 14 cases tried (2026-12-20, 2 trees): imdb → uwcse and uwcse → imdb,
-5 folds each, and twitter → yeast, 4 folds.
+5 folds each, and twitter → yeast, 4 folds. On imdb → cora, the hub repeats the AUC-ROC that
+Luca (2021) reports for TreeBoostler (0.600 and 0.606), and what is transferred there says
+little about the target: see [Transfer to cora](../experiments/README.md#transfer-to-cora).
 
 **Differences from the published setup.** The hub runs on its own folds, whose test sets
 have about two negatives per positive (see
