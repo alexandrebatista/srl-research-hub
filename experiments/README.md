@@ -33,7 +33,52 @@ leaves complete seeds. The five mappings alone give the mean that GFL is compare
 1 / 1 / 1, so the pilot measures its spread, not its best result. The NELL pairs are left
 out because their jobs take much longer.
 
-**Status.** Not run yet.
+**Results.** Run on 2026-12-22 with seeds 1 to 5, half of the list: enough for these
+questions, and seeds 6 to 10 can be added later. The jobs ended without errors.
+[`seeds_pilot.csv`](seeds_pilot.csv) has the metrics of the 500 runs. Of these, 250 come
+from the pilot's jobs (commit `2bec130`, `run` = `pilot`) and 250 from measurements made
+earlier the same day with the same protocol and seeds (`earlier`). Nine of the earlier runs
+were repeated with the merged experiment code, and their AUC-PR, AUC-ROC, CLL and trees were
+identical. The JSON files, with every prediction, are not in the repository.
+
+Mean over the 5 training folds and 5 seeds (25 runs per cell). "Spread" is the standard
+deviation between seeds on the same training fold:
+
+| Method | imdb → uwcse: AUC-PR | Spread | AUC-ROC | imdb → cora: AUC-PR | Spread | AUC-ROC |
+| --- | --: | --: | --: | --: | --: | --: |
+| RDN-B, target only | 0.646 | 0.084 | 0.963 | 0.339 | 0.160 | 0.716 |
+| TreeBoostler | 0.658 | 0.100 | 0.963 | 0.304 | 0.097 | 0.647 |
+| TransBoostler | 0.689 | 0.106 | 0.965 | 0.204 | 0.205 | 0.628 |
+| UTIL-BRDN, mapping 20 / 0 | 0.628 | 0.060 | 0.958 | 0.764 | 0.014 | 0.967 |
+| UTIL-BRDN, mapping 21 / 1 | 0.698 | 0.056 | 0.967 | 0.317 | 0.104 | 0.716 |
+| UTIL-BRDN, mapping 22 / 2 | 0.690 | 0.050 | 0.966 | 0.783 | 0.025 | 0.976 |
+| UTIL-BRDN, mapping 23 / 3 | 0.692 | 0.058 | 0.966 | 0.770 | 0.014 | 0.974 |
+| UTIL-BRDN, mapping 24 / 4 | 0.580 | 0.050 | 0.951 | 0.317 | 0.104 | 0.716 |
+| *Mean of the five mappings* | 0.658 | | 0.962 | 0.590 | | 0.870 |
+| GFL, weights not applied | 0.625 | 0.068 | 0.958 | 0.750 | 0.014 | 0.971 |
+| GFL, weights applied | 0.659 | 0.047 | 0.964 | 0.765 | 0.027 | 0.971 |
+
+- **The spread depends on the method.** GFL and most single mappings vary little. RDN-B,
+  TreeBoostler and TransBoostler vary up to 0.2 on the same training fold.
+- **On cora the results of those three fall in two groups:** every run is either below 0.45
+  or above 0.7, so their means describe no typical run.
+- **Precision by number of seeds.** 95% half-width of the difference between GFL with the
+  weights and each method (Student's t over the seeds' means; the values for 10 seeds
+  assume the same standard deviation):
+
+  | Compared with | uwcse, 5 seeds | uwcse, 10 seeds | cora, 5 seeds | cora, 10 seeds |
+  | --- | --: | --: | --: | --: |
+  | Mean of the mappings | 0.020 | 0.012 | 0.024 | 0.014 |
+  | RDN-B | 0.056 | 0.032 | 0.081 | 0.047 |
+  | TreeBoostler | 0.086 | 0.050 | 0.056 | 0.032 |
+  | TransBoostler | 0.093 | 0.054 | 0.097 | 0.056 |
+
+  These intervals cover the seed only, not the choice of pair or of folds.
+- **To check:** on cora, TreeBoostler and TransBoostler are below the target-only baseline.
+  All their trees start at the test transferred from the source, which may be the cause;
+  this was not tested, and an error in the hub's reimplementation was not ruled out. Do not
+  use these two results in a comparison before that check.
+- **Limits:** two pairs with the same source, one setting of each method.
 
 ## Recursion and test labels
 
