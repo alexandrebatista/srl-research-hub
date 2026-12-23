@@ -71,6 +71,7 @@ def experiment(
     source_alpha: float = 1.0,
     target_alpha: float = 1.0,
     alpha_from_tree: int = 1,
+    beta: float = GFL_BETA,
     unweighted: bool = False,
     work_dir: Path | str | None = None,
 ) -> ExperimentResult:
@@ -82,7 +83,9 @@ def experiment(
     neighbours' test labels are then known to the model. ``mapping`` (by default the
     first stored one for the pair) and the alphas belong to ``utilbrdn``. ``gfl`` uses all
     the stored mappings of the pair and applies the weights that Silva (2026) describes;
-    ``unweighted`` leaves them out, as in that work's runs. Two more differences from those
+    ``unweighted`` leaves them out, as in that work's runs. ``beta`` is the share of the
+    translated examples it keeps; ``beta=1`` with ``unweighted`` keeps them all as they are
+    and runs no selector, the control without selection. Two more differences from those
     runs (``protocol.md``): the selector's confidence is measured on the training fold, and
     ties in its score are drawn at random. ``seed`` fixes the negatives, those ties and the
     engine. Files go to ``work_dir``, a temporary directory by default.
@@ -99,6 +102,10 @@ def experiment(
         raise ValueError("mapping and the alphas are only for utilbrdn")
     if method != "gfl" and unweighted:
         raise ValueError("unweighted is only for gfl")
+    if method != "gfl" and beta != GFL_BETA:
+        raise ValueError("beta is only for gfl")
+    if not 0 < beta <= 1:
+        raise ValueError("beta must be in (0, 1]")
     if train_fold not in list_folds(target):
         raise ValueError(f"{target} has no fold {train_fold}; available: {list_folds(target)}")
     work_dir = Path(work_dir).resolve() if work_dir else Path(tempfile.mkdtemp(prefix="srltransfer-"))
@@ -131,7 +138,7 @@ def experiment(
             for m in load_mappings(source, target)
         ]
         model, selection = fit_with_selection(
-            train, sources, train, beta=GFL_BETA, gamma=GFL_GAMMA, weighted=not unweighted,
+            train, sources, train, beta=beta, gamma=GFL_GAMMA, weighted=not unweighted,
             recursion=recursion and target in RECURSIVE, n_trees=n_trees, log_prior=LOG_PRIOR,
             seed=seed, work_dir=work_dir, tie_seed=seed,
         )

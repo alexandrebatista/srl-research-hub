@@ -6,9 +6,9 @@ different setups (see [Comparing results across works](works/README.md#comparing
 this protocol replaces those setups for new runs, and does not reproduce the published
 numbers.
 
-**Status: draft.** The decisions below were agreed on 2026-12-20. Items marked **Open**
-are not decided yet. The library implements the protocol in `experiment()` (see
-[Running it](#running-it)), with the open recursion rule as a parameter.
+**Status: decided.** Agreed between 2026-12-20 and 2026-12-23; later decisions carry their
+date. The library implements the protocol in `experiment()` (see
+[Running it](#running-it)).
 
 ## Transfer pairs
 
@@ -147,10 +147,9 @@ an output, not a source. Two details of it:
   [experiments/README.md](experiments/README.md#recursion-and-test-labels)): on `twitter`,
   `yeast` and `nell_finances` the whole gain of recursion comes from those labels, and
   without them RDN-B is at chance level; on `nell_sports` recursion makes no difference.
-  **Open:** one choice for every method, between
-  1. reporting two settings: without recursion as the main one, and with the test
-     neighbours' labels known, stated as such, to compare with the published results;
-  2. only the setting without recursion.
+  **Decided (2026-12-23):** no method uses recursion, on any dataset. So results on these
+  targets are not comparable with the published ones, which had it. `experiment()` keeps it
+  as an option (`recursion=True`), off by default.
 
 ## Learning settings
 
@@ -170,13 +169,14 @@ AUC-ROC does not depend on it.
 
 ## Seeds
 
-**Open.** The seed chooses the sampled negatives, the engine's sampling in training, the
-source negatives of UTIL-BRDN and Silva (2026) and, if kept, the validation fold of Silva
-(2026). A pilot measured the spread of AUC-PR across seeds on two pairs
+**Decided (2026-12-23):** 5 seeds, 1 to 5, for every method: each training fold is run 5
+times. The seed chooses the sampled negatives, the engine's sampling in training, the
+source negatives of UTIL-BRDN and Silva (2026) and the random ties of the latter's
+selection. A pilot measured the spread of AUC-PR across seeds on two pairs
 ([results](experiments/README.md#how-many-seeds)): it is small for GFL and most single
 mappings, and up to 0.2 on the same training fold for RDN-B, TreeBoostler and TransBoostler.
-**Proposed, not decided:** 5 seeds for GFL and the single mappings, and 10 for the other
-three. One seed is not enough: in the recursion measurement, AUC-PR on `yeast`
+So differences that involve these three are less precise, and the results must show the
+spread. One seed is not enough: in the recursion measurement, AUC-PR on `yeast`
 went from 0.775 to 0.949 on the same training fold with only the seed changed.
 
 ## Statistical comparison
@@ -186,7 +186,13 @@ pair. Results across folds are not independent (each fold is in the test set of 
 iterations), so no test treats folds as independent samples. Methods are compared over
 the pairs with the Friedman test and the Nemenyi post-hoc test, or the Wilcoxon
 signed-rank test for two methods (Demšar, 2006). With 8 pairs these tests have little
-power, which the results must state.
+power, which the results must state: "not significant" does not mean "equal".
+
+**Decided (2026-12-23):** the main test is planned beforehand and is a single one, GFL against
+the mean of the single mappings (below), with the Wilcoxon signed-rank test over the pairs.
+The difference on each pair is always reported, not only the p-value. The comparison of all
+the methods is secondary. The 8 pairs are kept: they serve to compare the methods under one
+methodology, not to claim that one is better in general, which would need more pairs.
 
 **Methods with several mappings (decided 2026-12-22).** The purpose of using several
 mappings is to be a safety barrier, against a bad choice of mapping and against too many
@@ -198,6 +204,10 @@ UTIL-BRDN run on each of the pair's mappings alone:
 - **Barrier:** the worst single mapping of each run, also reported.
 - The best single mapping is not a criterion, since choosing it needs the test folds. The
   target-only baseline is the reference without transfer.
+- **Control without selection (added 2026-12-23):** all the mappings together, every
+  translated example kept, unweighted, no selector. It tells whether a gain over the single
+  mappings comes from GFL or from only mixing the mappings. It is the dissertation's Default
+  baseline.
 
 ## Running it
 
@@ -227,9 +237,20 @@ setup of the original work instead.
   original, which keeps the first mappings of the list: that order is arbitrary, and ties
   decide much of the selection (see [its page](works/multi-mapping-gfl.md#running-it)).
   When every score ties, the selection is a random 25% sample of the translated examples.
+  **γ is fixed at 0.5 (decided 2026-12-23).** The dissertation's results for γ = 0.2, 1 and 5
+  cannot guide the choice: the weights were not applied in those runs, so γ had no effect.
+- **The control without selection** is `gfl` with `beta=1, unweighted=True`.
 - **SMART-TL** chooses a source and trains no model, so it is not in `experiment()`.
 - **UTIL-BRDN** needs a mapping and three alphas. The defaults are the pair's first stored
-  mapping and 1 / 1 / 1. **Open:** how to choose them without looking at the test folds.
+  mapping and 1 / 1 / 1. The comparison runs each stored mapping alone.
+  **The alphas stay at 1 / 1 / 1 (decided 2026-12-23)**, so the results are for the default
+  setting, not for the method's best. Pereira (2024) reports the best of 500 settings per
+  pair by the AUC-PR on the test folds, which no other method here gets, and the best values
+  differ between pairs. Choosing each pair's source and target alphas from the pairs with
+  another target does not help: read from the bar charts in the notebook of
+  [the author's repository](https://github.com/cainafigueiredo/util-brdn) (averages over
+  mappings and warm-up settings, 7 pairs), it gives a mean AUC-PR of about 0.80, against
+  0.82 for 1 / 1.
 
 Each run is one job: method, pair, training fold and seed.
 [`experiments/run.py`](experiments/run.py) runs it and writes everything about it to its

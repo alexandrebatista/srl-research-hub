@@ -33,7 +33,7 @@ source domain to transfer from (Luca 2026, SMART-TL). See [the group's work](wor
 The two families were evaluated under different experimental setups, so their published
 numbers cannot be compared directly: see
 [Comparing results across works](works/README.md#comparing-results-across-works). The
-[shared experiment protocol](protocol.md) (a draft) defines how the hub runs them all under
+[shared experiment protocol](protocol.md) defines how the hub runs them all under
 one setup.
 
 ## Where to start
