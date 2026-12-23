@@ -36,7 +36,7 @@ INVERSES = {"nell_finances": "economicsectorcompany"}
 LOG_PRIOR = -1.8
 
 # Silva (2026)'s share of source examples kept, and its gamma, which changes the weights
-# but, unless they are applied, not the model.
+# but not which examples are kept.
 GFL_BETA, GFL_GAMMA = 0.25, 0.5
 
 
@@ -71,7 +71,7 @@ def experiment(
     source_alpha: float = 1.0,
     target_alpha: float = 1.0,
     alpha_from_tree: int = 1,
-    weighted: bool = False,
+    unweighted: bool = False,
     work_dir: Path | str | None = None,
 ) -> ExperimentResult:
     """Run ``method`` (one of ``METHODS``) from ``source`` to ``target`` under the protocol.
@@ -81,11 +81,11 @@ def experiment(
     NELL datasets get their ``recursion_<target>`` facts, on the test folds too: the
     neighbours' test labels are then known to the model. ``mapping`` (by default the
     first stored one for the pair) and the alphas belong to ``utilbrdn``. ``gfl`` uses all
-    the stored mappings of the pair and the settings Silva (2026) ran, with two
-    differences (``protocol.md``): the selector's confidence is measured on the training
-    fold, and ties in its score are drawn at random. ``weighted`` also applies its weights,
-    which the original describes but did not apply. ``seed`` fixes the negatives, those
-    ties and the engine. Files go to ``work_dir``, a temporary directory by default.
+    the stored mappings of the pair and applies the weights that Silva (2026) describes;
+    ``unweighted`` leaves them out, as in that work's runs. Two more differences from those
+    runs (``protocol.md``): the selector's confidence is measured on the training fold, and
+    ties in its score are drawn at random. ``seed`` fixes the negatives, those ties and the
+    engine. Files go to ``work_dir``, a temporary directory by default.
     """
     if method not in METHODS:
         raise ValueError(f"unknown method {method!r}; known: {', '.join(METHODS)}")
@@ -97,8 +97,8 @@ def experiment(
         raise ValueError("source and target datasets must differ")
     if method != "utilbrdn" and (mapping, source_alpha, target_alpha, alpha_from_tree) != (None, 1.0, 1.0, 1):
         raise ValueError("mapping and the alphas are only for utilbrdn")
-    if method != "gfl" and weighted:
-        raise ValueError("weighted is only for gfl")
+    if method != "gfl" and unweighted:
+        raise ValueError("unweighted is only for gfl")
     if train_fold not in list_folds(target):
         raise ValueError(f"{target} has no fold {train_fold}; available: {list_folds(target)}")
     work_dir = Path(work_dir).resolve() if work_dir else Path(tempfile.mkdtemp(prefix="srltransfer-"))
@@ -131,7 +131,7 @@ def experiment(
             for m in load_mappings(source, target)
         ]
         model, selection = fit_with_selection(
-            train, sources, train, beta=GFL_BETA, gamma=GFL_GAMMA, weighted=weighted,
+            train, sources, train, beta=GFL_BETA, gamma=GFL_GAMMA, weighted=not unweighted,
             recursion=recursion and target in RECURSIVE, n_trees=n_trees, log_prior=LOG_PRIOR,
             seed=seed, work_dir=work_dir, tie_seed=seed,
         )

@@ -59,7 +59,7 @@ UTIL-BRDN and Silva (2026) translate source examples.
   were identical with the confidence of the training fold, of every other fold, and fixed
   at 0.5 and 1. The confidence can matter in two other cases: with a larger γ and a
   confidence close to 1, when many weights reach their floor of 0.01 and tie, and when the
-  weights are applied (`weighted=True`), since it then sets how much the source weighs. On
+  weights are applied, as they are here, since it then sets how much the source weighs. On
   imdb → uwcse, with the weights, the training fold's confidence gave a mean AUC-PR of
   0.659 and a validation fold's 0.629, with a wide spread between seeds
   ([measurement](works/multi-mapping-gfl.md#against-the-single-mappings)); no other pair
@@ -216,10 +216,14 @@ test examples. Each method's own function (`treeboostler`, `util_brdn`, ...) kee
 setup of the original work instead.
 
 - **Silva (2026)**, `gfl`, uses all the stored mappings of the pair, keeps 25% of the
-  translated examples and by default does not apply the weights, as it ran;
-  `weighted=True` applies them, as the dissertation describes. The result's `selection`
-  says how many examples each mapping kept and how many the tie rule chose instead of the
-  score. **Ties are drawn at random with the seed (decided 2026-12-22)**, unlike the
+  translated examples and applies the GFL weights. **Applying the weights is the main
+  setting (decided 2026-12-23)** because it is the method that the dissertation describes:
+  its runs left them out only because the engine ignored the weights file
+  ([details](works/multi-mapping-gfl.md#running-it)). The pilot's results on two pairs,
+  where the weights gave a slightly higher mean, were known when this was decided.
+  `unweighted=True` leaves them out, as a comparison that shows their effect. The result's
+  `selection` says how many examples each mapping kept and how many the tie rule chose
+  instead of the score. **Ties are drawn at random with the seed (decided 2026-12-22)**, unlike the
   original, which keeps the first mappings of the list: that order is arbitrary, and ties
   decide much of the selection (see [its page](works/multi-mapping-gfl.md#running-it)).
   When every score ties, the selection is a random 25% sample of the translated examples.

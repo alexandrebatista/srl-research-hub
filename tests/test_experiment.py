@@ -176,16 +176,16 @@ def test_gfl_measures_its_confidence_on_the_training_fold_and_keeps_a_quarter(tm
 
 
 @needs_java
-def test_gfl_applies_its_weights_only_when_asked(tmp_path):
-    plain, weighted = (
-        experiment("gfl", "uwcse", "imdb", train_fold=0, seed=1, ratio=3, n_trees=1, weighted=w,
-                   work_dir=tmp_path / str(w))
-        for w in (False, True)
+def test_gfl_applies_its_weights_unless_told_not_to(tmp_path):
+    weighted, plain = (
+        experiment("gfl", "uwcse", "imdb", train_fold=0, seed=1, ratio=3, n_trees=1,
+                   work_dir=tmp_path / name, **options)
+        for name, options in (("weighted", {}), ("plain", {"unweighted": True}))
     )
 
     assert weighted.selection == plain.selection
-    assert not (tmp_path / "False" / "model" / "train" / "example_weights.txt").exists()
-    lines = (tmp_path / "True" / "model" / "train" / "example_weights.txt").read_text().splitlines()
+    assert not (tmp_path / "plain" / "model" / "train" / "example_weights.txt").exists()
+    lines = (tmp_path / "weighted" / "model" / "train" / "example_weights.txt").read_text().splitlines()
     assert len(lines) == sum(weighted.selection.kept)
     # Each mapping weighs a share of the training fold set by the confidence.
     total = sum(float(line.rsplit(" ", 1)[1]) for line in lines)
@@ -212,7 +212,7 @@ def test_the_same_seed_repeats_the_whole_experiment(tmp_path):
     (dict(method="treeboostler", target="uwcse", source="uwcse"), "must differ"),
     (dict(method="rdnb", target="uwcse", source=None, train_fold=9), "no fold 9"),
     (dict(method="treeboostler", target="uwcse", source="imdb", source_alpha=0.0), "utilbrdn"),
-    (dict(method="utilbrdn", target="uwcse", source="imdb", weighted=True), "only for gfl"),
+    (dict(method="utilbrdn", target="uwcse", source="imdb", unweighted=True), "only for gfl"),
 ])
 def test_rejects_what_it_cannot_run(arguments, message):
     with pytest.raises(ValueError, match=message):

@@ -65,12 +65,12 @@ def test_the_target_only_baseline_takes_no_source(tmp_path):
 
 
 @needs_java
-def test_the_weights_of_gfl_are_an_option_of_the_job(tmp_path):
-    done = _run(tmp_path, "gfl", "uwcse", "imdb", "0", "1", "--trees", "1", "--weighted")
+def test_leaving_out_the_weights_of_gfl_is_an_option_of_the_job(tmp_path):
+    done = _run(tmp_path, "gfl", "uwcse", "imdb", "0", "1", "--trees", "1", "--unweighted")
 
     assert done.returncode == 0, done.stderr
-    result = _strict(tmp_path / "run-gfl-imdb-uwcse-fold00-seed1-trees1-weighted.json")
-    assert result["settings"]["weighted"] is True
+    result = _strict(tmp_path / "run-gfl-imdb-uwcse-fold00-seed1-trees1-unweighted.json")
+    assert result["settings"]["unweighted"] is True
     assert sum(result["selection"]["kept"]) > 0
 
 
@@ -109,7 +109,7 @@ def test_the_seeds_pilot_covers_every_fold_with_ten_seeds():
     def variants(method, target):
         if method == "utilbrdn":  # each mapping alone: gfl is compared with their mean
             return [("--mapping", str(m.id)) for m in load_mappings("imdb", target)]
-        return [(), ("--weighted",)] if method == "gfl" else [()]
+        return [(), ("--unweighted",)] if method == "gfl" else [()]
 
     jobs = {tuple(line.split()) for line in lines}
     assert len(jobs) == len(lines) == 1000
