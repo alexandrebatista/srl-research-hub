@@ -85,6 +85,15 @@ def test_gfl_without_selection_is_an_option_of_the_job(tmp_path):
     assert sum(selection["kept"]) == selection["pool_pos"] + selection["pool_neg"]
 
 
+def test_recursion_of_the_gfl_scorer_reaches_the_experiment(tmp_path):
+    # The run itself takes long, so ask for a combination that the experiment refuses.
+    done = _run(tmp_path, "gfl", "yeast", "twitter", "0", "1", "--scorer-recursion")
+
+    assert done.returncode != 0
+    result = _strict(tmp_path / "run-gfl-twitter-yeast-fold00-seed1-scorerrecursion.json")
+    assert "only for gfl with recursion" in result["error"]
+
+
 def test_a_failure_is_recorded(tmp_path):
     done = _run(tmp_path, "utilbrdn", "uwcse", "imdb", "0", "1", "--mapping", "0")
 

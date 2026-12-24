@@ -66,6 +66,7 @@ def experiment(
     seed: int,
     ratio: float = 10,
     recursion: bool = False,
+    scorer_recursion: bool = False,
     n_trees: int = 10,
     mapping: Mapping | None = None,
     source_alpha: float = 1.0,
@@ -80,7 +81,9 @@ def experiment(
     ``rdnb`` is the target-only baseline and takes no source. ``ratio`` is the number of
     negatives per positive, in the source too. With ``recursion``, twitter, yeast and the
     NELL datasets get their ``recursion_<target>`` facts, on the test folds too: the
-    neighbours' test labels are then known to the model. ``mapping`` (by default the
+    neighbours' test labels are then known to the model. ``scorer_recursion`` gives those
+    facts to ``gfl``'s scorer too, which Silva (2026) leaves without them; it reads only
+    training and source labels. ``mapping`` (by default the
     first stored one for the pair) and the alphas belong to ``utilbrdn``. ``gfl`` uses all
     the stored mappings of the pair and applies the weights that Silva (2026) describes;
     ``unweighted`` leaves them out, as in that work's runs. ``beta`` is the share of the
@@ -102,6 +105,8 @@ def experiment(
         raise ValueError("mapping and the alphas are only for utilbrdn")
     if method != "gfl" and unweighted:
         raise ValueError("unweighted is only for gfl")
+    if scorer_recursion and not (method == "gfl" and recursion):
+        raise ValueError("scorer_recursion is only for gfl with recursion")
     if method != "gfl" and beta != GFL_BETA:
         raise ValueError("beta is only for gfl")
     if not 0 < beta <= 1:
@@ -141,6 +146,7 @@ def experiment(
             train, sources, train, beta=beta, gamma=GFL_GAMMA, weighted=not unweighted,
             recursion=recursion and target in RECURSIVE, n_trees=n_trees, log_prior=LOG_PRIOR,
             seed=seed, work_dir=work_dir, tie_seed=seed,
+            scorer_recursion=scorer_recursion and target in RECURSIVE,
         )
         return ExperimentResult(train, test, model.evaluate(test), model.trees, selection=selection)
 
