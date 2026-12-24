@@ -169,13 +169,18 @@ with recursion, for every method. The rest of the protocol does not change.
   UTIL-BRDN and Silva (2026) also used it on the NELL datasets, which stay without it here.
   TreeBoostler's code allows it on none, so with recursion TreeBoostler does not follow its
   original setup.
-- **GFL's scorer has no recursion**, as in Silva (2026): only the final model does. So on
-  these pairs its confidence stays as low as in the main scenario, and the selection has
-  little information to rank the source examples by.
+- **GFL runs twice, with and without recursion in its scorer.** In Silva (2026) only the
+  final model has recursion, so on these pairs the scorer stays about as weak as in the
+  main scenario and has little information to rank the source examples by. The variant
+  (`scorer_recursion=True`) gives the scorer the labels of its training fold, and scores
+  each source example with the labels of the other source examples. It reads no test label.
+  Its confidence, measured on the training fold, reads that fold's labels. It is a change to the
+  published method, decided before any run of it, and both results are reported: `gfl` alone
+  is always the published form.
 
 The runs are those of `experiments/run.py` with `--recursion`: RDN-B, TreeBoostler,
-TransBoostler, UTIL-BRDN on each of the 5 mappings, GFL and the control without selection,
-on every training fold and seeds 1 to 5, 300 runs in all.
+TransBoostler, UTIL-BRDN on each of the 5 mappings, GFL, GFL with `--scorer-recursion` and
+the control without selection, on every training fold and seeds 1 to 5, 330 runs in all.
 
 ## Learning settings
 

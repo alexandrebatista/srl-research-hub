@@ -142,6 +142,29 @@ def test_recursion_is_the_same_choice_for_gfl(tmp_path, monkeypatch, recursion):
 
 
 @needs_java
+@pytest.mark.parametrize("scorer_recursion", [False, True])
+def test_recursion_of_the_gfl_scorer_is_a_separate_choice(tmp_path, monkeypatch, scorer_recursion):
+    small = [m for m in load_mappings("twitter", "yeast") if m.id in (10, 13)]
+    monkeypatch.setattr(protocol, "load_mappings", lambda source, target: small)
+
+    result = experiment("gfl", "yeast", "twitter", train_fold=0, seed=1, ratio=1, n_trees=1,
+                        recursion=True, scorer_recursion=scorer_recursion, work_dir=tmp_path)
+
+    def labels(directory):
+        [facts] = (tmp_path / directory).rglob("*_facts.txt")
+        return {x for x in facts.read_text().splitlines() if x.startswith("recursion_proteinclass(")}
+
+    # It learns from the training fold's labels, never the test's.
+    assert labels("scorer/train") == ({f"recursion_{p}" for p in result.train.pos} if scorer_recursion else set())
+    # Its last test is the second mapping's source, with that source's own labels.
+    source = protocol._translate(small[1], "proteinclass", 1, 1, False, prefix="13_")
+    assert source.pos
+    assert labels("scorer/test") == ({f"recursion_{p}" for p in source.pos} if scorer_recursion else set())
+    # The final model has recursion either way.
+    assert labels("model/train") >= {f"recursion_{p}" for p in result.train.pos}
+
+
+@needs_java
 def test_utilbrdn_learns_from_the_source_by_the_same_negatives_rule(tmp_path):
     mapping = load_mappings("nell_finances", "nell_sports")[0]
 
@@ -226,6 +249,8 @@ def test_the_same_seed_repeats_the_whole_experiment(tmp_path):
     (dict(method="treeboostler", target="uwcse", source="imdb", source_alpha=0.0), "utilbrdn"),
     (dict(method="utilbrdn", target="uwcse", source="imdb", unweighted=True), "only for gfl"),
     (dict(method="utilbrdn", target="uwcse", source="imdb", beta=1.0), "beta is only for gfl"),
+    (dict(method="utilbrdn", target="yeast", source="twitter", recursion=True, scorer_recursion=True), "scorer_rec"),
+    (dict(method="gfl", target="yeast", source="twitter", scorer_recursion=True), "with recursion"),
     (dict(method="gfl", target="uwcse", source="imdb", beta=0.0), "beta must be"),
     (dict(method="gfl", target="uwcse", source="imdb", beta=1.5), "beta must be"),
 ])

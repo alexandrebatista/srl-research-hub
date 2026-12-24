@@ -226,12 +226,15 @@ def fit_with_selection(
     seed: int | None,
     work_dir: Path | None,
     tie_seed: int | None = None,
+    scorer_recursion: bool = False,
 ) -> tuple[RDNBoost, Selection]:
     """Steps 1 to 4 of the method (see the module docstring) on one target fold.
 
     ``sources`` has one translated source fold per mapping, without recursion, and the
     scorer's confidence is its AUC-PR on ``confidence_fold``. ``tie_seed`` is
-    ``select_source``'s.
+    ``select_source``'s. With ``scorer_recursion`` the scorer also has recursion, unlike in
+    Silva (2026): it learns from ``train``'s labels and scores each source example with the
+    labels of its mapping's other source examples as facts.
     """
     scored = [k for k, s in enumerate(sources) if s.pos and s.neg]
     folds = [sources[k] for k in scored]
@@ -241,9 +244,10 @@ def fit_with_selection(
             n_trees=n_trees, log_prior=log_prior, seed=seed,
             work_dir=work_dir / "scorer" if work_dir else None,
         )
-        scorer.fit(_without_target_facts(train))
-        confidence = min(max(scorer.evaluate(confidence_fold).auc_pr, 0.0), 1.0)
-        scores = [_label_probabilities(s, scorer.evaluate(s).probabilities) for s in folds]
+        extend = with_recursion if scorer_recursion else (lambda fold: fold)
+        scorer.fit(extend(_without_target_facts(train)))
+        confidence = min(max(scorer.evaluate(extend(confidence_fold)).auc_pr, 0.0), 1.0)
+        scores = [_label_probabilities(s, scorer.evaluate(extend(s)).probabilities) for s in folds]
     else:
         scores = [{lit: (True, 0.5) for lit in s.pos} | {lit: (False, 0.5) for lit in s.neg}
                   for s in folds]

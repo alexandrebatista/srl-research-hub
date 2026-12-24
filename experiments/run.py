@@ -1,7 +1,7 @@
 """Run one experiment of the shared protocol (protocol.md) and record everything about it.
 
 Usage: python experiments/run.py METHOD TARGET SOURCE TRAIN_FOLD SEED
-           [--ratio R] [--recursion] [--trees N] [--mapping ID]
+           [--ratio R] [--recursion] [--scorer-recursion] [--trees N] [--mapping ID]
            [--source-alpha A] [--target-alpha A] [--alpha-from-tree K] [--beta B]
            [--unweighted] [--max-hours H]
 
@@ -27,7 +27,8 @@ from srltransfer import Evaluation, experiment, load_mappings
 
 # Command-line options that change the experiment -> experiment()'s parameters.
 SETTINGS = {
-    "ratio": "ratio", "recursion": "recursion", "trees": "n_trees", "mapping": "mapping",
+    "ratio": "ratio", "recursion": "recursion", "scorer_recursion": "scorer_recursion",
+    "trees": "n_trees", "mapping": "mapping",
     "source_alpha": "source_alpha", "target_alpha": "target_alpha", "alpha_from_tree": "alpha_from_tree",
     "beta": "beta", "unweighted": "unweighted",
 }
@@ -49,6 +50,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("seed", type=int)
     parser.add_argument("--ratio", type=float, default=10.0, help="negatives per positive (default: 10)")
     parser.add_argument("--recursion", action="store_true")
+    parser.add_argument("--scorer-recursion", action="store_true", help="recursion in gfl's scorer too")
     parser.add_argument("--trees", type=int, default=10)
     parser.add_argument("--mapping", type=int, help="mapping id, for utilbrdn (default: the pair's first)")
     parser.add_argument("--source-alpha", type=float, default=1.0)
