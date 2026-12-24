@@ -147,9 +147,35 @@ an output, not a source. Two details of it:
   [experiments/README.md](experiments/README.md#recursion-and-test-labels)): on `twitter`,
   `yeast` and `nell_finances` the whole gain of recursion comes from those labels, and
   without them RDN-B is at chance level; on `nell_sports` recursion makes no difference.
-  **Decided (2026-12-23):** no method uses recursion, on any dataset. So results on these
-  targets are not comparable with the published ones that had it. `experiment()` keeps it
-  as an option (`recursion=True`), off by default.
+  **Decided (2026-12-23):** in the main scenario no method uses recursion, on any dataset.
+  So results on these targets are not comparable with the published ones that had it.
+  `experiment()` keeps it as an option (`recursion=True`), off by default. A second
+  scenario uses it on two datasets ([below](#second-scenario-recursion-on-twitter-and-yeast)).
+
+## Second scenario: recursion on twitter and yeast
+
+**Decided (2026-12-24).** The pairs `twitter` → `yeast` and `yeast` → `twitter` are also run
+with recursion, for every method. The rest of the protocol does not change.
+
+- **Why:** without recursion nothing in the facts of these two datasets tells the target's
+  classes apart, so these pairs say little about the methods. In the main scenario's runs
+  every method is at chance level on `twitter` and near it on `yeast`.
+- **When it was added:** after seeing those runs. It is therefore a secondary, descriptive
+  result, reported apart. The planned main test stays on the 8 pairs without recursion,
+  and two pairs are too few for a test of their own.
+- **What it represents:** a setting where the labels of the other test examples are known.
+  The results must say so: they are not predictions without test labels.
+- **Why these datasets:** they are the ones on which TransBoostler's code allows recursion.
+  UTIL-BRDN and Silva (2026) also used it on the NELL datasets, which stay without it here.
+  TreeBoostler's code allows it on none, so with recursion TreeBoostler does not follow its
+  original setup.
+- **GFL's scorer has no recursion**, as in Silva (2026): only the final model does. So on
+  these pairs its confidence stays as low as in the main scenario, and the selection has
+  little information to rank the source examples by.
+
+The runs are those of `experiments/run.py` with `--recursion`: RDN-B, TreeBoostler,
+TransBoostler, UTIL-BRDN on each of the 5 mappings, GFL and the control without selection,
+on every training fold and seeds 1 to 5, 300 runs in all.
 
 ## Learning settings
 
