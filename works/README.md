@@ -60,10 +60,11 @@ What this changes:
 - **Best results are chosen after the fact.** The best settings of Pereira (2024) and Luca
   et al. (2024), and the best γ of Silva (2026), are selected retrospectively, over very
   different numbers of configurations.
-- **No work has re-run the others.** Every cross-work comparison so far uses the numbers
-  reported in the original papers. Running all methods under one protocol is listed in
-  [open problems](../open-problems.md#shared-benchmarks-and-protocol); the hub's
-  [shared experiment protocol](../protocol.md) (a draft) defines that setup.
+- **No work has re-run the others.** Every cross-work comparison in them uses the numbers
+  reported in the original papers. The hub runs its reimplementations of the transfer
+  methods under one [shared experiment protocol](../protocol.md): see the
+  [comparison](../experiments/comparison.md). SMART-TL is not in it: it ranks sources and
+  trains no model.
 
 Source: Thais Luca's D.Sc. thesis (Section 6.2), Pereira (2024, Chapter 5) and Silva
 (2026, Sections 5.2, 5.3 and 5.8).

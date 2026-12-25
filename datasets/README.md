@@ -77,5 +77,7 @@ Read these before comparing absolute numbers across works.
 - **Type-invalid negatives:** in `twitter`, `yeast`, `nell_finances` and `nell_sports`,
   65–98% of target `neg.pl` negatives violate the predicate's argument types (for example
   `accounttype(account, account)`). They come from the `generateAllNeg` step inherited
-  from TreeBoostler/TransBoostler preprocessing. The effect on AUC-PR was never measured.
+  from TreeBoostler/TransBoostler preprocessing. With recursion they
+  probably raise AUC-PR a lot: RDN-B gets 0.98 on `twitter` with them and 0.57 with type-valid
+  ones ([measurement](../experiments/README.md#recursion-and-test-labels)).
 

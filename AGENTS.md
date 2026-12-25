@@ -19,6 +19,7 @@ This repository is documentation. Read only the file that answers the question.
 | The word vectors TransBoostler maps with, and how to rebuild them | `embeddings/README.md` |
 | Running the library on an HTCondor cluster | `cluster/README.md` |
 | The shared experiment protocol: pairs, folds, negatives, metrics, open decisions | `protocol.md` |
+| Results of every method under the shared protocol | `experiments/comparison.md` (prose), `experiments/comparison.csv` (one line per run) |
 | Measurements of the protocol's open questions, run as cluster jobs | `experiments/README.md` |
 | References (BibTeX) | `literature/references.bib` |
 | How to contribute or onboard | `CONTRIBUTING.md`, `ONBOARDING.md` |

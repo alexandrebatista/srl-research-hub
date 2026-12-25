@@ -46,7 +46,7 @@ one setup.
 | see where the raw data comes from and how the folds were built | [datasets/raw/README.md](datasets/raw/README.md) |
 | find the vocabulary mappings between datasets | [mappings/README.md](mappings/README.md) |
 | run the methods from Python | [The srltransfer library](#the-srltransfer-library) |
-| compare methods under one setup | [protocol.md](protocol.md) |
+| compare methods under one setup | [protocol.md](protocol.md), with the results in [experiments/comparison.md](experiments/comparison.md) |
 | find the code of each work | [repositories.md](repositories.md) |
 | find what to read | [literature/reading-list.md](literature/reading-list.md) |
 | pick a research question | [open-problems.md](open-problems.md) |

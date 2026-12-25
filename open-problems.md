@@ -197,6 +197,13 @@ dissertation.
 - **Open:** a score that separates the examples, for example one learned from relations
   that the mapping does translate.
 
+### When the selection hurts
+
+- **Known:** on nell_sports → nell_finances, keeping the top 25% gave a lower AUC-PR than
+  keeping everything in all 15 runs, and a scorer with a higher AUC-PR did not select better
+  on twitter and yeast ([results](experiments/comparison.md)).
+- **Open:** why, and how to tell beforehand.
+
 ### When the baseline is already strong
 
 - **Known:** when the Default baseline is already strong, as in imdb → cora and
@@ -220,11 +227,22 @@ dissertation.
 - **Known:** see [datasets/README.md](datasets/README.md#known-caveats): sampled and
   type-invalid negatives, and different negative sampling across works.
 - **Idea:** regenerate type-valid negatives and re-run baselines and transfer methods under
-  one protocol, so that cross-work comparisons do not rely on reported numbers.
+  one protocol, so that cross-work comparisons do not rely on reported numbers. Done for the
+  8 pairs: [comparison of the methods](experiments/comparison.md).
+- **Open:** more pairs. With 8, of which 2 are at or near chance without recursion, only large
+  and consistent differences can be detected.
+
+### Empty trees when the source outnumbers the target
+
+- **Known:** on cora → imdb about half or more of the trees learned with translated examples
+  have no clause, and AUC-PR falls with them
+  ([measurement](experiments/comparison.md#what-explains-gfls-two-failures)).
+- **First step:** test the suspected cause, the few random examples that the engine draws to
+  guide each search, by drawing them from the target or drawing more.
 
 ### Evaluation protocol alignment
 
 - **Known:** in the multi-mapping code, one validation split is shared per training fold,
   while the dissertation describes a validation fold redrawn per run.
-- **Idea:** fix one protocol in code. Done: [protocol.md](protocol.md) and `experiment()`; the
-  runs of the full comparison are still to be made.
+- **Idea:** fix one protocol in code. Done: [protocol.md](protocol.md) and `experiment()`, with
+  the [comparison of the methods](experiments/comparison.md) under it.

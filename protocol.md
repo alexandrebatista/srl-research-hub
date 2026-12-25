@@ -8,7 +8,8 @@ numbers.
 
 **Status: decided.** Agreed between 2026-12-20 and 2026-12-23; later decisions carry their
 date. The library implements the protocol in `experiment()` (see
-[Running it](#running-it)).
+[Running it](#running-it)). The results are in
+[experiments/comparison.md](experiments/comparison.md).
 
 ## Transfer pairs
 
