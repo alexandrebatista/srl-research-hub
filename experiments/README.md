@@ -18,6 +18,11 @@ compute), the score of every test example, the trees, the actual ratio of negati
 time, memory and the code's commit. If the job fails, it has the error and the end of the
 engine's log instead.
 
+## Comparison of the methods
+
+The results of the full comparison, 8 pairs and every method, are in
+[comparison.md](comparison.md).
+
 ## How many seeds
 
 **Question.** How much does AUC-PR change with the seed alone, compared with the
@@ -205,6 +210,14 @@ With about 2 negatives per positive, a model that guesses gets about 0.33.
   the head's arguments. Facts that relate an object to itself, through which an example
   could read its own label, do not explain the gain: leaving those examples out changes
   the AUC-ROC from 0.907 to 0.894 on `yeast` and from 0.697 to 0.695 on `nell_finances`.
+- **Part of the gain with test labels probably comes from the type-invalid negatives.** Of the
+  hub's stored negatives, 98% on `twitter`, 65% on `yeast`, 97% on `nell_sports` and 88% on
+  `nell_finances` have in the second argument a constant of another type, such as an account
+  where the type of account goes. A rule that asks whether that constant is the label of some
+  neighbour rejects them at once. With the protocol's type-valid negatives, RDN-B with
+  recursion gets 0.571 on `twitter`, not 0.981, with about the same ratio of negatives
+  ([comparison](comparison.md#second-scenario-recursion-on-twitter-and-yeast)). Published
+  results with recursion on such negatives may be raised by the same effect.
 - Using the known labels of neighbours is a valid setting if it is stated; it is not
   prediction without test labels.
 - Only RDN-B without transfer was measured, with the hub's negatives and one training fold.

@@ -130,6 +130,32 @@ runs per pair, mean AUC-PR):
   on UW-CSE and from almost 100% to 59% on Cora.
 - The rule was chosen because the order of the list is arbitrary, not for these results.
 
+### The dissertation's results, repeated
+
+`gfl_multi_mapping` with the dissertation's setup as run (five mappings, weights not applied,
+the hub's stored folds and negatives), seeds 1 to 5, mean AUC-PR over the folds. The
+dissertation's column is the range of its five-mapping results over γ, one run each:
+
+| Scenario | Hub: mean (lowest–highest seed) | Dissertation |
+| --- | --: | --: |
+| IMDB → Cora | 0.673 (0.468–0.755) | 0.711–0.713 |
+| Cora → IMDB | 0.997 (0.990–1.000) | 0.995–0.997 |
+| IMDB → UW-CSE | 0.800 (0.779–0.818) | 0.806–0.811 |
+| UW-CSE → IMDB | 1.000 | 1.000 |
+| Twitter → Yeast | 0.813 (0.734–0.892) | 0.816–0.863 |
+| NELL Sports → NELL Finances | 1.000 | 0.998–1.000 |
+| NELL Finances → NELL Sports | 0.978 (0.972–0.987) | 0.960–0.986 |
+
+- **The two agree:** the dissertation's values are within, or next to, the hub's range on every
+  scenario.
+- **The seed alone changes the result by up to 0.29** (IMDB → Cora) and 0.16 (Twitter → Yeast).
+  The dissertation's largest gain over Default is 0.061, with one run per γ, so gains of that
+  size need several seeds to be confirmed. One IMDB → Cora seed is near chance on every fold;
+  why is not known.
+- **NELL Finances is 1.000 because its facts contain the answer**
+  ([datasets](../datasets/README.md#known-caveats)); the shared protocol removes them.
+- This checks the selection, not the weights, which were not applied.
+
 ### Against the single mappings
 
 The method is meant as a safety barrier against a bad choice of mapping, so it is compared
@@ -153,6 +179,8 @@ all 5 training folds and seeds 1 to 5 (25 runs per pair), mean AUC-PR:
 - **On UW-CSE, with the weights, GFL matches the mean;** without them it is below.
 - **On Cora's training fold 0** GFL is slightly below the mean: there all five mappings give
   nearly the same result, so there is no bad choice to avoid.
+- **On all 8 pairs the gain does not hold in general:** GFL is above the mean of the mappings in
+  2 pairs and below in 5 ([comparison](../experiments/comparison.md)).
 - **Limits:** two pairs with the same source. The interval covers the seed only. The results
   of every method and run are in [experiments/README.md](../experiments/README.md#how-many-seeds).
 
